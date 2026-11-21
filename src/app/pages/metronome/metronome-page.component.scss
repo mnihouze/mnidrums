@@ -1,0 +1,27 @@
+// Wraps the metronome card (same width) so the cymbal can be placed on its corner.
+.metronome-stage {
+  --cymbal-size: 130px;
+  position: relative;
+  max-width: 620px;
+  margin: calc(var(--cymbal-size) * 0.3) auto 0;
+}
+
+// Tilted over the top-left corner, like a hat worn at an angle.
+.cymbal-hat {
+  position: absolute;
+  z-index: 2;
+  top: calc(var(--cymbal-size) * -0.27);
+  left: calc(var(--cymbal-size) * -0.22);
+  transform: rotate(-16deg);
+}
+
+// On narrow screens the card reaches the page edge: keep the cymbal on screen.
+@media (max-width: 720px) {
+  .metronome-stage {
+    --cymbal-size: 96px;
+  }
+
+  .cymbal-hat {
+    left: calc(var(--cymbal-size) * -0.08);
+  }
+}

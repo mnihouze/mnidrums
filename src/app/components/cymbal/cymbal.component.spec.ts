@@ -46,10 +46,10 @@ describe('CymbalComponent', () => {
     expect(crash.querySelector('svg')?.getAttribute('aria-hidden')).toBe('true');
   });
 
-  it('sizes the cymbal from the size input', () => {
+  it('sizes the cymbal from the size input, or leaves it to CSS', () => {
     const [crash, ride] = buttons();
 
-    expect(crash.style.width).toBe('120px');
+    expect(crash.style.width).toBe(''); // --cymbal-size, 120px by default
     expect(ride.style.width).toBe('200px');
   });
 

@@ -15,6 +15,10 @@ const SWING_MS = 900;
 
 let nextId = 0;
 
+function optionalNumber(value: unknown): number | undefined {
+  return value == null || value === '' ? undefined : numberAttribute(value);
+}
+
 /**
  * A clickable cymbal for decorating pages: it plays a cymbal hit and swings.
  *
@@ -29,8 +33,12 @@ let nextId = 0;
 export class CymbalComponent {
   /** Which cymbal sound to play. */
   readonly kind = input<CymbalKind>('crash');
-  /** Width in pixels (the height follows). */
-  readonly size = input(120, { transform: numberAttribute });
+  /**
+   * Width in pixels (the height follows). When not set, the width comes from
+   * the `--cymbal-size` CSS variable (default 120px), so a page can resize the
+   * cymbal per breakpoint in its own stylesheet.
+   */
+  readonly size = input(undefined, { transform: optionalNumber });
   /** Hit volume, 0–1. */
   readonly volume = input(0.8, { transform: numberAttribute });
   /** Accessible name; defaults to "Play crash cymbal" etc. */
