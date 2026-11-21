@@ -1,0 +1,70 @@
+:host {
+  display: inline-block;
+  line-height: 0;
+}
+
+.cymbal {
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  border-radius: 50%;
+  touch-action: manipulation; // no double-tap zoom on fast hits
+  -webkit-tap-highlight-color: transparent;
+
+  &:focus-visible {
+    outline: 3px solid var(--brass-dark);
+    outline-offset: 4px;
+  }
+
+  &:hover .disc {
+    filter: brightness(1.08);
+  }
+}
+
+svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+  transform-origin: 50% 35%; // swings around the bell, like on a stand
+}
+
+.stop-shine { stop-color: #fff4d6; }
+.stop-bright { stop-color: var(--brass-bright); }
+.stop-base { stop-color: var(--brass); }
+.stop-dark { stop-color: var(--brass-dark); }
+
+.shadow { fill: rgba(30, 18, 10, 0.18); }
+
+.disc {
+  stroke: var(--brass-dark);
+  stroke-width: 1.5;
+  transition: filter 0.15s;
+}
+
+.grooves {
+  fill: none;
+  stroke: var(--brass-dark);
+  stroke-width: 0.6;
+  opacity: 0.35;
+}
+
+.glint {
+  fill: none;
+  stroke: #fffaf0;
+  stroke-width: 3;
+  stroke-linecap: round;
+  opacity: 0.55;
+}
+
+.bell {
+  stroke: var(--brass-dark);
+  stroke-width: 1;
+}
+
+.hole { fill: var(--wood-dark); }
+
+// Splash is a lighter, thinner cymbal; ride is darker and heavier.
+.cymbal--splash .disc { filter: saturate(0.85) brightness(1.06); }
+.cymbal--ride .disc { filter: saturate(1.1) brightness(0.94); }

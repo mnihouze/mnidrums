@@ -1,0 +1,47 @@
+<button
+  type="button"
+  class="cymbal"
+  [class]="'cymbal--' + kind()"
+  [attr.aria-label]="ariaLabel()"
+  [style.width.px]="size()"
+  (pointerdown)="onPointerDown($event)"
+  (click)="onClick($event)"
+>
+  <svg #disc viewBox="0 0 200 104" aria-hidden="true" focusable="false">
+    <defs>
+      <radialGradient [attr.id]="gradientId + '-metal'" cx="42%" cy="38%" r="70%">
+        <stop offset="0%" class="stop-shine" />
+        <stop offset="45%" class="stop-bright" />
+        <stop offset="80%" class="stop-base" />
+        <stop offset="100%" class="stop-dark" />
+      </radialGradient>
+      <radialGradient [attr.id]="gradientId + '-bell'" cx="40%" cy="30%" r="75%">
+        <stop offset="0%" class="stop-shine" />
+        <stop offset="60%" class="stop-bright" />
+        <stop offset="100%" class="stop-dark" />
+      </radialGradient>
+    </defs>
+
+    <!-- Shadow under the cymbal -->
+    <ellipse class="shadow" cx="100" cy="66" rx="92" ry="12" />
+
+    <!-- Disc, seen slightly from above -->
+    <ellipse cx="100" cy="56" rx="96" ry="38" [attr.fill]="'url(#' + gradientId + '-metal)'" class="disc" />
+
+    <!-- Lathe grooves -->
+    <g class="grooves">
+      <ellipse cx="100" cy="55" rx="86" ry="33.5" />
+      <ellipse cx="100" cy="54.5" rx="75" ry="29" />
+      <ellipse cx="100" cy="54" rx="64" ry="24.5" />
+      <ellipse cx="100" cy="53.5" rx="53" ry="20" />
+      <ellipse cx="100" cy="53" rx="42" ry="15.5" />
+    </g>
+
+    <!-- Light reflection -->
+    <path class="glint" d="M 30 46 Q 70 24 128 26" />
+
+    <!-- Bell and centre hole -->
+    <path class="bell" d="M 72 51 Q 74 34 100 33 Q 126 34 128 51 Q 100 60 72 51 Z" [attr.fill]="'url(#' + gradientId + '-bell)'" />
+    <ellipse class="hole" cx="100" cy="35.5" rx="4.5" ry="1.8" />
+  </svg>
+</button>

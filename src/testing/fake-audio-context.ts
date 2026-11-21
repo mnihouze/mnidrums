@@ -24,24 +24,97 @@ export class FakeAudioContext {
     return Promise.resolve();
   });
   close = vi.fn(() => Promise.resolve());
-  oscillators: { frequency: { value: number } }[] = [];
+  readonly sampleRate = 8000;
+  oscillators: FakeOscillator[] = [];
+  gains: FakeGain[] = [];
+  filters: FakeFilter[] = [];
+  bufferSources: FakeBufferSource[] = [];
+  buffers: FakeBuffer[] = [];
 
   constructor() {
     FakeAudioContext.instances.push(this);
   }
 
-  createOscillator() {
-    const osc = { frequency: { value: 0 }, connect: vi.fn(), start: vi.fn(), stop: vi.fn() };
+  createOscillator(): FakeOscillator {
+    const osc = { type: 'sine', frequency: { value: 0 }, connect: vi.fn(), start: vi.fn(), stop: vi.fn() };
     this.oscillators.push(osc);
     return osc;
   }
 
-  createGain() {
-    return {
-      gain: { setValueAtTime: vi.fn(), exponentialRampToValueAtTime: vi.fn() },
+  createGain(): FakeGain {
+    const gain = {
+      gain: {
+        value: 1,
+        setValueAtTime: vi.fn(),
+        linearRampToValueAtTime: vi.fn(),
+        exponentialRampToValueAtTime: vi.fn(),
+      },
       connect: vi.fn(),
     };
+    this.gains.push(gain);
+    return gain;
   }
+
+  createBiquadFilter(): FakeFilter {
+    const filter = { type: 'lowpass', frequency: { value: 0 }, Q: { value: 1 }, connect: vi.fn() };
+    this.filters.push(filter);
+    return filter;
+  }
+
+  createBuffer(channels: number, length: number, sampleRate: number): FakeBuffer {
+    const data = new Float32Array(length);
+    const buffer = { numberOfChannels: channels, length, sampleRate, getChannelData: vi.fn(() => data) };
+    this.buffers.push(buffer);
+    return buffer;
+  }
+
+  createBufferSource(): FakeBufferSource {
+    const source = { buffer: null, connect: vi.fn(), start: vi.fn(), stop: vi.fn() };
+    this.bufferSources.push(source);
+    return source;
+  }
+}
+
+type Mock = ReturnType<typeof vi.fn>;
+
+interface FakeNode {
+  connect: Mock;
+}
+
+interface FakeScheduledSource extends FakeNode {
+  start: Mock;
+  stop: Mock;
+}
+
+export interface FakeOscillator extends FakeScheduledSource {
+  type: string;
+  frequency: { value: number };
+}
+
+export interface FakeGain extends FakeNode {
+  gain: {
+    value: number;
+    setValueAtTime: Mock;
+    linearRampToValueAtTime: Mock;
+    exponentialRampToValueAtTime: Mock;
+  };
+}
+
+export interface FakeFilter extends FakeNode {
+  type: string;
+  frequency: { value: number };
+  Q: { value: number };
+}
+
+export interface FakeBuffer {
+  numberOfChannels: number;
+  length: number;
+  sampleRate: number;
+  getChannelData: Mock;
+}
+
+export interface FakeBufferSource extends FakeScheduledSource {
+  buffer: FakeBuffer | null;
 }
 
 /** Replaces window.AudioContext with FakeAudioContext (undo with vi.unstubAllGlobals). */
