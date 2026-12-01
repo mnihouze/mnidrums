@@ -1,3 +1,4 @@
+@let t = i18n.t();
 @if (items.length) {
   <div class="file-grid">
     @for (item of items; track item) {
@@ -7,7 +8,7 @@
             <iframe
               class="embedded-iframe"
               [src]="item.linkUrl | safeUrl"
-              title="{{ item.title }}"
+              [title]="i18n.text(item.title)"
               width="560"
               height="315"
               frameborder="0"
@@ -17,7 +18,7 @@
           @if (hasWorkingImage(item)) {
             <img
               [src]="item.imagePath"
-              [alt]="item.title"
+              [alt]="i18n.text(item.title)"
               (error)="onImageError(item.imagePath!)"
               />
           }
@@ -33,19 +34,19 @@
           }
         </div>
         <div class="file-body">
-          <h3>{{ item.title }}</h3>
+          <h3>{{ i18n.text(item.title) }}</h3>
           @if (item.description) {
-            <p>{{ item.description }}</p>
+            <p>{{ i18n.text(item.description) }}</p>
           }
           <div class="file-actions">
             @if (item.pdfPath && !item.embedded) {
               <a class="brass-btn small" [href]="item.pdfPath" target="_blank" rel="noopener">
-                📄 View PDF
+                📄 {{ t.library.viewPdf }}
               </a>
             }
             @if (item.linkUrl && !item.embedded) {
               <a class="link-btn" [href]="item.linkUrl" target="_blank" rel="noopener">
-                🔗 {{ item.linkLabel || 'Open link' }}
+                🔗 {{ i18n.text(item.linkLabel) || t.library.openLink }}
               </a>
             }
           </div>
@@ -54,6 +55,6 @@
     }
   </div>
 } @else {
-  <p class="empty-msg">{{ emptyMessage }}</p>
+  <p class="empty-msg">{{ emptyMessage ?? t.library.empty }}</p>
 }
 

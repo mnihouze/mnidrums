@@ -1,3 +1,4 @@
+@let t = i18n.t();
 <header class="drum-header">
   <div class="header-inner">
     <a class="brand" routerLink="/metronome">
@@ -17,18 +18,35 @@
       <span class="brand-text">{{ siteName }}</span>
     </a>
 
-    <button class="menu-toggle" (click)="menuOpen = !menuOpen" aria-label="Toggle menu">
+    <div class="lang-switch" role="group" [attr.aria-label]="t.language.label">
+      @for (language of languages; track language.code) {
+        <button
+          type="button"
+          class="lang-btn"
+          [class.active]="i18n.lang() === language.code"
+          [attr.aria-pressed]="i18n.lang() === language.code"
+          [attr.aria-label]="language.name"
+          [attr.lang]="language.code"
+          [title]="t.language.switchTo(language.name)"
+          (click)="i18n.setLanguage(language.code)"
+        >
+          {{ language.short }}
+        </button>
+      }
+    </div>
+
+    <button class="menu-toggle" (click)="menuOpen = !menuOpen" [attr.aria-label]="t.header.toggleMenu">
       <span></span><span></span><span></span>
     </button>
 
     <nav class="main-nav" [class.open]="menuOpen">
-      @for (item of navItems; track item) {
+      @for (item of navItems; track item.key) {
         <a
           [routerLink]="item.path"
           routerLinkActive="active"
           (click)="menuOpen = false"
           class="nav-link">
-          {{ item.label }}
+          {{ t.nav[item.key] }}
         </a>
       }
     </nav>

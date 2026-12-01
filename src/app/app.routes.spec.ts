@@ -1,4 +1,5 @@
 import { routes } from './app.routes';
+import { en } from './i18n/en';
 import { MetronomePageComponent } from './pages/metronome/metronome-page.component';
 
 describe('app routes', () => {
@@ -15,12 +16,18 @@ describe('app routes', () => {
     expect(routes.find((r) => r.path === 'metronome')?.component).toBe(MetronomePageComponent);
   });
 
-  it.each(['metronome', 'metronome-plus', 'sheets', 'musics', 'lessons', 'books', 'terms-and-conditions'])(
-    'route %s has a component and a MniDrums title',
-    (path) => {
-      const route = routes.find((r) => r.path === path);
-      expect(route?.component).toBeDefined();
-      expect(route?.title).toMatch(/· MniDrums$/);
-    },
-  );
+  it.each([
+    ['metronome', 'metronome'],
+    ['metronome-plus', 'metronomePlus'],
+    ['sheets', 'sheets'],
+    ['musics', 'musics'],
+    ['lessons', 'lessons'],
+    ['books', 'books'],
+    ['terms-and-conditions', 'terms'],
+  ])('route %s has a component and the "%s" menu label as its title', (path, key) => {
+    const route = routes.find((r) => r.path === path);
+    expect(route?.component).toBeDefined();
+    expect(route?.title).toBe(key);
+    expect(Object.keys(en.nav)).toContain(key);
+  });
 });

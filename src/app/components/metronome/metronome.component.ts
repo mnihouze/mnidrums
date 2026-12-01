@@ -1,7 +1,8 @@
-import { Component, EventEmitter, OnDestroy, Output, ChangeDetectionStrategy } from '@angular/core';
+import { Component, EventEmitter, OnDestroy, Output, ChangeDetectionStrategy, inject } from '@angular/core';
 
 import { FormsModule } from '@angular/forms';
 import { MetronomeSettings } from '../../models/metronome-settings';
+import { I18nService } from '../../i18n/i18n.service';
 
 import { MatCardModule } from '@angular/material/card';
 import { MatButtonModule } from '@angular/material/button';
@@ -14,9 +15,9 @@ import { MatTooltipModule } from '@angular/material/tooltip';
 
 export type MetronomeStopReason = 'user' | 'completed';
 
+/** A subdivision button; its name comes from the translations (metronome.subdivisions). */
 interface SubdivisionOption {
   value: number;
-  label: string;
   symbol: string;
 }
 
@@ -45,6 +46,8 @@ export class MetronomeComponent implements OnDestroy {
    */
   @Output() stopped = new EventEmitter<MetronomeStopReason>();
 
+  protected readonly i18n = inject(I18nService);
+
   // --- Tempo ---
   bpm = 100;
   readonly minBpm = 30;
@@ -60,10 +63,10 @@ export class MetronomeComponent implements OnDestroy {
 
   // --- Subdivision (notation) ---
   readonly subdivisionOptions: SubdivisionOption[] = [
-    { value: 1, label: 'Quarter notes', symbol: '♩' },
-    { value: 2, label: 'Eighth notes', symbol: '♫' },
-    { value: 3, label: 'Eighth triplets', symbol: '♪₃' },
-    { value: 4, label: 'Sixteenth notes', symbol: '♬' },
+    { value: 1, symbol: '♩' },
+    { value: 2, symbol: '♫' },
+    { value: 3, symbol: '♪₃' },
+    { value: 4, symbol: '♬' },
   ];
   subdivision = 1;
 
@@ -157,7 +160,7 @@ export class MetronomeComponent implements OnDestroy {
 
   /** e.g. "Bar 3 of 8". */
   get barLabel(): string {
-    return `Bar ${Math.max(1, this.currentBar)} of ${this.barsTarget}`;
+    return this.i18n.t().metronome.barOf(Math.max(1, this.currentBar), this.barsTarget ?? 0);
   }
 
   // ----- Scheduling (Web Audio API, no libraries) -----

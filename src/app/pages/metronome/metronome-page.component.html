@@ -1,6 +1,7 @@
+@let t = i18n.t();
 <section class="page-wrap metronome-page">
-  <h1 class="page-title">Metronome</h1>
-  <p class="page-subtitle">Set your tempo, shape the feel, and let it click for as long as you need. Save setups you use often as blocks.</p>
+  <h1 class="page-title">{{ t.nav.metronome }}</h1>
+  <p class="page-subtitle">{{ t.metronomePage.subtitle }}</p>
 
   <app-metronome #metronome></app-metronome>
   <app-metronome-blocks [metronome]="metronome"></app-metronome-blocks>

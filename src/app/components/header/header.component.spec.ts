@@ -3,6 +3,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { HeaderComponent } from './header.component';
 import { SITE_NAME } from '../../site-config';
+import { I18nService, LANGUAGE_STORAGE_KEY } from '../../i18n/i18n.service';
 
 @Component({ template: '' })
 class DummyPageComponent {}
@@ -54,5 +55,42 @@ describe('HeaderComponent', () => {
     fixture.detectChanges();
 
     expect(fixture.componentInstance.menuOpen).toBe(false);
+  });
+
+  describe('language switch', () => {
+    const langButtons = () => Array.from(el.querySelectorAll<HTMLButtonElement>('.lang-btn'));
+    const navLabels = () => Array.from(el.querySelectorAll('a.nav-link')).map((a) => a.textContent?.trim());
+
+    beforeEach(() => {
+      TestBed.inject(I18nService).setLanguage('en');
+      fixture.detectChanges();
+    });
+
+    afterEach(() => localStorage.removeItem(LANGUAGE_STORAGE_KEY));
+
+    it('offers Portuguese and English, marking the current one', () => {
+      expect(langButtons().map((b) => b.textContent?.trim())).toEqual(['PT', 'EN']);
+      expect(langButtons().map((b) => b.getAttribute('aria-pressed'))).toEqual(['false', 'true']);
+    });
+
+    it('translates the menu when Portuguese is chosen', () => {
+      expect(navLabels()[0]).toBe('Metronome');
+
+      langButtons()[0].click();
+      fixture.detectChanges();
+
+      expect(TestBed.inject(I18nService).lang()).toBe('pt-BR');
+      expect(navLabels()).toEqual([
+        'Metrônomo',
+        'Metrônomo Plus',
+        'Partituras',
+        'Músicas',
+        'Aulas',
+        'Livros',
+        'Termos e Condições',
+      ]);
+      expect(langButtons()[0].classList).toContain('active');
+      expect(el.querySelector('.menu-toggle')?.getAttribute('aria-label')).toBe('Abrir ou fechar o menu');
+    });
   });
 });

@@ -1,4 +1,5 @@
-import { Component, ChangeDetectionStrategy } from '@angular/core';
+import { Component, ChangeDetectionStrategy, inject } from '@angular/core';
+import { I18nService } from '../../i18n/i18n.service';
 
 @Component({
     selector: 'app-sheets',
@@ -7,4 +8,6 @@ import { Component, ChangeDetectionStrategy } from '@angular/core';
     changeDetection: ChangeDetectionStrategy.Eager,
     styleUrl: './sheets.component.scss'
 })
-export class SheetsComponent {}
+export class SheetsComponent {
+  protected readonly i18n = inject(I18nService);
+}

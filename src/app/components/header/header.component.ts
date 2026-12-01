@@ -1,7 +1,9 @@
-import { Component, ChangeDetectionStrategy } from '@angular/core';
+import { Component, ChangeDetectionStrategy, inject } from '@angular/core';
 
 import { RouterLink, RouterLinkActive } from '@angular/router';
 import { SITE_NAME } from '../../site-config';
+import { I18nService, LANGUAGES } from '../../i18n/i18n.service';
+import { PageKey } from '../../i18n/translated-title.strategy';
 
 @Component({
     selector: 'app-header',
@@ -11,16 +13,19 @@ import { SITE_NAME } from '../../site-config';
     styleUrl: './header.component.scss'
 })
 export class HeaderComponent {
+  protected readonly i18n = inject(I18nService);
+  protected readonly languages = LANGUAGES;
+
   siteName = SITE_NAME;
   menuOpen = false;
 
-  navItems = [
-    { label: 'Metronome', path: '/metronome' },
-    { label: 'Metronome Plus', path: '/metronome-plus' },
-    { label: 'Sheets', path: '/sheets' },
-    { label: 'Musics', path: '/musics' },
-    { label: 'Lessons', path: '/lessons' },
-    { label: 'Books', path: '/books' },
-    { label: 'Terms and Conditions', path:'/terms-and-conditions'}
+  readonly navItems: readonly { key: PageKey; path: string }[] = [
+    { key: 'metronome', path: '/metronome' },
+    { key: 'metronomePlus', path: '/metronome-plus' },
+    { key: 'sheets', path: '/sheets' },
+    { key: 'musics', path: '/musics' },
+    { key: 'lessons', path: '/lessons' },
+    { key: 'books', path: '/books' },
+    { key: 'terms', path: '/terms-and-conditions' },
   ];
 }

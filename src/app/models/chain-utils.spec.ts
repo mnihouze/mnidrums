@@ -7,6 +7,7 @@ import {
   resolveSteps,
   totalBars,
 } from './chain-utils';
+import { ptBR } from '../i18n/pt-BR';
 import { MetronomeBlock } from './metronome-settings';
 
 const block = (id: string, bars: number, bpm = 60, beatsPerBar = 4): MetronomeBlock => ({
@@ -57,5 +58,10 @@ describe('chain utils', () => {
   it('describeSequence counts blocks', () => {
     expect(describeSequence([blocks[0]])).toBe('1 block · 1 bar · ≈ 0:04');
     expect(describeSequence([blocks[0], blocks[1]])).toBe('2 blocks · 3 bars · ≈ 0:12');
+  });
+
+  it('can describe a sequence in Portuguese', () => {
+    expect(describeSequence([blocks[0], blocks[1]], ptBR.summary)).toBe('2 blocos · 3 compassos · ≈ 0:12');
+    expect(formatTotal(blocks, ptBR.summary)).toBe('sem duração fixa');
   });
 });

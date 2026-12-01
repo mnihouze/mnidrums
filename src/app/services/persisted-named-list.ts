@@ -10,8 +10,8 @@ export abstract class PersistedNamedList<T extends { id: string; name: string }>
     private readonly storageKey: string,
     /** Validates (and, if needed, migrates) one stored item; null drops it. */
     private readonly parse: (value: unknown) => T | null,
-    /** Prefix for default names, e.g. "Block" -> "Block 3". */
-    private readonly defaultNamePrefix: string,
+    /** Prefix for default names, e.g. "Block" -> "Block 3" (read at naming time, so it follows the language). */
+    private readonly defaultNamePrefix: () => string,
   ) {
     this.items = this.load();
   }
@@ -64,8 +64,9 @@ export abstract class PersistedNamedList<T extends { id: string; name: string }>
 
   private nextDefaultName(): string {
     let n = this.items.length + 1;
-    while (this.items.some((item) => item.name === `${this.defaultNamePrefix} ${n}`)) n++;
-    return `${this.defaultNamePrefix} ${n}`;
+    const prefix = this.defaultNamePrefix();
+    while (this.items.some((item) => item.name === `${prefix} ${n}`)) n++;
+    return `${prefix} ${n}`;
   }
 
   private load(): T[] {

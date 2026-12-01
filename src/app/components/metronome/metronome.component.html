@@ -1,8 +1,9 @@
+@let t = i18n.t().metronome;
 <mat-card class="metronome-card">
   <mat-card-content>
 
     <!-- Beat indicator: click a dot to accent that beat -->
-    <div class="beat-indicator" role="group" aria-label="Accented beats">
+    <div class="beat-indicator" role="group" [attr.aria-label]="t.accentedBeats">
       @for (b of beatDots; track b; let i = $index) {
         <button
           type="button"
@@ -10,13 +11,13 @@
           [class.active]="isPlaying && currentSub === 0 && currentBeat === i"
           [class.accent]="isAccented(i)"
           [attr.aria-pressed]="isAccented(i)"
-          [attr.aria-label]="'Accent beat ' + (i + 1)"
-          [matTooltip]="(isAccented(i) ? 'Remove accent from beat ' : 'Accent beat ') + (i + 1)"
+          [attr.aria-label]="t.accentBeat(i + 1)"
+          [matTooltip]="isAccented(i) ? t.removeAccent(i + 1) : t.accentBeat(i + 1)"
           (click)="toggleAccent(i)"
         ></button>
       }
     </div>
-    <p class="beat-hint">Tap a dot to accent that beat</p>
+    <p class="beat-hint">{{ t.accentHint }}</p>
     <div class="pulse-ring" [class.pulse]="pulse"></div>
 
     <!-- BPM -->
@@ -26,7 +27,7 @@
     </div>
 
     <div class="bpm-row">
-      <button mat-icon-button color="primary" class="nudge-btn" (click)="nudgeBpm(-1)" aria-label="Decrease BPM">
+      <button mat-icon-button color="primary" class="nudge-btn" (click)="nudgeBpm(-1)" [attr.aria-label]="t.decreaseBpm">
         <mat-icon>remove</mat-icon>
       </button>
 
@@ -34,7 +35,7 @@
         <input matSliderThumb [(ngModel)]="bpm" (ngModelChange)="onBpmChange($event)" />
       </mat-slider>
 
-      <button mat-icon-button color="primary" class="nudge-btn" (click)="nudgeBpm(1)" aria-label="Increase BPM">
+      <button mat-icon-button color="primary" class="nudge-btn" (click)="nudgeBpm(1)" [attr.aria-label]="t.increaseBpm">
         <mat-icon>add</mat-icon>
       </button>
     </div>
@@ -42,7 +43,7 @@
     <div class="tap-row">
       <button mat-stroked-button color="primary" (click)="tapTempo()">
         <mat-icon>touch_app</mat-icon>
-        Tap Tempo
+        {{ t.tapTempo }}
       </button>
     </div>
 
@@ -50,13 +51,13 @@
 
       <!-- Beats per bar -->
       <div class="bars-field bars-stepper">
-        <span class="option-label">Beats per bar</span>
+        <span class="option-label">{{ t.beatsPerBar }}</span>
         <div class="stepper-row">
-          <button mat-icon-button color="primary" class="nudge-btn" (click)="nudgeBeatsPerBar(-1)" aria-label="Decrease beats per bar">
+          <button mat-icon-button color="primary" class="nudge-btn" (click)="nudgeBeatsPerBar(-1)" [attr.aria-label]="t.decreaseBeats">
             <mat-icon>remove</mat-icon>
           </button>
           <span class="stepper-value">{{ beatsPerBar }}</span>
-          <button mat-icon-button color="primary" class="nudge-btn" (click)="nudgeBeatsPerBar(1)" aria-label="Increase beats per bar">
+          <button mat-icon-button color="primary" class="nudge-btn" (click)="nudgeBeatsPerBar(1)" [attr.aria-label]="t.increaseBeats">
             <mat-icon>add</mat-icon>
           </button>
         </div>
@@ -64,7 +65,7 @@
 
       <!-- Subdivision -->
       <div class="option-block subdivision-field">
-        <span class="option-label">Subdivision</span>
+        <span class="option-label">{{ t.subdivision }}</span>
         <div class="subdivision-row">
           @for (s of subdivisionOptions; track s) {
             <button
@@ -73,8 +74,8 @@
               [class.selected]="subdivision === s.value"
               (click)="subdivision = s.value"
               [attr.aria-pressed]="subdivision === s.value"
-              [attr.aria-label]="s.label"
-              [matTooltip]="s.label"
+              [attr.aria-label]="t.subdivisions[s.value]"
+              [matTooltip]="t.subdivisions[s.value]"
               >
               {{ s.symbol }}
             </button>
@@ -86,7 +87,7 @@
     <div class="options-grid single">
       <!-- Bars to play (optional) -->
       <mat-form-field appearance="outline" class="timer-field">
-        <mat-label>Play for (bars)</mat-label>
+        <mat-label>{{ t.playForBars }}</mat-label>
         <input
           matInput
           type="number"
@@ -97,7 +98,7 @@
           [(ngModel)]="barsToPlay"
           [disabled]="isPlaying"
           />
-          <mat-hint>Optional — leave empty to play nonstop</mat-hint>
+          <mat-hint>{{ t.playForHint }}</mat-hint>
         </mat-form-field>
       </div>
 
@@ -112,7 +113,7 @@
       <div class="action-row">
         <button mat-raised-button color="primary" class="play-btn" (click)="toggle()">
           <mat-icon>{{ isPlaying ? 'pause' : 'play_arrow' }}</mat-icon>
-          {{ isPlaying ? 'Stop' : 'Start' }}
+          {{ isPlaying ? t.stop : t.start }}
         </button>
       </div>
 
