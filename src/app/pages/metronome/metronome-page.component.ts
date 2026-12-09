@@ -1,12 +1,13 @@
 import { Component, ChangeDetectionStrategy, DOCUMENT, OnDestroy, OnInit, ViewChild, inject } from '@angular/core';
 import { MetronomeComponent } from '../../components/metronome/metronome.component';
 import { MetronomeBlocksComponent } from '../../components/metronome-blocks/metronome-blocks.component';
+import { SyncStatusComponent } from '../../components/sync-status/sync-status.component';
 import { I18nService } from '../../i18n/i18n.service';
 import { LastSettingsService } from '../../services/last-settings.service';
 
 @Component({
     selector: 'app-metronome-page',
-    imports: [MetronomeComponent, MetronomeBlocksComponent],
+    imports: [MetronomeComponent, MetronomeBlocksComponent, SyncStatusComponent],
     changeDetection: ChangeDetectionStrategy.Eager,
     templateUrl: './metronome-page.component.html'
 })

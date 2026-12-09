@@ -1,157 +1,48 @@
-.chains {
-  max-width: 620px;
-  margin: 1.5rem auto 0;
-  padding: 1.25rem;
-  border: 2px solid var(--brass);
-}
+:host { display: block; }
 
-.chains-header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 1rem;
-  flex-wrap: wrap;
-  margin-bottom: 0.5rem;
-
-  h2 {
-    margin: 0;
-  }
-}
-
-.empty-msg {
-  color: var(--text-muted);
-  font-style: italic;
-  margin: 0.25rem 0;
-}
-
-// ----- Editor -----
-
-.chain-editor {
-  background: var(--tan-light);
-  border: 2px dashed var(--brass);
-  border-radius: var(--radius);
-  padding: 1rem;
-  margin-bottom: 1rem;
-
-  h3 {
-    margin-bottom: 0.75rem;
-  }
-}
-
-.full {
-  width: 100%;
-  margin-bottom: 0.75rem;
-}
-
-.step-list,
-.chain-list {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 0.4rem;
-}
-
-.step-list {
-  margin-bottom: 0.75rem;
-}
-
-.step-item {
-  display: flex;
-  align-items: center;
-  gap: 0.4rem;
-  padding: 0.25rem 0.5rem;
-  background: var(--cream);
-  border: 1px solid var(--shell-hoop);
-  border-radius: 8px;
-}
-
-.step-index {
-  font-family: var(--font-display);
-  font-weight: 700;
-  color: var(--brass-dark);
-  min-width: 1.5ch;
-  text-align: right;
-}
-
-.step-main,
-.chain-main {
-  flex: 1;
-  min-width: 0;
-  display: flex;
-  flex-direction: column;
-}
-
-.step-name,
-.chain-name {
-  font-weight: 600;
-  color: var(--wood-dark);
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.step-summary,
-.chain-summary,
-.chain-steps {
-  font-size: 0.85rem;
-  color: var(--text-muted);
-}
-
-.chain-steps {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.add-row {
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-  flex-wrap: wrap;
-}
-
-.block-picker {
-  flex: 1 1 220px;
-}
-
-.editor-actions {
-  display: flex;
-  justify-content: flex-end;
-  gap: 0.5rem;
-  margin-top: 1rem;
-}
-
-// ----- Saved chains -----
+.chains-header { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
 
 .chain-item {
   display: flex;
-  align-items: center;
-  gap: 0.5rem;
-  padding: 0.5rem 0.6rem;
-  background: var(--tan-light);
-  border: 2px solid var(--shell-hoop);
-  border-radius: var(--radius);
+  flex-direction: column;
+  gap: 6px;
+  padding: 12px 14px;
+  border-radius: 14px;
+  background: #fff;
+  border: 1.5px solid var(--line);
+
+  &.playing { background: #fff1cf; border: 2px solid var(--gold-deep); }
 }
 
-.chain-item.playing {
-  border-color: var(--brass-dark);
-  background: linear-gradient(90deg, rgba(227, 185, 106, 0.45), var(--tan-light) 70%);
-  box-shadow: 0 0 12px rgba(227, 185, 106, 0.8);
-}
+.chain-row { display: flex; align-items: center; gap: 12px; }
 
-.chain-actions {
-  display: flex;
-  align-items: center;
-}
+.play-chain-btn svg, .player-row svg { fill: var(--ink); }
+.play-chain-btn.pause { background: linear-gradient(var(--gold), var(--gold-deep)); }
 
-@media (max-width: 520px) {
-  .chain-item {
-    flex-wrap: wrap;
-  }
-  .chain-actions {
-    width: 100%;
-    justify-content: flex-end;
-  }
+.chain-main { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.chain-name { font-size: 17px; font-weight: 500; overflow-wrap: anywhere; }
+.chain-summary { font-size: 13px; color: var(--ink-muted); }
+
+.chain-actions { flex: none; display: flex; align-items: center; }
+
+.chain-steps, .now-playing { margin: 0; padding-left: 56px; }
+.chain-steps { font-size: 13px; line-height: 1.5; color: var(--ink-soft); }
+.chain-steps .arrow { white-space: pre-wrap; color: #8a5f14; }
+.chain-steps .current { color: var(--ink); font-weight: 700; }
+
+.now-playing { display: flex; flex-direction: column; gap: 4px; }
+.status { font-size: 12px; letter-spacing: 1.5px; font-weight: 700; color: #8a5f14; text-transform: uppercase; }
+.progress-row { display: flex; align-items: center; gap: 10px; }
+.bar-label { font-size: 13px; font-weight: 700; color: var(--ink-soft); white-space: nowrap; }
+.player-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.repeat-btn { margin-left: auto; }
+
+.stroke { fill: none; stroke: var(--ink); stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+.stroke.danger { stroke: var(--danger); }
+
+@media (max-width: 720px) {
+  .chain-row { flex-wrap: wrap; }
+  .chain-main { flex-basis: calc(100% - 56px); }
+  .chain-actions { margin-left: auto; }
+  .chain-steps, .now-playing { padding-left: 0; }
 }

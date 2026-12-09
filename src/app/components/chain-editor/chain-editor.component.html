@@ -1,0 +1,87 @@
+@let t = i18n.t().chains;
+<section class="kit-card editor" aria-labelledby="chain-editor-title">
+  <div class="head">
+    <h2 id="chain-editor-title">{{ chainId ? t.editChain : t.newChain }}</h2>
+    <button type="button" class="kit-round close-btn" [attr.aria-label]="t.close" (click)="close()">
+      <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true" class="stroke"><path d="M3 3 L13 13 M13 3 L3 13"/></svg>
+    </button>
+  </div>
+
+  <div class="field">
+    <label class="kit-label" for="chain-name">{{ t.nameLabel }}</label>
+    <input id="chain-name" class="kit-input" [(ngModel)]="name" maxlength="60" [placeholder]="t.namePlaceholder" />
+  </div>
+
+  <div class="field">
+    <div class="steps-head">
+      <span class="kit-label">{{ t.stepsLabel }}</span>
+      @if (steps.length > 1) {
+        <span class="kit-hint">{{ t.dragToReorder }}</span>
+      }
+    </div>
+    @if (steps.length) {
+      <ol class="step-list" cdkDropList (cdkDropListDropped)="onDrop($event)">
+        @for (step of steps; track $index; let i = $index) {
+          <li class="step-item" cdkDrag cdkDragLockAxis="y">
+            <span class="drag-handle" cdkDragHandle aria-hidden="true">
+              <svg width="14" height="22" viewBox="0 0 14 22"><circle cx="3" cy="4" r="2"/><circle cx="11" cy="4" r="2"/><circle cx="3" cy="11" r="2"/><circle cx="11" cy="11" r="2"/><circle cx="3" cy="18" r="2"/><circle cx="11" cy="18" r="2"/></svg>
+            </span>
+            <span class="step-index">{{ i + 1 }}</span>
+            <div class="step-main">
+              <span class="step-name">{{ step.name }}</span>
+              <span class="step-summary">{{ describe(step) }}</span>
+            </div>
+            <button type="button" class="kit-round remove-btn" [attr.aria-label]="t.removeStepNamed(step.name)" (click)="removeStep(i)">
+              <svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true" class="stroke"><path d="M3 3 L13 13 M13 3 L3 13"/></svg>
+            </button>
+          </li>
+        }
+      </ol>
+    } @else {
+      <p class="empty-steps">{{ t.noSteps }}</p>
+    }
+  </div>
+
+  <div class="field">
+    <label class="kit-label" for="block-to-add">{{ t.addBlock }}</label>
+    @if (blocks.length) {
+      <div class="add-row">
+        <select id="block-to-add" class="kit-input" [(ngModel)]="blockToAdd">
+          @for (b of blocks; track b.id) {
+            <option [ngValue]="b.id">{{ optionLabel(b) }}</option>
+          }
+        </select>
+        <button type="button" class="kit-gold add-btn" (click)="addStep()" [disabled]="!blockToAdd">
+          <svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true" class="stroke"><path d="M7 2 L7 12 M2 7 L12 7"/></svg>
+          {{ t.add }}
+        </button>
+      </div>
+      <span class="kit-hint">{{ selectedSummary }}</span>
+      <span class="kit-hint">{{ t.repeatHint }}</span>
+    } @else {
+      <p class="kit-hint">{{ t.emptyWithoutBlocks }}</p>
+    }
+  </div>
+
+  <div class="total">
+    <div class="total-text">
+      <span class="kit-label">{{ t.total }}</span>
+      <span>{{ steps.length ? total : '—' }}</span>
+    </div>
+    <button type="button" class="kit-switch" [attr.aria-pressed]="repeat" (click)="repeat = !repeat">
+      <span class="track" aria-hidden="true"></span>{{ i18n.t().player.repeat }}
+    </button>
+  </div>
+
+  <hr />
+
+  <div class="actions">
+    @if (chainId) {
+      <button type="button" class="delete-btn" (click)="deleteChain()">{{ t.deleteChain }}</button>
+    }
+    <div class="buttons">
+      <button type="button" class="kit-pill cancel-btn" (click)="close()">{{ t.cancel }}</button>
+      <button type="button" class="kit-gold save-btn" (click)="save()" [disabled]="!steps.length">{{ t.save }}</button>
+    </div>
+  </div>
+</section>

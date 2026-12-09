@@ -25,24 +25,30 @@ export function totalBars(blocks: readonly MetronomeBlock[]): number | null {
   return blocks.reduce((sum, b) => sum + b.settings.bars, 0);
 }
 
-/** e.g. "0:45", "12:05", "1:02:30". */
+/**
+ * Rough length, rounded to 5 seconds (to the minute past 10 minutes):
+ * e.g. "50 s", "1 min 5 s", "12 min", "1 h 5 min".
+ */
 export function formatDuration(seconds: number): string {
-  const s = Math.round(seconds);
+  const step = seconds >= 600 ? 60 : 5;
+  const s = Math.max(step, Math.round(seconds / step) * step);
   const h = Math.floor(s / 3600);
   const m = Math.floor((s % 3600) / 60);
-  const sec = (s % 60).toString().padStart(2, '0');
-  return h ? `${h}:${m.toString().padStart(2, '0')}:${sec}` : `${m}:${sec}`;
+  const sec = s % 60;
+  if (h) return m ? `${h} h ${m} min` : `${h} h`;
+  if (m) return sec ? `${m} min ${sec} s` : `${m} min`;
+  return `${sec} s`;
 }
 
-/** e.g. "24 bars · ≈ 1:30", or "no fixed length". */
+/** e.g. "24 bars · about 1 min 30 s", or "no fixed length". */
 export function formatTotal(blocks: readonly MetronomeBlock[], texts: SummaryTexts = en.summary): string {
   const bars = totalBars(blocks);
   if (bars === null) return texts.noFixedLength;
   const seconds = blocks.reduce((sum, b) => sum + blockSeconds(b.settings), 0);
-  return `${texts.bars(bars)} · ≈ ${formatDuration(seconds)}`;
+  return `${texts.bars(bars)} · ${texts.about(formatDuration(seconds))}`;
 }
 
-/** e.g. "3 blocks · 24 bars · ≈ 1:30". */
+/** e.g. "3 blocks · 24 bars · about 1 min 30 s". */
 export function describeSequence(blocks: readonly MetronomeBlock[], texts: SummaryTexts = en.summary): string {
   return `${texts.blocks(blocks.length)} · ${formatTotal(blocks, texts)}`;
 }

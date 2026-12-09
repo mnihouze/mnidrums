@@ -1,118 +1,87 @@
 @let t = i18n.t().chains;
-<section class="chains card" aria-labelledby="chains-title">
+@let p = i18n.t().player;
+<section class="kit-card chains" aria-labelledby="chains-title">
   <div class="chains-header">
     <h2 id="chains-title">{{ t.title }}</h2>
-    <button mat-stroked-button color="primary" class="new-chain-btn" (click)="newChain()" [disabled]="!!draft || !blocks.length">
-      <mat-icon>playlist_add</mat-icon>
-      {{ t.newChain }}
-    </button>
+    <button type="button" class="kit-pill new-chain-btn" (click)="openEditor()" [disabled]="!blocks.length">+ {{ t.newChain }}</button>
   </div>
 
-  @if (!chains.length && !draft) {
-    <p class="empty-msg">
+  @if (!chains.length) {
+    <p class="kit-hint empty-msg">
       {{ blocks.length ? t.emptyWithBlocks : t.emptyWithoutBlocks }}
     </p>
   }
 
-  <!-- Editor -->
-  @if (draft; as d) {
-    <div class="chain-editor">
-      <h3>{{ d.chainId ? t.editChain : t.newChain }}</h3>
-      <mat-form-field appearance="outline" class="full" subscriptSizing="dynamic">
-        <mat-label>{{ t.nameLabel }}</mat-label>
-        <input matInput name="chainName" [(ngModel)]="d.name" maxlength="60" [placeholder]="t.namePlaceholder" />
-      </mat-form-field>
-      @if (draftSteps.length) {
-        <ol class="step-list">
-          @for (step of draftSteps; track step; let i = $index; let first = $first; let last = $last) {
-            <li class="step-item">
-              <span class="step-index">{{ i + 1 }}</span>
-              <div class="step-main">
-                <span class="step-name">{{ step.name }}</span>
-                <span class="step-summary">{{ describeBlock(step.settings) }}</span>
-              </div>
-              <button mat-icon-button (click)="moveStep(i, -1)" [disabled]="first" [attr.aria-label]="t.moveStepUp" [matTooltip]="t.moveUp">
-                <mat-icon>arrow_upward</mat-icon>
-              </button>
-              <button mat-icon-button (click)="moveStep(i, 1)" [disabled]="last" [attr.aria-label]="t.moveStepDown" [matTooltip]="t.moveDown">
-                <mat-icon>arrow_downward</mat-icon>
-              </button>
-              <button mat-icon-button (click)="removeStep(i)" [attr.aria-label]="t.removeStep" [matTooltip]="t.removeFromChain">
-                <mat-icon>close</mat-icon>
-              </button>
-            </li>
+  @for (chain of chains; track trackById(i, chain); let i = $index; let first = $first; let last = $last) {
+    @let steps = stepsOf(chain);
+    @let active = isActive(chain);
+    <article class="chain-item" [class.playing]="active" [attr.aria-label]="chain.name">
+      <div class="chain-row">
+        <button
+          type="button"
+          class="kit-round play-chain-btn"
+          [class.pause]="active && !paused"
+          (click)="playChain(chain)"
+          [disabled]="!steps.length"
+          [attr.aria-label]="playLabel(chain)"
+        >
+          @if (active && !paused) {
+            <svg width="18" height="18" viewBox="0 0 22 22" aria-hidden="true"><rect x="5" y="4" width="4" height="14"/><rect x="13" y="4" width="4" height="14"/></svg>
+          } @else {
+            <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 2 L14 8 L4 14 Z"/></svg>
           }
-        </ol>
-      } @else {
-        <p class="empty-msg">{{ t.noSteps }}</p>
-      }
-      <div class="add-row">
-        <mat-form-field appearance="outline" class="block-picker" subscriptSizing="dynamic">
-          <mat-label>{{ t.blockLabel }}</mat-label>
-          <mat-select [(ngModel)]="blockToAdd" name="blockToAdd" [attr.aria-label]="t.blockToAdd">
-            @for (b of blocks; track trackById($index, b)) {
-              <mat-option [value]="b.id">
-                {{ b.name }} — {{ describeBlock(b.settings) }}
-              </mat-option>
-            }
-          </mat-select>
-        </mat-form-field>
-        <button mat-stroked-button color="primary" class="add-step-btn" (click)="addStep()" [disabled]="!blockToAdd">
-          <mat-icon>add</mat-icon>
-          {{ t.add }}
         </button>
-        <button mat-button color="primary" class="add-all-btn" (click)="addAllBlocks()">{{ t.addAll }}</button>
-      </div>
-      <div class="editor-actions">
-        <button mat-button (click)="cancelEdit()">{{ t.cancel }}</button>
-        <button mat-raised-button color="primary" class="save-chain-btn" (click)="saveDraft()" [disabled]="!d.blockIds.length">
-          <mat-icon>save</mat-icon>
-          {{ t.save }}
-        </button>
-      </div>
-    </div>
-  }
-
-  <!-- Saved chains -->
-  @if (chains.length) {
-    <ol class="chain-list">
-      @for (chain of chains; track trackById(i, chain); let i = $index; let first = $first; let last = $last) {
-        <li
-          class="chain-item"
-          [class.playing]="chain.id === playingChainId"
-          >
-          <button
-            mat-icon-button
-            color="primary"
-            class="play-chain-btn"
-            (click)="playChain(chain)"
-            [disabled]="!stepsOf(chain).length"
-            [attr.aria-label]="t.play(chain.name)"
-            [matTooltip]="t.playTooltip"
-            >
-            <mat-icon>{{ chain.id === playingChainId ? 'graphic_eq' : 'play_circle' }}</mat-icon>
+        <div class="chain-main">
+          <span class="chain-name">{{ chain.name }}</span>
+          <span class="chain-summary">{{ steps.length ? summary(chain) : t.blocksDeleted }}</span>
+        </div>
+        <div class="chain-actions">
+          <button type="button" class="kit-icon edit-btn" (click)="openEditor(chain)" [attr.aria-label]="t.editNamed(chain.name)" [title]="t.edit">
+            <svg width="18" height="18" viewBox="0 0 16 16" aria-hidden="true" class="stroke"><path d="M2.5 13.5 L2.5 10.5 L10.5 2.5 L13.5 5.5 L5.5 13.5 Z M9 4 L12 7"/></svg>
           </button>
-          <div class="chain-main">
-            <span class="chain-name">{{ chain.name }}</span>
-            <span class="chain-summary">{{ summary(chain) }}</span>
-            <span class="chain-steps">{{ stepNames(chain) || t.blocksDeleted }}</span>
-          </div>
-          <div class="chain-actions">
-            <button mat-icon-button (click)="editChain(chain)" [disabled]="!!draft" [attr.aria-label]="t.editChain" [matTooltip]="t.edit">
-              <mat-icon>edit</mat-icon>
-            </button>
-            <button mat-icon-button (click)="moveChain(i, -1)" [disabled]="first" [attr.aria-label]="t.moveChainUp" [matTooltip]="t.moveUp">
-              <mat-icon>arrow_upward</mat-icon>
-            </button>
-            <button mat-icon-button (click)="moveChain(i, 1)" [disabled]="last" [attr.aria-label]="t.moveChainDown" [matTooltip]="t.moveDown">
-              <mat-icon>arrow_downward</mat-icon>
-            </button>
-            <button mat-icon-button (click)="deleteChain(chain)" [attr.aria-label]="t.deleteChain" [matTooltip]="t.delete">
-              <mat-icon>delete</mat-icon>
-            </button>
-          </div>
-        </li>
+          <button type="button" class="kit-icon up-btn" (click)="moveChain(i, -1)" [disabled]="first" [attr.aria-label]="t.moveChainUp" [title]="t.moveUp">
+            <svg width="18" height="18" viewBox="0 0 16 16" aria-hidden="true" class="stroke"><path d="M8 13 V3 M3.5 7.5 L8 3 L12.5 7.5"/></svg>
+          </button>
+          <button type="button" class="kit-icon down-btn" (click)="moveChain(i, 1)" [disabled]="last" [attr.aria-label]="t.moveChainDown" [title]="t.moveDown">
+            <svg width="18" height="18" viewBox="0 0 16 16" aria-hidden="true" class="stroke"><path d="M8 3 V13 M3.5 8.5 L8 13 L12.5 8.5"/></svg>
+          </button>
+          <button type="button" class="kit-icon delete-btn" (click)="deleteChain(chain)" [attr.aria-label]="t.deleteNamed(chain.name)" [title]="t.delete">
+            <svg width="18" height="18" viewBox="0 0 16 16" aria-hidden="true" class="stroke danger"><path d="M2.5 4 H13.5 M6 4 V2.5 H10 V4 M4 4 L4.7 13.5 H11.3 L12 4 M6.8 6.5 V11.2 M9.2 6.5 V11.2"/></svg>
+          </button>
+        </div>
+      </div>
+
+      @if (steps.length) {
+        <p class="chain-steps">
+          @for (step of steps; track $index; let j = $index) {
+            @if (j > 0) {<span class="arrow" aria-hidden="true">{{ ' → ' }}</span>}
+            <span [class.current]="active && j === position">{{ step.name }}</span>
+          }
+        </p>
       }
-    </ol>
+
+      @if (active) {
+        <div class="now-playing" aria-live="polite">
+          <span class="status">{{ status(chain) }}</span>
+          <div class="progress-row">
+            @if (barPercent !== null) {
+              <div class="kit-progress"><span [style.width.%]="barPercent"></span></div>
+            }
+            <span class="bar-label">{{ barLabel }}</span>
+          </div>
+          <div class="player-row">
+            <button type="button" class="kit-round prev-btn" (click)="previous.emit()" [attr.aria-label]="p.previous">
+              <svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><rect x="3" y="3" width="2.5" height="12"/><path d="M15 3 L7 9 L15 15 Z"/></svg>
+            </button>
+            <button type="button" class="kit-round next-btn" (click)="next.emit()" [attr.aria-label]="p.next">
+              <svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><rect x="12.5" y="3" width="2.5" height="12"/><path d="M3 3 L11 9 L3 15 Z"/></svg>
+            </button>
+            <button type="button" class="kit-switch repeat-btn" [attr.aria-pressed]="!!chain.repeat" (click)="toggleRepeat(chain)">
+              <span class="track" aria-hidden="true"></span>{{ p.repeat }}
+            </button>
+          </div>
+        </div>
+      }
+    </article>
   }
 </section>

@@ -19,12 +19,16 @@ export class MetronomeChainsService extends PersistedNamedList<MetronomeChain> {
     return this.items;
   }
 
-  add(name: string, blockIds: readonly string[]): MetronomeChain {
-    return this.append(name, { blockIds: [...blockIds] });
+  add(name: string, blockIds: readonly string[], repeat = false): MetronomeChain {
+    return this.append(name, { blockIds: [...blockIds], repeat });
   }
 
   updateSteps(id: string, blockIds: readonly string[]): void {
     this.replace(id, (c) => ({ ...c, blockIds: [...blockIds] }));
+  }
+
+  setRepeat(id: string, repeat: boolean): void {
+    this.replace(id, (c) => ({ ...c, repeat }));
   }
 }
 
@@ -34,6 +38,7 @@ function isValidChain(value: unknown): value is MetronomeChain {
     typeof c?.id === 'string' &&
     typeof c.name === 'string' &&
     Array.isArray(c.blockIds) &&
-    c.blockIds.every((id) => typeof id === 'string')
+    c.blockIds.every((id) => typeof id === 'string') &&
+    (c.repeat === undefined || typeof c.repeat === 'boolean')
   );
 }

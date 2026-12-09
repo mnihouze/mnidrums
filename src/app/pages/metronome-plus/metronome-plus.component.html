@@ -1,91 +1,56 @@
 @let t = i18n.t().player;
 @let nav = i18n.t().nav;
-<section class="page-wrap metronome-plus-page">
-  <h1 class="page-title">{{ nav.metronomePlus }}</h1>
-  <p class="page-subtitle">
-    {{ t.subtitle }}
-  </p>
-
-  <app-metronome (stopped)="onMetronomeStopped($event)"></app-metronome>
-
-  <section class="chain card" aria-labelledby="chain-title">
-    <div class="chain-header">
-      <h2 id="chain-title">{{ t.title }}</h2>
-      @if (sequence.length) {
-        <span class="chain-total">{{ sequenceSummary }}</span>
-      }
+<section class="kit-page metronome-plus-page" [class.with-bar]="!!activeChainId">
+  <div class="kit-page-head">
+    <div>
+      <h1>{{ nav.metronomePlus }}</h1>
+      <p>{{ t.subtitle }}</p>
     </div>
+    <app-sync-status />
+  </div>
 
-    <mat-form-field appearance="outline" class="source-field" subscriptSizing="dynamic">
-      <mat-label>{{ t.play }}</mat-label>
-      <mat-select [(ngModel)]="source" [disabled]="chainRunning" [attr.aria-label]="t.whatToPlay">
-        <mat-option [value]="ALL_BLOCKS">{{ t.allBlocksInOrder }}</mat-option>
-        @for (chain of chains; track chain) {
-          <mat-option [value]="chain.id">{{ chain.name }}</mat-option>
-        }
-      </mat-select>
-    </mat-form-field>
+  <div class="kit-columns">
+    <app-metronome (stopped)="onMetronomeStopped($event)"></app-metronome>
 
-    <div class="chain-controls">
-      <button mat-icon-button (click)="skipPrevious()" [disabled]="!chainRunning" [matTooltip]="t.previous" [attr.aria-label]="t.previous">
-        <mat-icon>skip_previous</mat-icon>
-      </button>
-      <button
-        mat-raised-button
-        color="primary"
-        class="chain-btn"
-        (click)="toggleChain()"
-        [disabled]="!sequence.length && !chainRunning"
-        >
-        <mat-icon>{{ chainRunning ? 'stop' : 'playlist_play' }}</mat-icon>
-        {{ chainRunning ? t.stopChain : t.startChain }}
-      </button>
-      <button mat-icon-button (click)="skipNext()" [disabled]="!chainRunning" [matTooltip]="t.next" [attr.aria-label]="t.next">
-        <mat-icon>skip_next</mat-icon>
-      </button>
-      <mat-slide-toggle color="primary" class="repeat-toggle" [(ngModel)]="repeatChain">{{ t.repeat }}</mat-slide-toggle>
+    <div class="kit-side">
+      <app-metronome-blocks [metronome]="metronome" [playingBlockId]="playingBlockId"></app-metronome-blocks>
+
+      <app-metronome-chains
+        [activeChainId]="activeChainId"
+        [paused]="paused"
+        [position]="currentPosition"
+        [barLabel]="barLabel"
+        [barPercent]="barPercent"
+        (toggle)="toggleChain($event)"
+        (previous)="skipPrevious()"
+        (next)="skipNext()"
+      ></app-metronome-chains>
     </div>
-
-    <div class="chain-status" aria-live="polite">
-      @if (chainRunning && currentBlock; as block) {
-        <p class="now-playing">
-          <span class="label">{{ t.nowPlaying }}</span>
-          <strong>{{ currentPosition + 1 }}/{{ sequence.length }} · {{ block.name }}</strong>
-        </p>
-        <p class="playing-source">
-          <span class="label">{{ t.chain }}</span>
-          {{ sourceName }}
-        </p>
-        @if (block.settings.bars <= 0) {
-          <p class="untimed-hint">
-            {{ t.untimedBefore }} <mat-icon inline>skip_next</mat-icon> {{ t.untimedAfter }}
-          </p>
-        }
-        <p class="up-next">
-          <span class="label">{{ t.upNext }}</span>
-          {{ nextBlock ? nextBlock.name : t.endOfChain }}
-        </p>
-      } @else {
-        @if (chainFinished) {
-          <p class="finished">{{ t.finished }}</p>
-        }
-        @if (!blocks.length) {
-          <p class="hint">{{ t.needBlocks }}</p>
-        }
-        @if (sequence.length && hasUntimedBlocks) {
-          <p class="hint">
-            {{ t.untimedHintBefore }} <mat-icon inline>skip_next</mat-icon>. {{ t.untimedHintAfter }}
-          </p>
-        }
-      }
-    </div>
-  </section>
-
-  <app-metronome-chains [playingChainId]="playingChainId" (play)="playSavedChain($event)"></app-metronome-chains>
-
-  <app-metronome-blocks
-    [metronome]="metronome"
-    [playingBlockId]="currentBlockId"
-    [loadDisabled]="chainRunning"
-  ></app-metronome-blocks>
+  </div>
 </section>
+
+<!-- Phones: what the chain is playing, always in reach at the bottom. -->
+@if (activeChain && currentBlock; as block) {
+  <div class="player-bar" role="region" [attr.aria-label]="t.playerBar">
+    <div class="kit-progress"><span [style.width.%]="barPercent ?? 0"></span></div>
+    <div class="player-bar-row">
+      <div class="player-bar-text">
+        <span class="player-bar-status">{{ t.blockOf(currentPosition + 1, sequence.length) }} · {{ barLabel }}</span>
+        <span class="player-bar-name">{{ block.name }} · {{ block.settings.bpm }} BPM</span>
+      </div>
+      <button type="button" class="kit-round" (click)="skipPrevious()" [attr.aria-label]="t.previous">
+        <svg width="16" height="16" viewBox="0 0 18 18" aria-hidden="true"><rect x="3" y="3" width="2.5" height="12"/><path d="M15 3 L7 9 L15 15 Z"/></svg>
+      </button>
+      <button type="button" class="kit-round main-btn" (click)="toggleChain(activeChain)" [attr.aria-label]="paused ? t.resume : t.pause">
+        @if (paused) {
+          <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 2 L14 8 L4 14 Z"/></svg>
+        } @else {
+          <svg width="18" height="18" viewBox="0 0 22 22" aria-hidden="true"><rect x="5" y="4" width="4" height="14"/><rect x="13" y="4" width="4" height="14"/></svg>
+        }
+      </button>
+      <button type="button" class="kit-round" (click)="skipNext()" [attr.aria-label]="t.next">
+        <svg width="16" height="16" viewBox="0 0 18 18" aria-hidden="true"><rect x="12.5" y="3" width="2.5" height="12"/><path d="M3 3 L11 9 L3 15 Z"/></svg>
+      </button>
+    </div>
+  </div>
+}

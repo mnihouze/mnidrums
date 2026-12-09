@@ -1,71 +1,31 @@
-.chain {
-  max-width: 620px;
-  margin: 1.5rem auto 0;
-  padding: 1.25rem;
-  border: 2px solid var(--brass);
+// The bottom player bar is for phones; on wider screens the chain card shows the same.
+.player-bar {
+  display: none;
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 40;
+  padding: 10px 16px calc(14px + env(safe-area-inset-bottom));
+  background: var(--ink);
+  border-top: 3px solid var(--gold-deep);
+  flex-direction: column;
+  gap: 8px;
+
+  .kit-progress { height: 4px; background: #5a3b26; }
+  .kit-progress > span { background: var(--gold); }
 }
 
-.chain-header {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 1rem;
-  flex-wrap: wrap;
-}
+.player-bar-row { display: flex; align-items: center; gap: 10px; }
+.player-bar-text { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.player-bar-status { font-size: 12px; letter-spacing: 1.2px; font-weight: 700; color: var(--gold); text-transform: uppercase; }
+.player-bar-name { font-size: 16px; font-weight: 500; color: #f5ecd9; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
-.chain-total {
-  color: var(--text-muted);
-  font-size: 0.9rem;
-}
+.player-bar .kit-round { border-color: var(--gold-deep); svg { fill: #f5ecd9; } }
+.player-bar .main-btn { width: 48px; min-height: 48px; background: var(--gold); border-color: var(--ink); svg { fill: var(--ink); } }
 
-.source-field {
-  width: 100%;
-  margin-top: 0.5rem;
-}
-
-.chain-controls {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 0.5rem;
-  flex-wrap: wrap;
-  margin: 0.5rem 0 0.75rem;
-}
-
-.chain-btn {
-  min-width: 170px;
-}
-
-.repeat-toggle {
-  margin-left: 0.75rem;
-}
-
-.chain-status p {
-  margin: 0.25rem 0;
-  text-align: center;
-}
-
-.label {
-  display: inline-block;
-  min-width: 6.5rem;
-  color: var(--text-muted);
-  font-size: 0.8rem;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-}
-
-.now-playing strong {
-  color: var(--wood-dark);
-  font-size: 1.1rem;
-}
-
-.untimed-hint,
-.hint {
-  color: var(--text-muted);
-  font-size: 0.9rem;
-}
-
-.finished {
-  color: var(--brass-dark);
-  font-weight: 600;
+@media (max-width: 720px) {
+  .player-bar { display: flex; }
+  // Room so the bar never covers the end of the page.
+  .with-bar { padding-bottom: 120px; }
 }

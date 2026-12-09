@@ -1,8 +1,8 @@
 @let t = i18n.t().metronome;
-<mat-card class="metronome-card">
-  <mat-card-content>
+<section class="metronome-card" [attr.aria-label]="t.title">
 
-    <!-- Beat indicator: click a dot to accent that beat -->
+  <!-- Beat indicator: click a dot to accent that beat -->
+  <div class="beats">
     <div class="beat-indicator" role="group" [attr.aria-label]="t.accentedBeats">
       @for (b of beatDots; track b; let i = $index) {
         <button
@@ -12,62 +12,72 @@
           [class.accent]="isAccented(i)"
           [attr.aria-pressed]="isAccented(i)"
           [attr.aria-label]="t.accentBeat(i + 1)"
-          [matTooltip]="isAccented(i) ? t.removeAccent(i + 1) : t.accentBeat(i + 1)"
+          [title]="isAccented(i) ? t.removeAccent(i + 1) : t.accentBeat(i + 1)"
           (click)="toggleAccent(i)"
         ></button>
       }
     </div>
-    <p class="beat-hint">{{ t.accentHint }}</p>
-    <div class="pulse-ring" [class.pulse]="pulse"></div>
+    <span class="hint">{{ t.accentHint }}</span>
+  </div>
 
-    <!-- BPM -->
-    <div class="bpm-value">
-      <span class="bpm-number">{{ bpm }}</span>
-      <span class="bpm-unit">BPM</span>
+  <!-- BPM -->
+  <div class="bpm-value">
+    <span class="bpm-number" [class.pulse]="pulse">{{ bpm }}</span>
+    <span class="bpm-unit">BPM · {{ tempoName }}</span>
+  </div>
+
+  <div class="bpm-row">
+    <button type="button" class="kit-round step-btn" (click)="nudgeBpm(-1)" [attr.aria-label]="t.decreaseBpm">−</button>
+    <input
+      type="range"
+      class="kit-range bpm-slider"
+      [min]="minBpm"
+      [max]="maxBpm"
+      step="1"
+      [attr.aria-label]="t.tempo"
+      [style.--pct.%]="bpmPercent"
+      [(ngModel)]="bpm"
+      (ngModelChange)="onBpmChange($event)"
+    />
+    <button type="button" class="kit-round step-btn" (click)="nudgeBpm(1)" [attr.aria-label]="t.increaseBpm">+</button>
+  </div>
+
+  <div class="tempo-row">
+    <button type="button" class="kit-pill tap-btn" (click)="tapTempo()">{{ t.tapTempo }}</button>
+    <span class="divider" aria-hidden="true"></span>
+    <div class="presets" role="group" [attr.aria-label]="t.presets">
+      @for (preset of bpmPresets; track preset) {
+        <button
+          type="button"
+          class="preset"
+          [class.selected]="bpm === preset"
+          [attr.aria-pressed]="bpm === preset"
+          [attr.aria-label]="t.setBpm(preset)"
+          (click)="onBpmChange(preset)"
+        >{{ preset }}</button>
+      }
     </div>
+  </div>
 
-    <div class="bpm-row">
-      <button mat-icon-button color="primary" class="nudge-btn" (click)="nudgeBpm(-1)" [attr.aria-label]="t.decreaseBpm">
-        <mat-icon>remove</mat-icon>
-      </button>
+  <hr />
 
-      <mat-slider class="bpm-slider" [min]="minBpm" [max]="maxBpm" step="1" discrete>
-        <input matSliderThumb [(ngModel)]="bpm" (ngModelChange)="onBpmChange($event)" />
-      </mat-slider>
-
-      <button mat-icon-button color="primary" class="nudge-btn" (click)="nudgeBpm(1)" [attr.aria-label]="t.increaseBpm">
-        <mat-icon>add</mat-icon>
-      </button>
-    </div>
-
-    <div class="tap-row">
-      <button mat-stroked-button color="primary" (click)="tapTempo()">
-        <mat-icon>touch_app</mat-icon>
-        {{ t.tapTempo }}
-      </button>
-    </div>
-
-    <div class="options-grid">
-
-      <!-- Beats per bar -->
-      <div class="bars-field bars-stepper">
-        <span class="option-label">{{ t.beatsPerBar }}</span>
-        <div class="stepper-row">
-          <button mat-icon-button color="primary" class="nudge-btn" (click)="nudgeBeatsPerBar(-1)" [attr.aria-label]="t.decreaseBeats">
-            <mat-icon>remove</mat-icon>
-          </button>
-          <span class="stepper-value">{{ beatsPerBar }}</span>
-          <button mat-icon-button color="primary" class="nudge-btn" (click)="nudgeBeatsPerBar(1)" [attr.aria-label]="t.increaseBeats">
-            <mat-icon>add</mat-icon>
-          </button>
-        </div>
+  <div class="options">
+    <!-- Beats per bar -->
+    <div class="option">
+      <span class="kit-label">{{ t.beatsPerBar }}</span>
+      <div class="stepper">
+        <button type="button" class="square-btn" (click)="nudgeBeatsPerBar(-1)" [attr.aria-label]="t.decreaseBeats">−</button>
+        <span class="stepper-value">{{ beatsPerBar }}</span>
+        <button type="button" class="square-btn" (click)="nudgeBeatsPerBar(1)" [attr.aria-label]="t.increaseBeats">+</button>
       </div>
+    </div>
 
-      <!-- Subdivision -->
-      <div class="option-block subdivision-field">
-        <span class="option-label">{{ t.subdivision }}</span>
-        <div class="subdivision-row">
-          @for (s of subdivisionOptions; track s) {
+    <!-- Subdivision -->
+    <div class="option">
+      <span class="kit-label">{{ t.subdivision }}</span>
+      <div class="subdivisions">
+        @for (s of subdivisionOptions; track s.value) {
+          <div class="subdivision">
             <button
               type="button"
               class="subdivision-btn"
@@ -75,47 +85,47 @@
               (click)="subdivision = s.value"
               [attr.aria-pressed]="subdivision === s.value"
               [attr.aria-label]="t.subdivisions[s.value]"
-              [matTooltip]="t.subdivisions[s.value]"
-              >
-              {{ s.symbol }}
-            </button>
-          }
-        </div>
+            >{{ s.symbol }}</button>
+            <span aria-hidden="true">{{ t.subdivisionShort[s.value] }}</span>
+          </div>
+        }
       </div>
     </div>
 
-    <div class="options-grid single">
-      <!-- Bars to play (optional) -->
-      <mat-form-field appearance="outline" class="timer-field">
-        <mat-label>{{ t.playForBars }}</mat-label>
-        <input
-          matInput
-          type="number"
-          min="1"
-          step="1"
-          placeholder="∞"
-          name="barsToPlay"
-          [(ngModel)]="barsToPlay"
-          [disabled]="isPlaying"
-          />
-          <mat-hint>{{ t.playForHint }}</mat-hint>
-        </mat-form-field>
-      </div>
+    <!-- Bars to play (optional) -->
+    <div class="option">
+      <label class="kit-label" for="bars-to-play">{{ t.playForBars }}</label>
+      <input
+        id="bars-to-play"
+        class="kit-input bars-input"
+        type="number"
+        min="1"
+        step="1"
+        [placeholder]="t.nonstopPlaceholder"
+        name="barsToPlay"
+        [(ngModel)]="barsToPlay"
+        [disabled]="isPlaying"
+      />
+    </div>
+  </div>
 
-      <!-- Bar progress -->
-      @if (isPlaying && barsTarget) {
-        <div class="timer-status">
-          <mat-progress-bar mode="determinate" [value]="barProgress"></mat-progress-bar>
-          <span class="timer-label">{{ barLabel }}</span>
-        </div>
+  <!-- Bar progress -->
+  @if (isPlaying && barsTarget) {
+    <div class="timer-status">
+      <div class="kit-progress"><span [style.width.%]="barProgress"></span></div>
+      <span class="timer-label">{{ barLabel }}</span>
+    </div>
+  }
+
+  <div class="action">
+    <button type="button" class="kit-play play-btn" [class.playing]="isPlaying" (click)="toggle()">
+      @if (isPlaying) {
+        <svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><rect x="3" y="3" width="14" height="14" rx="2" /></svg>
+      } @else {
+        <svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path d="M5 2 L18 10 L5 18 Z" /></svg>
       }
-
-      <div class="action-row">
-        <button mat-raised-button color="primary" class="play-btn" (click)="toggle()">
-          <mat-icon>{{ isPlaying ? 'pause' : 'play_arrow' }}</mat-icon>
-          {{ isPlaying ? t.stop : t.start }}
-        </button>
-      </div>
-
-    </mat-card-content>
-  </mat-card>
+      {{ isPlaying ? t.stop : t.start }}
+    </button>
+    <span class="hint shortcuts">{{ t.shortcuts }}</span>
+  </div>
+</section>

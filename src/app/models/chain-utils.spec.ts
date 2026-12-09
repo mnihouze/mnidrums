@@ -40,28 +40,32 @@ describe('chain utils', () => {
   });
 
   it.each([
-    [0, '0:00'],
-    [4.4, '0:04'],
-    [65, '1:05'],
-    [600, '10:00'],
-    [3750, '1:02:30'],
+    [0, '5 s'],
+    [4.4, '5 s'],
+    [52.6, '55 s'],
+    [65, '1 min 5 s'],
+    [120, '2 min'],
+    [600, '10 min'],
+    [754, '13 min'],
+    [3600, '1 h'],
+    [3750, '1 h 3 min'],
   ])('formatDuration(%s) is %s', (seconds, label) => {
     expect(formatDuration(seconds)).toBe(label);
   });
 
   it('formatTotal shows bars and the estimated time', () => {
-    expect(formatTotal([block('x', 1)])).toBe('1 bar · ≈ 0:04');
-    expect(formatTotal([block('x', 8, 120), block('y', 4, 60, 3)])).toBe('12 bars · ≈ 0:28');
+    expect(formatTotal([block('x', 1)])).toBe('1 bar · about 5 s');
+    expect(formatTotal([block('x', 8, 120), block('y', 4, 60, 3)])).toBe('12 bars · about 30 s');
     expect(formatTotal(blocks)).toBe('no fixed length');
   });
 
   it('describeSequence counts blocks', () => {
-    expect(describeSequence([blocks[0]])).toBe('1 block · 1 bar · ≈ 0:04');
-    expect(describeSequence([blocks[0], blocks[1]])).toBe('2 blocks · 3 bars · ≈ 0:12');
+    expect(describeSequence([blocks[0]])).toBe('1 block · 1 bar · about 5 s');
+    expect(describeSequence([blocks[0], blocks[1]])).toBe('2 blocks · 3 bars · about 10 s');
   });
 
   it('can describe a sequence in Portuguese', () => {
-    expect(describeSequence([blocks[0], blocks[1]], ptBR.summary)).toBe('2 blocos · 3 compassos · ≈ 0:12');
+    expect(describeSequence([blocks[0], blocks[1]], ptBR.summary)).toBe('2 blocos · 3 compassos · cerca de 10 s');
     expect(formatTotal(blocks, ptBR.summary)).toBe('sem duração fixa');
   });
 });

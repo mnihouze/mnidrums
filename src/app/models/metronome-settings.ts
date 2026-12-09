@@ -26,4 +26,6 @@ export interface MetronomeChain {
   id: string;
   name: string;
   blockIds: string[];
+  /** Start over from the first block after the last one (default: stop). */
+  repeat?: boolean;
 }

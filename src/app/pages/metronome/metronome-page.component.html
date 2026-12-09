@@ -1,8 +1,17 @@
 @let t = i18n.t();
-<section class="page-wrap metronome-page">
-  <h1 class="page-title">{{ t.nav.metronome }}</h1>
-  <p class="page-subtitle">{{ t.metronomePage.subtitle }}</p>
+<section class="kit-page metronome-page">
+  <div class="kit-page-head">
+    <div>
+      <h1>{{ t.nav.metronome }}</h1>
+      <p>{{ t.metronomePage.subtitle }}</p>
+    </div>
+    <app-sync-status />
+  </div>
 
-  <app-metronome #metronome (stopped)="saveSettings()"></app-metronome>
-  <app-metronome-blocks [metronome]="metronome"></app-metronome-blocks>
+  <div class="kit-columns">
+    <app-metronome #metronome (stopped)="saveSettings()"></app-metronome>
+    <div class="kit-side">
+      <app-metronome-blocks [metronome]="metronome"></app-metronome-blocks>
+    </div>
+  </div>
 </section>

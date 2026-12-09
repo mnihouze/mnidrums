@@ -1,63 +1,45 @@
 import { Component, EventEmitter, Input, Output, inject, ChangeDetectionStrategy } from '@angular/core';
-
-import { FormsModule } from '@angular/forms';
-
-import { MatButtonModule } from '@angular/material/button';
-import { MatFormFieldModule } from '@angular/material/form-field';
-import { MatIconModule } from '@angular/material/icon';
-import { MatInputModule } from '@angular/material/input';
-import { MatSelectModule } from '@angular/material/select';
-import { MatTooltipModule } from '@angular/material/tooltip';
+import { Dialog } from '@angular/cdk/dialog';
 
 import { MetronomeBlock, MetronomeChain } from '../../models/metronome-settings';
 import { describeSequence, resolveSteps } from '../../models/chain-utils';
-import { describeSettings } from '../metronome-blocks/metronome-blocks.component';
 import { MetronomeBlocksService } from '../../services/metronome-blocks.service';
 import { MetronomeChainsService } from '../../services/metronome-chains.service';
 import { I18nService } from '../../i18n/i18n.service';
-import { MetronomeSettings } from '../../models/metronome-settings';
+import { ChainEditorComponent, ChainEditorData } from '../chain-editor/chain-editor.component';
 
-/** Draft of a chain being created (`chainId` null) or edited. */
-export interface ChainDraft {
-  chainId: string | null;
-  name: string;
-  blockIds: string[];
-}
-
-/** Lists the saved chains and lets the user create, edit, reorder, delete and play them. */
+/**
+ * Lists the saved chains. Each one can be played, edited (in a dialog),
+ * reordered and deleted; the chain being played also shows its progress,
+ * previous/next buttons and the repeat switch.
+ */
 @Component({
     selector: 'app-metronome-chains',
-    imports: [
-    FormsModule,
-    MatButtonModule,
-    MatFormFieldModule,
-    MatIconModule,
-    MatInputModule,
-    MatSelectModule,
-    MatTooltipModule
-],
+    imports: [],
     templateUrl: './metronome-chains.component.html',
     changeDetection: ChangeDetectionStrategy.Eager,
     styleUrl: './metronome-chains.component.scss'
 })
 export class MetronomeChainsComponent {
-  /** Chain currently playing, highlighted in the list. */
-  @Input() playingChainId: string | null = null;
-  /** Emitted when the user presses Play on a chain. */
-  @Output() play = new EventEmitter<MetronomeChain>();
+  /** Chain being played or paused, or null. */
+  @Input() activeChainId: string | null = null;
+  @Input() paused = false;
+  /** Index of the playing step within the active chain. */
+  @Input() position = 0;
+  /** e.g. "Bar 3 / 8". */
+  @Input() barLabel = '';
+  /** 0–100 through the current block, or null when it has no bar count. */
+  @Input() barPercent: number | null = null;
+
+  /** Play/Pause/Resume pressed on a chain. */
+  @Output() toggle = new EventEmitter<MetronomeChain>();
+  @Output() previous = new EventEmitter<void>();
+  @Output() next = new EventEmitter<void>();
 
   private readonly blockStore = inject(MetronomeBlocksService);
   private readonly chainStore = inject(MetronomeChainsService);
-
+  private readonly dialog = inject(Dialog);
   protected readonly i18n = inject(I18nService);
-
-  describeBlock(settings: MetronomeSettings): string {
-    return describeSettings(settings, this.i18n.t().summary);
-  }
-
-  draft: ChainDraft | null = null;
-  /** Block selected in the editor's "Add block" picker. */
-  blockToAdd: string | null = null;
 
   get chains(): readonly MetronomeChain[] {
     return this.chainStore.chains;
@@ -65,10 +47,6 @@ export class MetronomeChainsComponent {
 
   get blocks(): readonly MetronomeBlock[] {
     return this.blockStore.blocks;
-  }
-
-  get draftSteps(): MetronomeBlock[] {
-    return this.draft ? resolveSteps(this.draft.blockIds, this.blocks) : [];
   }
 
   stepsOf(chain: MetronomeChain): MetronomeBlock[] {
@@ -79,16 +57,30 @@ export class MetronomeChainsComponent {
     return describeSequence(this.stepsOf(chain), this.i18n.t().summary);
   }
 
-  stepNames(chain: MetronomeChain): string {
-    return this.stepsOf(chain)
-      .map((b) => b.name)
-      .join(' → ');
+  isActive(chain: MetronomeChain): boolean {
+    return chain.id === this.activeChainId;
   }
 
-  // ----- List actions -----
+  /** e.g. "NOW PLAYING · BLOCK 2 OF 3 · LINEAR GROOVE". */
+  status(chain: MetronomeChain): string {
+    const steps = this.stepsOf(chain);
+    const t = this.i18n.t().player;
+    const name = steps[this.position]?.name ?? '';
+    return `${this.paused ? t.paused : t.nowPlaying} · ${t.blockOf(this.position + 1, steps.length)} · ${name}`;
+  }
+
+  playLabel(chain: MetronomeChain): string {
+    const t = this.i18n.t().chains;
+    if (!this.isActive(chain)) return t.play(chain.name);
+    return this.paused ? t.resume(chain.name) : t.pause(chain.name);
+  }
 
   playChain(chain: MetronomeChain): void {
-    if (this.stepsOf(chain).length) this.play.emit(chain);
+    if (this.stepsOf(chain).length) this.toggle.emit(chain);
+  }
+
+  toggleRepeat(chain: MetronomeChain): void {
+    this.chainStore.setRepeat(chain.id, !chain.repeat);
   }
 
   moveChain(index: number, delta: number): void {
@@ -98,70 +90,18 @@ export class MetronomeChainsComponent {
   deleteChain(chain: MetronomeChain): void {
     if (!window.confirm(this.i18n.t().chains.confirmDelete(chain.name))) return;
     this.chainStore.remove(chain.id);
-    if (this.draft?.chainId === chain.id) this.cancelEdit();
   }
 
-  // ----- Editor -----
-
-  newChain(): void {
-    this.draft = { chainId: null, name: '', blockIds: [] };
-    this.blockToAdd = this.blocks[0]?.id ?? null;
-  }
-
-  editChain(chain: MetronomeChain): void {
-    // Drop steps whose block no longer exists.
-    this.draft = {
-      chainId: chain.id,
-      name: chain.name,
-      blockIds: this.stepsOf(chain).map((b) => b.id),
-    };
-    this.blockToAdd = this.blocks[0]?.id ?? null;
-  }
-
-  addStep(): void {
-    if (this.draft && this.blockToAdd && this.blocks.some((b) => b.id === this.blockToAdd)) {
-      this.draft.blockIds = [...this.draft.blockIds, this.blockToAdd];
-    }
-  }
-
-  addAllBlocks(): void {
-    if (this.draft) {
-      this.draft.blockIds = [...this.draft.blockIds, ...this.blocks.map((b) => b.id)];
-    }
-  }
-
-  moveStep(index: number, delta: number): void {
-    if (!this.draft) return;
-    // Indexes refer to the visible steps, so drop steps whose block was deleted.
-    const steps = this.draftSteps.map((b) => b.id);
-    const target = index + delta;
-    if (target < 0 || target >= steps.length) return;
-    [steps[index], steps[target]] = [steps[target], steps[index]];
-    this.draft.blockIds = steps;
-  }
-
-  removeStep(index: number): void {
-    if (!this.draft) return;
-    this.draft.blockIds = this.draftSteps.map((b) => b.id).filter((_, i) => i !== index);
-  }
-
-  saveDraft(): void {
-    if (!this.draft) return;
-    const blockIds = this.draftSteps.map((b) => b.id);
-    if (!blockIds.length) return;
-    const { chainId, name } = this.draft;
-    if (chainId) {
-      this.chainStore.updateSteps(chainId, blockIds);
-      this.chainStore.rename(chainId, name);
-    } else {
-      this.chainStore.add(name, blockIds);
-    }
-    this.cancelEdit();
-  }
-
-  cancelEdit(): void {
-    this.draft = null;
-    this.blockToAdd = null;
+  /** Opens the chain editor for `chain`, or for a new chain. */
+  openEditor(chain: MetronomeChain | null = null): void {
+    this.dialog.open<void, ChainEditorData>(ChainEditorComponent, {
+      data: { chainId: chain?.id ?? null },
+      ariaLabelledBy: 'chain-editor-title',
+      autoFocus: '#chain-name',
+      backdropClass: 'kit-backdrop',
+      width: '680px',
+      maxWidth: 'calc(100vw - 32px)',
+    });
   }
 
   trackById(_: number, item: { id: string }): string {

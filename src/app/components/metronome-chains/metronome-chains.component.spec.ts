@@ -1,6 +1,8 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { Dialog } from '@angular/cdk/dialog';
 import { NoopAnimationsModule } from '@angular/platform-browser/animations';
 import { MetronomeChainsComponent } from './metronome-chains.component';
+import { ChainEditorComponent } from '../chain-editor/chain-editor.component';
 import { MetronomeBlocksService } from '../../services/metronome-blocks.service';
 import { MetronomeChainsService } from '../../services/metronome-chains.service';
 import { MetronomeChain, MetronomeSettings } from '../../models/metronome-settings';
@@ -24,11 +26,10 @@ describe('MetronomeChainsComponent', () => {
   const render = () => fixture.detectChanges();
   const byLabel = (label: string, root: ParentNode = el) =>
     root.querySelector<HTMLButtonElement>(`button[aria-label="${label}"]`)!;
-  const stepNames = () =>
-    Array.from(el.querySelectorAll('.step-item .step-name')).map((n) => n.textContent?.trim());
   const chainItems = () => Array.from(el.querySelectorAll<HTMLElement>('.chain-item'));
 
   function addBlocks(): void {
+    // Warm-up: 1 bar at 80 BPM = 3 s; Groove: 2 bars at 100 = 4.8 s; Cool-down: 3 bars at 120 = 6 s.
     ['Warm-up', 'Groove', 'Cool-down'].forEach((n, i) => blocks.add(n, settings(80 + i * 20, i + 1)));
     ids = Object.fromEntries(blocks.blocks.map((b) => [b.name, b.id]));
   }
@@ -47,6 +48,7 @@ describe('MetronomeChainsComponent', () => {
   });
 
   afterEach(() => {
+    TestBed.inject(Dialog).closeAll();
     vi.restoreAllMocks();
   });
 
@@ -56,111 +58,43 @@ describe('MetronomeChainsComponent', () => {
     expect(el.querySelector<HTMLButtonElement>('.new-chain-btn')!.disabled).toBe(true);
   });
 
-  it('builds and saves a new chain from the editor', () => {
+  it('shows each chain with its length and its blocks in order', () => {
     addBlocks();
+    chains.add('Daily', [ids['Groove'], ids['Warm-up'], ids['Groove']]);
     render();
+
+    const item = chainItems()[0];
+    expect(item.querySelector('.chain-name')?.textContent).toBe('Daily');
+    // 2 + 1 + 2 bars; 4.8 + 3 + 4.8 = 12.6 s, rounded to 15 s.
+    expect(item.querySelector('.chain-summary')?.textContent).toBe('3 blocks · 5 bars · about 15 s');
+    expect(item.querySelector('.chain-steps')?.textContent?.replace(/\s+/g, ' ').trim()).toBe(
+      'Groove → Warm-up → Groove',
+    );
+  });
+
+  it('New chain and the pencil open the chain editor', () => {
+    addBlocks();
+    const chain = chains.add('Routine', [ids['Groove']]);
+    render();
+    const open = vi.spyOn(TestBed.inject(Dialog), 'open');
 
     el.querySelector<HTMLButtonElement>('.new-chain-btn')!.click();
-    render();
-    expect(el.querySelector('.chain-editor')).not.toBeNull();
-    expect(el.querySelector<HTMLButtonElement>('.save-chain-btn')!.disabled).toBe(true);
+    byLabel('Edit Routine').click();
 
-    const name = el.querySelector<HTMLInputElement>('input[name="chainName"]')!;
-    name.value = 'Daily';
-    name.dispatchEvent(new Event('input'));
-
-    component.blockToAdd = ids['Groove'];
-    el.querySelector<HTMLButtonElement>('.add-step-btn')!.click();
-    component.blockToAdd = ids['Warm-up'];
-    el.querySelector<HTMLButtonElement>('.add-step-btn')!.click();
-    component.blockToAdd = ids['Groove'];
-    el.querySelector<HTMLButtonElement>('.add-step-btn')!.click();
-    render();
-
-    expect(stepNames()).toEqual(['Groove', 'Warm-up', 'Groove']);
-
-    el.querySelector<HTMLButtonElement>('.save-chain-btn')!.click();
-    render();
-
-    expect(el.querySelector('.chain-editor')).toBeNull();
-    expect(chains.chains.map((c) => [c.name, c.blockIds])).toEqual([
-      ['Daily', [ids['Groove'], ids['Warm-up'], ids['Groove']]],
-    ]);
-    expect(chainItems()[0].querySelector('.chain-summary')?.textContent).toBe('3 blocks · 5 bars · ≈ 0:13'); // 2 + 1 + 2 bars; 4.8 s + 3 s + 4.8 s
-    expect(chainItems()[0].querySelector('.chain-steps')?.textContent).toBe('Groove → Warm-up → Groove');
+    expect(open).toHaveBeenCalledTimes(2);
+    expect(open.mock.calls[0][0]).toBe(ChainEditorComponent);
+    expect(open.mock.calls[0][1]?.data).toEqual({ chainId: null });
+    expect(open.mock.calls[1][1]?.data).toEqual({ chainId: chain.id });
   });
 
-  it('adds all blocks, reorders and removes steps', () => {
-    addBlocks();
-    component.newChain();
-    component.addAllBlocks();
-    render();
-    expect(stepNames()).toEqual(['Warm-up', 'Groove', 'Cool-down']);
-
-    byLabel('Move step down', el.querySelectorAll('.step-item')[0]).click();
-    render();
-    expect(stepNames()).toEqual(['Groove', 'Warm-up', 'Cool-down']);
-
-    byLabel('Remove step', el.querySelectorAll('.step-item')[2]).click();
-    render();
-    expect(stepNames()).toEqual(['Groove', 'Warm-up']);
-  });
-
-  it('uses a default name when none is given', () => {
-    addBlocks();
-    component.newChain();
-    component.addAllBlocks();
-    component.saveDraft();
-    expect(chains.chains[0].name).toBe('Chain 1');
-  });
-
-  it('cancelling the editor saves nothing', () => {
-    addBlocks();
-    component.newChain();
-    component.addAllBlocks();
-    component.cancelEdit();
-    expect(chains.chains.length).toBe(0);
-    expect(component.draft).toBeNull();
-  });
-
-  it('edits an existing chain', () => {
-    addBlocks();
-    const chain = chains.add('Old', [ids['Warm-up']]);
-    render();
-
-    byLabel('Edit chain').click();
-    render();
-    expect(stepNames()).toEqual(['Warm-up']);
-
-    component.draft!.name = 'New';
-    component.blockToAdd = ids['Cool-down'];
-    component.addStep();
-    component.saveDraft();
-
-    expect(chains.chains).toEqual([{ id: chain.id, name: 'New', blockIds: [ids['Warm-up'], ids['Cool-down']] }]);
-  });
-
-  it('drops deleted blocks from a chain when editing it', () => {
-    addBlocks();
-    chains.add('C', [ids['Warm-up'], ids['Groove']]);
-    blocks.remove(ids['Groove']);
-    render();
-
-    expect(chainItems()[0].querySelector('.chain-summary')?.textContent).toBe('1 block · 1 bar · ≈ 0:03');
-
-    component.editChain(chains.chains[0]);
-    component.saveDraft();
-    expect(chains.chains[0].blockIds).toEqual([ids['Warm-up']]);
-  });
-
-  it('emits play with the chain', () => {
+  it('emits toggle with the chain', () => {
     addBlocks();
     chains.add('Routine', [ids['Groove']]);
     render();
 
     const played: MetronomeChain[] = [];
-    component.play.subscribe((c) => played.push(c));
-    byLabel('Play Routine').click();
+    component.toggle.subscribe((c) => played.push(c));
+    byLabel('Start Routine').click();
 
     expect(played.map((c) => c.name)).toEqual(['Routine']);
   });
@@ -171,19 +105,47 @@ describe('MetronomeChainsComponent', () => {
     blocks.remove(ids['Groove']);
     render();
 
-    expect(byLabel('Play Empty').disabled).toBe(true);
-    expect(chainItems()[0].querySelector('.chain-steps')?.textContent).toBe('Its blocks were deleted');
+    expect(byLabel('Start Empty').disabled).toBe(true);
+    expect(chainItems()[0].querySelector('.chain-summary')?.textContent).toBe('Its blocks were deleted');
   });
 
-  it('highlights the playing chain', () => {
+  it('shows the player controls only on the active chain', () => {
     addBlocks();
-    const a = chains.add('A', [ids['Groove']]);
+    const a = chains.add('A', [ids['Warm-up'], ids['Groove']]);
     chains.add('B', [ids['Groove']]);
-    fixture.componentRef.setInput('playingChainId', a.id);
+    fixture.componentRef.setInput('activeChainId', a.id);
+    fixture.componentRef.setInput('position', 1);
+    fixture.componentRef.setInput('barLabel', 'Bar 2 / 2');
+    fixture.componentRef.setInput('barPercent', 50);
     render();
 
-    expect(chainItems()[0].classList).toContain('playing');
-    expect(chainItems()[1].classList).not.toContain('playing');
+    const [first, second] = chainItems();
+    expect(first.classList).toContain('playing');
+    expect(second.classList).not.toContain('playing');
+    expect(first.querySelector('.status')?.textContent).toBe('Now playing · Block 2 of 2 · Groove');
+    expect(first.querySelector('.chain-steps .current')?.textContent).toBe('Groove');
+    expect(first.querySelector('.bar-label')?.textContent).toBe('Bar 2 / 2');
+    expect(first.querySelector<HTMLElement>('.kit-progress span')!.style.width).toBe('50%');
+    expect(byLabel('Pause A')).not.toBeNull();
+    expect(second.querySelector('.now-playing')).toBeNull();
+
+    const events: string[] = [];
+    component.previous.subscribe(() => events.push('previous'));
+    component.next.subscribe(() => events.push('next'));
+    byLabel('Previous block').click();
+    byLabel('Next block').click();
+    expect(events).toEqual(['previous', 'next']);
+  });
+
+  it('labels a paused chain as paused, with a Resume button', () => {
+    addBlocks();
+    const a = chains.add('A', [ids['Warm-up']]);
+    fixture.componentRef.setInput('activeChainId', a.id);
+    fixture.componentRef.setInput('paused', true);
+    render();
+
+    expect(el.querySelector('.status')?.textContent).toBe('Paused · Block 1 of 1 · Warm-up');
+    expect(byLabel('Resume A')).not.toBeNull();
   });
 
   it('reorders and deletes chains', () => {
@@ -192,12 +154,15 @@ describe('MetronomeChainsComponent', () => {
     chains.add('B', [ids['Groove']]);
     render();
 
+    expect(byLabel('Move chain up', chainItems()[0]).disabled).toBe(true);
+    expect(byLabel('Move chain down', chainItems()[1]).disabled).toBe(true);
+
     byLabel('Move chain down', chainItems()[0]).click();
     render();
     expect(chains.chains.map((c) => c.name)).toEqual(['B', 'A']);
 
     vi.spyOn(window, 'confirm').mockReturnValue(true);
-    byLabel('Delete chain', chainItems()[0]).click();
+    byLabel('Delete B').click();
     render();
     expect(chains.chains.map((c) => c.name)).toEqual(['A']);
   });
