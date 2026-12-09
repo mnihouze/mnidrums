@@ -1,6 +1,8 @@
-import { Injectable } from '@angular/core';
+import { Injectable, inject } from '@angular/core';
 import { MetronomeChain } from '../models/metronome-settings';
 import { PersistedNamedList } from './persisted-named-list';
+import { I18nService } from '../i18n/i18n.service';
+import { CloudSyncService } from '../account/cloud-sync.service';
 
 export const METRONOME_CHAINS_STORAGE_KEY = 'mnidrums.metronomePlus.chains';
 
@@ -8,7 +10,9 @@ export const METRONOME_CHAINS_STORAGE_KEY = 'mnidrums.metronomePlus.chains';
 @Injectable({ providedIn: 'root' })
 export class MetronomeChainsService extends PersistedNamedList<MetronomeChain> {
   constructor() {
-    super(METRONOME_CHAINS_STORAGE_KEY, (v) => (isValidChain(v) ? v : null), 'Chain');
+    const i18n = inject(I18nService);
+    super(METRONOME_CHAINS_STORAGE_KEY, (v) => (isValidChain(v) ? v : null), () => i18n.t().chains.defaultName);
+    this.onSaved = inject(CloudSyncService).register('chains', this.syncAdapter());
   }
 
   get chains(): readonly MetronomeChain[] {

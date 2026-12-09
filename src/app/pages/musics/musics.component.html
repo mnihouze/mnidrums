@@ -1,5 +1,6 @@
+@let t = i18n.t();
 <section class="page-wrap">
-  <h1 class="page-title">Musics</h1>
-  <p class="page-subtitle">Song sheets paired with a reference recording or video.</p>
-  <app-file-list [items]="items" emptyMessage="No songs added yet."></app-file-list>
+  <h1 class="page-title">{{ t.nav.musics }}</h1>
+  <p class="page-subtitle">{{ t.library.musics.subtitle }}</p>
+  <app-file-list [items]="items" [emptyMessage]="t.library.musics.empty"></app-file-list>
 </section>

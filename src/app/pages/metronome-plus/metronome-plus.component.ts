@@ -16,6 +16,7 @@ import { MetronomeBlock, MetronomeChain } from '../../models/metronome-settings'
 import { describeSequence, isUntimed, resolveSteps } from '../../models/chain-utils';
 import { MetronomeBlocksService } from '../../services/metronome-blocks.service';
 import { MetronomeChainsService } from '../../services/metronome-chains.service';
+import { I18nService } from '../../i18n/i18n.service';
 
 /** Plays every saved block, in list order. */
 export const ALL_BLOCKS = 'all';
@@ -48,6 +49,7 @@ export class MetronomePlusComponent {
 
   private readonly blockStore = inject(MetronomeBlocksService);
   private readonly chainStore = inject(MetronomeChainsService);
+  protected readonly i18n = inject(I18nService);
 
   readonly ALL_BLOCKS = ALL_BLOCKS;
 
@@ -76,7 +78,7 @@ export class MetronomePlusComponent {
   }
 
   get sourceName(): string {
-    return this.selectedChain?.name ?? 'All blocks';
+    return this.selectedChain?.name ?? this.i18n.t().player.allBlocks;
   }
 
   /** The blocks to play, in order (follows edits made while playing). */
@@ -87,7 +89,7 @@ export class MetronomePlusComponent {
   }
 
   get sequenceSummary(): string {
-    return describeSequence(this.sequence);
+    return describeSequence(this.sequence, this.i18n.t().summary);
   }
 
   /** Chain to highlight in the saved chains list. */

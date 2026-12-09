@@ -1,23 +1,25 @@
+@let t = i18n.t().player;
+@let nav = i18n.t().nav;
 <section class="page-wrap metronome-plus-page">
-  <h1 class="page-title">Metronome Plus</h1>
+  <h1 class="page-title">{{ nav.metronomePlus }}</h1>
   <p class="page-subtitle">
-    Build practice routines from your blocks. Play all blocks or a saved chain: each block plays for its saved number of bars, then the next one starts on its own.
+    {{ t.subtitle }}
   </p>
 
   <app-metronome (stopped)="onMetronomeStopped($event)"></app-metronome>
 
   <section class="chain card" aria-labelledby="chain-title">
     <div class="chain-header">
-      <h2 id="chain-title">Player</h2>
+      <h2 id="chain-title">{{ t.title }}</h2>
       @if (sequence.length) {
         <span class="chain-total">{{ sequenceSummary }}</span>
       }
     </div>
 
     <mat-form-field appearance="outline" class="source-field" subscriptSizing="dynamic">
-      <mat-label>Play</mat-label>
-      <mat-select [(ngModel)]="source" [disabled]="chainRunning" aria-label="What to play">
-        <mat-option [value]="ALL_BLOCKS">All blocks (list order)</mat-option>
+      <mat-label>{{ t.play }}</mat-label>
+      <mat-select [(ngModel)]="source" [disabled]="chainRunning" [attr.aria-label]="t.whatToPlay">
+        <mat-option [value]="ALL_BLOCKS">{{ t.allBlocksInOrder }}</mat-option>
         @for (chain of chains; track chain) {
           <mat-option [value]="chain.id">{{ chain.name }}</mat-option>
         }
@@ -25,7 +27,7 @@
     </mat-form-field>
 
     <div class="chain-controls">
-      <button mat-icon-button (click)="skipPrevious()" [disabled]="!chainRunning" matTooltip="Previous block" aria-label="Previous block">
+      <button mat-icon-button (click)="skipPrevious()" [disabled]="!chainRunning" [matTooltip]="t.previous" [attr.aria-label]="t.previous">
         <mat-icon>skip_previous</mat-icon>
       </button>
       <button
@@ -36,43 +38,43 @@
         [disabled]="!sequence.length && !chainRunning"
         >
         <mat-icon>{{ chainRunning ? 'stop' : 'playlist_play' }}</mat-icon>
-        {{ chainRunning ? 'Stop chain' : 'Start chain' }}
+        {{ chainRunning ? t.stopChain : t.startChain }}
       </button>
-      <button mat-icon-button (click)="skipNext()" [disabled]="!chainRunning" matTooltip="Next block" aria-label="Next block">
+      <button mat-icon-button (click)="skipNext()" [disabled]="!chainRunning" [matTooltip]="t.next" [attr.aria-label]="t.next">
         <mat-icon>skip_next</mat-icon>
       </button>
-      <mat-slide-toggle color="primary" class="repeat-toggle" [(ngModel)]="repeatChain">Repeat chain</mat-slide-toggle>
+      <mat-slide-toggle color="primary" class="repeat-toggle" [(ngModel)]="repeatChain">{{ t.repeat }}</mat-slide-toggle>
     </div>
 
     <div class="chain-status" aria-live="polite">
       @if (chainRunning && currentBlock; as block) {
         <p class="now-playing">
-          <span class="label">Now playing</span>
+          <span class="label">{{ t.nowPlaying }}</span>
           <strong>{{ currentPosition + 1 }}/{{ sequence.length }} · {{ block.name }}</strong>
         </p>
         <p class="playing-source">
-          <span class="label">Chain</span>
+          <span class="label">{{ t.chain }}</span>
           {{ sourceName }}
         </p>
         @if (block.settings.bars <= 0) {
           <p class="untimed-hint">
-            This block has no bar count — press <mat-icon inline>skip_next</mat-icon> to move on.
+            {{ t.untimedBefore }} <mat-icon inline>skip_next</mat-icon> {{ t.untimedAfter }}
           </p>
         }
         <p class="up-next">
-          <span class="label">Up next</span>
-          {{ nextBlock ? nextBlock.name : 'End of chain' }}
+          <span class="label">{{ t.upNext }}</span>
+          {{ nextBlock ? nextBlock.name : t.endOfChain }}
         </p>
       } @else {
         @if (chainFinished) {
-          <p class="finished">Chain finished. Nice work! 🥁</p>
+          <p class="finished">{{ t.finished }}</p>
         }
         @if (!blocks.length) {
-          <p class="hint">Save at least one block below to build a chain.</p>
+          <p class="hint">{{ t.needBlocks }}</p>
         }
         @if (sequence.length && hasUntimedBlocks) {
           <p class="hint">
-            Blocks without a bar count (∞) play until you press <mat-icon inline>skip_next</mat-icon>. Set “Play for (bars)” before saving a block to make it advance on its own.
+            {{ t.untimedHintBefore }} <mat-icon inline>skip_next</mat-icon>. {{ t.untimedHintAfter }}
           </p>
         }
       }

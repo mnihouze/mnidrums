@@ -1,4 +1,7 @@
 import { MetronomeBlock, MetronomeSettings } from './metronome-settings';
+import { en, Translations } from '../i18n/en';
+
+type SummaryTexts = Translations['summary'];
 
 /** Looks up each step's block, skipping steps whose block was deleted. */
 export function resolveSteps(blockIds: readonly string[], blocks: readonly MetronomeBlock[]): MetronomeBlock[] {
@@ -32,14 +35,14 @@ export function formatDuration(seconds: number): string {
 }
 
 /** e.g. "24 bars · ≈ 1:30", or "no fixed length". */
-export function formatTotal(blocks: readonly MetronomeBlock[]): string {
+export function formatTotal(blocks: readonly MetronomeBlock[], texts: SummaryTexts = en.summary): string {
   const bars = totalBars(blocks);
-  if (bars === null) return 'no fixed length';
+  if (bars === null) return texts.noFixedLength;
   const seconds = blocks.reduce((sum, b) => sum + blockSeconds(b.settings), 0);
-  return `${bars} ${bars === 1 ? 'bar' : 'bars'} · ≈ ${formatDuration(seconds)}`;
+  return `${texts.bars(bars)} · ≈ ${formatDuration(seconds)}`;
 }
 
 /** e.g. "3 blocks · 24 bars · ≈ 1:30". */
-export function describeSequence(blocks: readonly MetronomeBlock[]): string {
-  return `${blocks.length} ${blocks.length === 1 ? 'block' : 'blocks'} · ${formatTotal(blocks)}`;
+export function describeSequence(blocks: readonly MetronomeBlock[], texts: SummaryTexts = en.summary): string {
+  return `${texts.blocks(blocks.length)} · ${formatTotal(blocks, texts)}`;
 }

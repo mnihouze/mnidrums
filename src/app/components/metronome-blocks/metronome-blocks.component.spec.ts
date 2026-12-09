@@ -4,6 +4,7 @@ import { NoopAnimationsModule } from '@angular/platform-browser/animations';
 import { MetronomeBlocksComponent, describeAccents, describeSettings } from './metronome-blocks.component';
 import { MetronomeComponent } from '../metronome/metronome.component';
 import { MetronomeBlocksService } from '../../services/metronome-blocks.service';
+import { ptBR } from '../../i18n/pt-BR';
 
 @Component({
   // The tests set host fields directly, so it must not be OnPush (the v22 default).
@@ -42,6 +43,12 @@ describe('describeSettings', () => {
     expect(
       describeSettings({ bpm: 90, beatsPerBar: 4, subdivision: 1, accents: [0], bars: 0 }),
     ).toBe('90 BPM · 4 beats · ♩ · accent on 1 · ∞');
+  });
+
+  it('can describe a block in Portuguese', () => {
+    expect(
+      describeSettings({ bpm: 140, beatsPerBar: 3, subdivision: 2, accents: [0, 2], bars: 1 }, ptBR.summary),
+    ).toBe('140 BPM · 3 tempos · ♫ · acentos no 1, 3 · 1 compasso');
   });
 });
 

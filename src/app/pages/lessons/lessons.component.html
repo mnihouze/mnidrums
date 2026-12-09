@@ -1,5 +1,6 @@
+@let t = i18n.t();
 <section class="page-wrap">
-  <h1 class="page-title">Lessons</h1>
-  <p class="page-subtitle">Practice sheets and diagrams, each with a matching PDF handout.</p>
-  <app-file-list [items]="items" emptyMessage="No lessons added yet."></app-file-list>
+  <h1 class="page-title">{{ t.nav.lessons }}</h1>
+  <p class="page-subtitle">{{ t.library.lessons.subtitle }}</p>
+  <app-file-list [items]="items" [emptyMessage]="t.library.lessons.empty"></app-file-list>
 </section>

@@ -12,24 +12,28 @@ import { MatTooltipModule } from '@angular/material/tooltip';
 import { MetronomeComponent } from '../metronome/metronome.component';
 import { MetronomeBlock, MetronomeSettings } from '../../models/metronome-settings';
 import { MetronomeBlocksService } from '../../services/metronome-blocks.service';
+import { en, Translations } from '../../i18n/en';
+import { I18nService } from '../../i18n/i18n.service';
+import { AccountService } from '../../account/account.service';
+
+type SummaryTexts = Translations['summary'];
 
 const SUBDIVISION_SYMBOLS: Record<number, string> = { 1: '♩', 2: '♫', 3: '♪₃', 4: '♬' };
 
 /** e.g. "no accent", "accent on 1", "accents on 1, 3" (beats are shown 1-based). */
-export function describeAccents(accents: readonly number[]): string {
-  if (!accents.length) return 'no accent';
-  const beats = accents.map((b) => b + 1).join(', ');
-  return accents.length === 1 ? `accent on ${beats}` : `accents on ${beats}`;
+export function describeAccents(accents: readonly number[], texts: SummaryTexts = en.summary): string {
+  if (!accents.length) return texts.noAccent;
+  return texts.accents(accents.map((b) => b + 1));
 }
 
 /** One-line description of a block's settings, e.g. "120 BPM · 3 beats · ♫ · accent on 1 · 8 bars". */
-export function describeSettings(settings: MetronomeSettings): string {
+export function describeSettings(settings: MetronomeSettings, texts: SummaryTexts = en.summary): string {
   const parts = [
     `${settings.bpm} BPM`,
-    `${settings.beatsPerBar} beats`,
+    texts.beats(settings.beatsPerBar),
     SUBDIVISION_SYMBOLS[settings.subdivision] ?? '',
-    describeAccents(settings.accents),
-    settings.bars > 0 ? `${settings.bars} ${settings.bars === 1 ? 'bar' : 'bars'}` : '∞',
+    describeAccents(settings.accents, texts),
+    settings.bars > 0 ? texts.bars(settings.bars) : '∞',
   ];
   return parts.filter(Boolean).join(' · ');
 }
@@ -74,8 +78,12 @@ export class MetronomeBlocksComponent {
   }
 
   private readonly store = inject(MetronomeBlocksService);
+  protected readonly i18n = inject(I18nService);
+  protected readonly account = inject(AccountService);
 
-  readonly summary = describeSettings;
+  summary(settings: MetronomeSettings): string {
+    return describeSettings(settings, this.i18n.t().summary);
+  }
 
   newBlockName = '';
   /** Block whose settings were last saved or loaded into the metronome. */
@@ -112,7 +120,7 @@ export class MetronomeBlocksComponent {
   }
 
   deleteBlock(block: MetronomeBlock): void {
-    if (!window.confirm(`Delete block "${block.name}"?`)) return;
+    if (!window.confirm(this.i18n.t().blocks.confirmDelete(block.name))) return;
     this.store.remove(block.id);
     if (this.activeBlockId === block.id) this.activeBlockId = null;
     if (this.editingBlockId === block.id) this.cancelRename();

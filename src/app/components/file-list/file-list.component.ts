@@ -1,7 +1,8 @@
-import { Component, Input, ChangeDetectionStrategy } from '@angular/core';
+import { Component, Input, ChangeDetectionStrategy, inject } from '@angular/core';
 
 import { LibraryItem } from '../../models/library-item';
 import { SafeUrlPipe } from '../../pipes/safe-url.pipe';
+import { I18nService } from '../../i18n/i18n.service';
 
 @Component({
     selector: 'app-file-list',
@@ -11,8 +12,11 @@ import { SafeUrlPipe } from '../../pipes/safe-url.pipe';
     styleUrl: './file-list.component.scss'
 })
 export class FileListComponent {
+  protected readonly i18n = inject(I18nService);
+
   @Input() items: LibraryItem[] = [];
-  @Input() emptyMessage = 'Nothing here yet — check back soon.';
+  /** Shown when there are no items; defaults to a generic "nothing here yet". */
+  @Input() emptyMessage?: string;
 
   brokenImages = new Set<string>();
 

@@ -3,6 +3,9 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { HeaderComponent } from './header.component';
 import { SITE_NAME } from '../../site-config';
+import { I18nService, LANGUAGE_STORAGE_KEY } from '../../i18n/i18n.service';
+import { FIREBASE_CLIENT_LOADER } from '../../account/account.service';
+import { FakeFirebaseClient, TEST_USER, provideFakeFirebase } from '../../../testing/fake-firebase-client';
 
 @Component({ template: '' })
 class DummyPageComponent {}
@@ -22,8 +25,10 @@ describe('HeaderComponent', () => {
     fixture.detectChanges();
   });
 
-  it('shows the site name', () => {
-    expect(el.querySelector('.brand-text')?.textContent).toContain(SITE_NAME);
+  it('shows the logo, named after the site', () => {
+    const logo = el.querySelector<HTMLImageElement>('img.brand-logo');
+    expect(logo?.getAttribute('src')).toBe('logo.svg');
+    expect(logo?.alt).toBe(SITE_NAME);
   });
 
   it('renders a link for every nav item', () => {
@@ -54,5 +59,136 @@ describe('HeaderComponent', () => {
     fixture.detectChanges();
 
     expect(fixture.componentInstance.menuOpen).toBe(false);
+  });
+
+  describe('language switch', () => {
+    const langButtons = () => Array.from(el.querySelectorAll<HTMLButtonElement>('.lang-btn'));
+    const navLabels = () => Array.from(el.querySelectorAll('a.nav-link')).map((a) => a.textContent?.trim());
+
+    beforeEach(() => {
+      TestBed.inject(I18nService).setLanguage('en');
+      fixture.detectChanges();
+    });
+
+    afterEach(() => localStorage.removeItem(LANGUAGE_STORAGE_KEY));
+
+    it('offers Portuguese and English, marking the current one', () => {
+      expect(langButtons().map((b) => b.textContent?.trim())).toEqual(['PT', 'EN']);
+      expect(langButtons().map((b) => b.getAttribute('aria-pressed'))).toEqual(['false', 'true']);
+    });
+
+    it('translates the menu when Portuguese is chosen', () => {
+      expect(navLabels()[0]).toBe('Metronome');
+
+      langButtons()[0].click();
+      fixture.detectChanges();
+
+      expect(TestBed.inject(I18nService).lang()).toBe('pt-BR');
+      expect(navLabels()).toEqual([
+        'Metrônomo',
+        'Metrônomo Plus',
+        'Partituras',
+        'Músicas',
+        'Aulas',
+        'Livros',
+        'Termos e Condições',
+      ]);
+      expect(langButtons()[0].classList).toContain('active');
+      expect(el.querySelector('.menu-toggle')?.getAttribute('aria-label')).toBe('Abrir ou fechar o menu');
+    });
+  });
+});
+
+describe('HeaderComponent account', () => {
+  let fixture: ComponentFixture<HeaderComponent>;
+  let el: HTMLElement;
+  let client: FakeFirebaseClient;
+
+  const signInButton = () => el.querySelector<HTMLButtonElement>('.sign-in-btn');
+  const avatar = () => el.querySelector<HTMLButtonElement>('.avatar-btn');
+  const settle = async () => {
+    await fixture.whenStable();
+    fixture.detectChanges();
+  };
+
+  const create = async (enabled = true) => {
+    TestBed.resetTestingModule();
+    client = new FakeFirebaseClient();
+    await TestBed.configureTestingModule({
+      imports: [HeaderComponent],
+      providers: [
+        provideRouter([{ path: '**', component: DummyPageComponent }]),
+        enabled
+          ? provideFakeFirebase(client)
+          : { provide: FIREBASE_CLIENT_LOADER, useValue: { enabled: false, load: () => Promise.resolve(client) } },
+      ],
+    }).compileComponents();
+    TestBed.inject(I18nService).setLanguage('pt-BR');
+    fixture = TestBed.createComponent(HeaderComponent);
+    el = fixture.nativeElement;
+    fixture.detectChanges();
+  };
+
+  beforeEach(() => localStorage.clear());
+  afterEach(() => localStorage.clear());
+
+  it('hides login while Firebase is not configured', async () => {
+    await create(false);
+    expect(el.querySelector('.account')).toBeNull();
+  });
+
+  it('offers "Entrar com Google", in English too', async () => {
+    await create();
+    expect(signInButton()?.getAttribute('aria-label')).toBe('Entrar com Google');
+    expect(signInButton()?.textContent?.trim()).toBe('Entrar');
+
+    TestBed.inject(I18nService).setLanguage('en');
+    fixture.detectChanges();
+    expect(signInButton()?.getAttribute('aria-label')).toBe('Sign in with Google');
+  });
+
+  it('shows the account after signing in, with a menu to sign out', async () => {
+    await create();
+    signInButton()!.click();
+    await settle();
+
+    expect(signInButton()).toBeNull();
+    expect(avatar()?.getAttribute('aria-label')).toBe(`Conta de ${TEST_USER.name}`);
+    expect(avatar()?.textContent?.trim()).toBe('A');
+
+    avatar()!.click();
+    fixture.detectChanges();
+    expect(el.querySelector('.account-email')?.textContent).toContain(TEST_USER.email);
+
+    const signOut = el.querySelector<HTMLButtonElement>('.sign-out-btn')!;
+    expect(signOut.textContent?.trim()).toBe('Sair');
+    signOut.click();
+    await settle();
+
+    expect(avatar()).toBeNull();
+    expect(signInButton()).not.toBeNull();
+  });
+
+  it('closes the account menu on a click outside it', async () => {
+    await create();
+    signInButton()!.click();
+    await settle();
+    avatar()!.click();
+    fixture.detectChanges();
+
+    document.body.click();
+    fixture.detectChanges();
+    expect(el.querySelector('.account-menu')).toBeNull();
+  });
+
+  it('says when signing in failed', async () => {
+    vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+    await create();
+    client.signInResult = 'error';
+    signInButton()!.click();
+    await settle();
+
+    expect(el.querySelector('.account-error')?.textContent).toContain('Não foi possível entrar');
+    vi.restoreAllMocks();
   });
 });

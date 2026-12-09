@@ -4,6 +4,8 @@ import { MetronomePageComponent } from './metronome-page.component';
 import { MetronomeBlocksComponent } from '../../components/metronome-blocks/metronome-blocks.component';
 import { MetronomeComponent } from '../../components/metronome/metronome.component';
 import { By } from '@angular/platform-browser';
+import { LAST_SETTINGS_STORAGE_KEY, LastSettingsService } from '../../services/last-settings.service';
+import { MetronomeSettings } from '../../models/metronome-settings';
 
 describe('MetronomePageComponent', () => {
   beforeEach(async () => {
@@ -27,5 +29,30 @@ describe('MetronomePageComponent', () => {
     const metronome = fixture.debugElement.query(By.directive(MetronomeComponent)).componentInstance;
     const blocks = fixture.debugElement.query(By.directive(MetronomeBlocksComponent)).componentInstance;
     expect(blocks.metronome).toBe(metronome);
+  });
+
+  describe('last settings', () => {
+    const saved: MetronomeSettings = { bpm: 137, beatsPerBar: 3, subdivision: 2, accents: [0, 2], bars: 8 };
+    const metronomeOf = (fixture: { debugElement: any }) =>
+      fixture.debugElement.query(By.directive(MetronomeComponent)).componentInstance as MetronomeComponent;
+
+    it('opens with the settings last used', () => {
+      localStorage.setItem(LAST_SETTINGS_STORAGE_KEY, JSON.stringify(saved));
+      const fixture = TestBed.createComponent(MetronomePageComponent);
+      fixture.detectChanges();
+
+      expect(metronomeOf(fixture).getSettings()).toEqual(saved);
+    });
+
+    it('remembers the settings when leaving the page', () => {
+      const fixture = TestBed.createComponent(MetronomePageComponent);
+      fixture.detectChanges();
+      metronomeOf(fixture).applySettings(saved);
+
+      fixture.destroy();
+
+      expect(TestBed.inject(LastSettingsService).settings).toEqual(saved);
+      expect(JSON.parse(localStorage.getItem(LAST_SETTINGS_STORAGE_KEY)!)).toEqual(saved);
+    });
   });
 });

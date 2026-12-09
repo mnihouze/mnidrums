@@ -1,0 +1,28 @@
+/** The signed-in Google account, as shown in the header. */
+export interface AccountUser {
+  uid: string;
+  name: string;
+  email: string;
+  photoUrl: string | null;
+}
+
+/** The user's document in Firestore (`users/{uid}`). Values are validated before use. */
+export interface UserDoc {
+  blocks?: unknown;
+  chains?: unknown;
+  lastSettings?: unknown;
+  language?: unknown;
+  updatedAt?: number;
+}
+
+/** What the app needs from Firebase. The real one lives in firebase-client.ts. */
+export interface FirebaseClient {
+  /** Opens the Google popup; resolves false if the person closed it. */
+  signIn(): Promise<boolean>;
+  signOut(): Promise<void>;
+  /** Calls `listener` with the current user now and on every change. Returns an unsubscribe function. */
+  onUser(listener: (user: AccountUser | null) => void): () => void;
+  readUserDoc(uid: string): Promise<UserDoc | null>;
+  /** Merges `data` into the user's document. */
+  writeUserDoc(uid: string, data: UserDoc): Promise<void>;
+}

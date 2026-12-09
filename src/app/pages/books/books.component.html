@@ -1,5 +1,6 @@
+@let t = i18n.t();
 <section class="page-wrap">
-  <h1 class="page-title">Books</h1>
-  <p class="page-subtitle">Reference books and method PDFs, with cover thumbnails.</p>
-  <app-file-list [items]="items" emptyMessage="No books added yet."></app-file-list>
+  <h1 class="page-title">{{ t.nav.books }}</h1>
+  <p class="page-subtitle">{{ t.library.books.subtitle }}</p>
+  <app-file-list [items]="items" [emptyMessage]="t.library.books.empty"></app-file-list>
 </section>

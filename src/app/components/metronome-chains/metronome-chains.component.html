@@ -1,25 +1,26 @@
+@let t = i18n.t().chains;
 <section class="chains card" aria-labelledby="chains-title">
   <div class="chains-header">
-    <h2 id="chains-title">Saved chains</h2>
+    <h2 id="chains-title">{{ t.title }}</h2>
     <button mat-stroked-button color="primary" class="new-chain-btn" (click)="newChain()" [disabled]="!!draft || !blocks.length">
       <mat-icon>playlist_add</mat-icon>
-      New chain
+      {{ t.newChain }}
     </button>
   </div>
 
   @if (!chains.length && !draft) {
     <p class="empty-msg">
-      {{ blocks.length ? 'No saved chains yet. Press “New chain” to pick blocks in the order you want.' : 'Save some blocks first, then combine them into chains.' }}
+      {{ blocks.length ? t.emptyWithBlocks : t.emptyWithoutBlocks }}
     </p>
   }
 
   <!-- Editor -->
   @if (draft; as d) {
     <div class="chain-editor">
-      <h3>{{ d.chainId ? 'Edit chain' : 'New chain' }}</h3>
+      <h3>{{ d.chainId ? t.editChain : t.newChain }}</h3>
       <mat-form-field appearance="outline" class="full" subscriptSizing="dynamic">
-        <mat-label>Chain name</mat-label>
-        <input matInput name="chainName" [(ngModel)]="d.name" maxlength="60" placeholder="e.g. Daily routine" />
+        <mat-label>{{ t.nameLabel }}</mat-label>
+        <input matInput name="chainName" [(ngModel)]="d.name" maxlength="60" [placeholder]="t.namePlaceholder" />
       </mat-form-field>
       @if (draftSteps.length) {
         <ol class="step-list">
@@ -30,25 +31,25 @@
                 <span class="step-name">{{ step.name }}</span>
                 <span class="step-summary">{{ describeBlock(step.settings) }}</span>
               </div>
-              <button mat-icon-button (click)="moveStep(i, -1)" [disabled]="first" aria-label="Move step up" matTooltip="Move up">
+              <button mat-icon-button (click)="moveStep(i, -1)" [disabled]="first" [attr.aria-label]="t.moveStepUp" [matTooltip]="t.moveUp">
                 <mat-icon>arrow_upward</mat-icon>
               </button>
-              <button mat-icon-button (click)="moveStep(i, 1)" [disabled]="last" aria-label="Move step down" matTooltip="Move down">
+              <button mat-icon-button (click)="moveStep(i, 1)" [disabled]="last" [attr.aria-label]="t.moveStepDown" [matTooltip]="t.moveDown">
                 <mat-icon>arrow_downward</mat-icon>
               </button>
-              <button mat-icon-button (click)="removeStep(i)" aria-label="Remove step" matTooltip="Remove from chain">
+              <button mat-icon-button (click)="removeStep(i)" [attr.aria-label]="t.removeStep" [matTooltip]="t.removeFromChain">
                 <mat-icon>close</mat-icon>
               </button>
             </li>
           }
         </ol>
       } @else {
-        <p class="empty-msg">Add blocks below, in the order they should play.</p>
+        <p class="empty-msg">{{ t.noSteps }}</p>
       }
       <div class="add-row">
         <mat-form-field appearance="outline" class="block-picker" subscriptSizing="dynamic">
-          <mat-label>Block</mat-label>
-          <mat-select [(ngModel)]="blockToAdd" name="blockToAdd" aria-label="Block to add">
+          <mat-label>{{ t.blockLabel }}</mat-label>
+          <mat-select [(ngModel)]="blockToAdd" name="blockToAdd" [attr.aria-label]="t.blockToAdd">
             @for (b of blocks; track trackById($index, b)) {
               <mat-option [value]="b.id">
                 {{ b.name }} — {{ describeBlock(b.settings) }}
@@ -58,15 +59,15 @@
         </mat-form-field>
         <button mat-stroked-button color="primary" class="add-step-btn" (click)="addStep()" [disabled]="!blockToAdd">
           <mat-icon>add</mat-icon>
-          Add
+          {{ t.add }}
         </button>
-        <button mat-button color="primary" class="add-all-btn" (click)="addAllBlocks()">Add all blocks</button>
+        <button mat-button color="primary" class="add-all-btn" (click)="addAllBlocks()">{{ t.addAll }}</button>
       </div>
       <div class="editor-actions">
-        <button mat-button (click)="cancelEdit()">Cancel</button>
+        <button mat-button (click)="cancelEdit()">{{ t.cancel }}</button>
         <button mat-raised-button color="primary" class="save-chain-btn" (click)="saveDraft()" [disabled]="!d.blockIds.length">
           <mat-icon>save</mat-icon>
-          Save chain
+          {{ t.save }}
         </button>
       </div>
     </div>
@@ -86,27 +87,27 @@
             class="play-chain-btn"
             (click)="playChain(chain)"
             [disabled]="!stepsOf(chain).length"
-            [attr.aria-label]="'Play ' + chain.name"
-            matTooltip="Play this chain"
+            [attr.aria-label]="t.play(chain.name)"
+            [matTooltip]="t.playTooltip"
             >
             <mat-icon>{{ chain.id === playingChainId ? 'graphic_eq' : 'play_circle' }}</mat-icon>
           </button>
           <div class="chain-main">
             <span class="chain-name">{{ chain.name }}</span>
             <span class="chain-summary">{{ summary(chain) }}</span>
-            <span class="chain-steps">{{ stepNames(chain) || 'Its blocks were deleted' }}</span>
+            <span class="chain-steps">{{ stepNames(chain) || t.blocksDeleted }}</span>
           </div>
           <div class="chain-actions">
-            <button mat-icon-button (click)="editChain(chain)" [disabled]="!!draft" aria-label="Edit chain" matTooltip="Edit">
+            <button mat-icon-button (click)="editChain(chain)" [disabled]="!!draft" [attr.aria-label]="t.editChain" [matTooltip]="t.edit">
               <mat-icon>edit</mat-icon>
             </button>
-            <button mat-icon-button (click)="moveChain(i, -1)" [disabled]="first" aria-label="Move chain up" matTooltip="Move up">
+            <button mat-icon-button (click)="moveChain(i, -1)" [disabled]="first" [attr.aria-label]="t.moveChainUp" [matTooltip]="t.moveUp">
               <mat-icon>arrow_upward</mat-icon>
             </button>
-            <button mat-icon-button (click)="moveChain(i, 1)" [disabled]="last" aria-label="Move chain down" matTooltip="Move down">
+            <button mat-icon-button (click)="moveChain(i, 1)" [disabled]="last" [attr.aria-label]="t.moveChainDown" [matTooltip]="t.moveDown">
               <mat-icon>arrow_downward</mat-icon>
             </button>
-            <button mat-icon-button (click)="deleteChain(chain)" aria-label="Delete chain" matTooltip="Delete">
+            <button mat-icon-button (click)="deleteChain(chain)" [attr.aria-label]="t.deleteChain" [matTooltip]="t.delete">
               <mat-icon>delete</mat-icon>
             </button>
           </div>

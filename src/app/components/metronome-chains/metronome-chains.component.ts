@@ -14,6 +14,8 @@ import { describeSequence, resolveSteps } from '../../models/chain-utils';
 import { describeSettings } from '../metronome-blocks/metronome-blocks.component';
 import { MetronomeBlocksService } from '../../services/metronome-blocks.service';
 import { MetronomeChainsService } from '../../services/metronome-chains.service';
+import { I18nService } from '../../i18n/i18n.service';
+import { MetronomeSettings } from '../../models/metronome-settings';
 
 /** Draft of a chain being created (`chainId` null) or edited. */
 export interface ChainDraft {
@@ -47,7 +49,11 @@ export class MetronomeChainsComponent {
   private readonly blockStore = inject(MetronomeBlocksService);
   private readonly chainStore = inject(MetronomeChainsService);
 
-  readonly describeBlock = describeSettings;
+  protected readonly i18n = inject(I18nService);
+
+  describeBlock(settings: MetronomeSettings): string {
+    return describeSettings(settings, this.i18n.t().summary);
+  }
 
   draft: ChainDraft | null = null;
   /** Block selected in the editor's "Add block" picker. */
@@ -70,7 +76,7 @@ export class MetronomeChainsComponent {
   }
 
   summary(chain: MetronomeChain): string {
-    return describeSequence(this.stepsOf(chain));
+    return describeSequence(this.stepsOf(chain), this.i18n.t().summary);
   }
 
   stepNames(chain: MetronomeChain): string {
@@ -90,7 +96,7 @@ export class MetronomeChainsComponent {
   }
 
   deleteChain(chain: MetronomeChain): void {
-    if (!window.confirm(`Delete chain "${chain.name}"?`)) return;
+    if (!window.confirm(this.i18n.t().chains.confirmDelete(chain.name))) return;
     this.chainStore.remove(chain.id);
     if (this.draft?.chainId === chain.id) this.cancelEdit();
   }

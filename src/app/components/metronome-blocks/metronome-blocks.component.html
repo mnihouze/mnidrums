@@ -1,20 +1,21 @@
+@let t = i18n.t().blocks;
 <section class="blocks card" aria-labelledby="blocks-title">
-  <h2 id="blocks-title">Blocks</h2>
+  <h2 id="blocks-title">{{ t.title }}</h2>
 
   <form class="save-row" #saveForm="ngForm" (ngSubmit)="saveCurrent(saveForm)">
     <mat-form-field appearance="outline" class="name-field" subscriptSizing="dynamic">
-      <mat-label>Block name</mat-label>
-      <input matInput name="newBlockName" [(ngModel)]="newBlockName" maxlength="60" placeholder="e.g. Warm-up" />
+      <mat-label>{{ t.nameLabel }}</mat-label>
+      <input matInput name="newBlockName" [(ngModel)]="newBlockName" maxlength="60" [placeholder]="t.namePlaceholder" />
     </mat-form-field>
     <button mat-raised-button color="primary" type="submit" class="save-btn">
       <mat-icon>bookmark_add</mat-icon>
-      Save current settings
+      {{ t.save }}
     </button>
   </form>
 
   @if (!blocks.length) {
     <p class="empty-msg">
-      No blocks yet. Set up the metronome above and save it as a block.
+      {{ t.empty }}
     </p>
   }
 
@@ -28,7 +29,7 @@
           cdkDrag
           cdkDragLockAxis="y"
           >
-          <span class="drag-handle" cdkDragHandle matTooltip="Drag to reorder" aria-hidden="true">
+          <span class="drag-handle" cdkDragHandle [matTooltip]="t.dragToReorder" aria-hidden="true">
             <mat-icon>drag_indicator</mat-icon>
           </span>
           <span class="block-index">{{ i + 1 }}</span>
@@ -36,7 +37,7 @@
             @if (editingBlockId !== block.id) {
               <span class="block-name">
                 @if (block.id === playingBlockId) {
-                  <mat-icon class="playing-icon" aria-label="Now playing">graphic_eq</mat-icon>
+                  <mat-icon class="playing-icon" [attr.aria-label]="t.nowPlaying">graphic_eq</mat-icon>
                 }
                 {{ block.name }}
               </span>
@@ -46,7 +47,7 @@
                 class="rename-input"
                 [(ngModel)]="editingName"
                 maxlength="60"
-                aria-label="Block name"
+                [attr.aria-label]="t.nameLabel"
                 (keydown.enter)="commitRename()"
                 (keydown.escape)="cancelRename()"
                 (blur)="commitRename()"
@@ -61,29 +62,41 @@
               class="load-btn"
               (click)="loadBlock(block)"
               [disabled]="loadDisabled"
-              matTooltip="Load these settings into the metronome"
+              [matTooltip]="t.loadTooltip"
               >
               <mat-icon>settings_backup_restore</mat-icon>
-              Load
+              {{ t.load }}
             </button>
-            <button mat-icon-button (click)="overwriteBlock(block)" matTooltip="Replace with current settings" aria-label="Replace with current settings">
+            <button mat-icon-button (click)="overwriteBlock(block)" [matTooltip]="t.replace" [attr.aria-label]="t.replace">
               <mat-icon>save</mat-icon>
             </button>
-            <button mat-icon-button (click)="startRename(block)" matTooltip="Rename" aria-label="Rename">
+            <button mat-icon-button (click)="startRename(block)" [matTooltip]="t.rename" [attr.aria-label]="t.rename">
               <mat-icon>edit</mat-icon>
             </button>
-            <button mat-icon-button (click)="moveBlock(i, -1)" [disabled]="first" matTooltip="Move up" aria-label="Move up">
+            <button mat-icon-button (click)="moveBlock(i, -1)" [disabled]="first" [matTooltip]="t.moveUp" [attr.aria-label]="t.moveUp">
               <mat-icon>arrow_upward</mat-icon>
             </button>
-            <button mat-icon-button (click)="moveBlock(i, 1)" [disabled]="last" matTooltip="Move down" aria-label="Move down">
+            <button mat-icon-button (click)="moveBlock(i, 1)" [disabled]="last" [matTooltip]="t.moveDown" [attr.aria-label]="t.moveDown">
               <mat-icon>arrow_downward</mat-icon>
             </button>
-            <button mat-icon-button (click)="deleteBlock(block)" matTooltip="Delete" aria-label="Delete">
+            <button mat-icon-button (click)="deleteBlock(block)" [matTooltip]="t.delete" [attr.aria-label]="t.delete">
               <mat-icon>delete</mat-icon>
             </button>
           </div>
         </li>
       }
     </ol>
+  }
+
+  @if (account.enabled) {
+    @let a = i18n.t().account;
+    <p class="sync-status">
+      @if (account.status() === 'signed-in') {
+        <mat-icon inline aria-hidden="true">cloud_done</mat-icon> {{ a.savedInAccount }}
+      } @else {
+        <mat-icon inline aria-hidden="true">cloud_off</mat-icon> {{ a.savedLocally }}
+        <button type="button" class="link-btn" [disabled]="account.status() === 'loading'" (click)="account.signIn()">{{ a.signInToKeep }}</button>
+      }
+    </p>
   }
 </section>
