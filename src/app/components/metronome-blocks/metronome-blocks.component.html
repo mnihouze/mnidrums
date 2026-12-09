@@ -1,102 +1,89 @@
 @let t = i18n.t().blocks;
-<section class="blocks card" aria-labelledby="blocks-title">
-  <h2 id="blocks-title">{{ t.title }}</h2>
+<section class="kit-card blocks" aria-labelledby="blocks-title">
+  <div class="title-row">
+    <h2 id="blocks-title">{{ t.title }}</h2>
+    @if (blocks.length) {
+      <span class="count" [attr.aria-label]="t.count(blocks.length)">{{ blocks.length }}</span>
+    }
+  </div>
 
   <form class="save-row" #saveForm="ngForm" (ngSubmit)="saveCurrent(saveForm)">
-    <mat-form-field appearance="outline" class="name-field" subscriptSizing="dynamic">
-      <mat-label>{{ t.nameLabel }}</mat-label>
-      <input matInput name="newBlockName" [(ngModel)]="newBlockName" maxlength="60" [placeholder]="t.namePlaceholder" />
-    </mat-form-field>
-    <button mat-raised-button color="primary" type="submit" class="save-btn">
-      <mat-icon>bookmark_add</mat-icon>
-      {{ t.save }}
-    </button>
+    <input
+      class="kit-input"
+      name="newBlockName"
+      [(ngModel)]="newBlockName"
+      maxlength="60"
+      [placeholder]="t.nameLabel"
+      [attr.aria-label]="t.nameLabel"
+    />
+    <button type="submit" class="kit-ink save-btn">{{ t.save }}</button>
   </form>
 
-  @if (!blocks.length) {
-    <p class="empty-msg">
-      {{ t.empty }}
-    </p>
-  }
-
   @if (blocks.length) {
-    <ol class="block-list" cdkDropList (cdkDropListDropped)="onDrop($event)">
+    <p class="kit-hint">{{ t.replaceHint(currentSummary) }}</p>
+
+    <ol class="block-list">
       @for (block of blocks; track trackById(i, block); let i = $index; let first = $first; let last = $last) {
-        <li
-          class="block-item"
-          [class.active]="block.id === activeBlockId"
-          [class.playing]="block.id === playingBlockId"
-          cdkDrag
-          cdkDragLockAxis="y"
+        @let playing = isPlaying(block);
+        <li class="block-item" [class.playing]="playing">
+          <button
+            type="button"
+            class="kit-round play-btn"
+            [attr.aria-label]="playing ? t.stop(block.name) : t.play(block.name)"
+            (click)="togglePlay(block)"
           >
-          <span class="drag-handle" cdkDragHandle [matTooltip]="t.dragToReorder" aria-hidden="true">
-            <mat-icon>drag_indicator</mat-icon>
-          </span>
-          <span class="block-index">{{ i + 1 }}</span>
+            @if (playing) {
+              <svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true"><rect x="2" y="2" width="12" height="12" rx="2"/></svg>
+            } @else {
+              <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 2 L14 8 L4 14 Z"/></svg>
+            }
+          </button>
+
           <div class="block-main">
             @if (editingBlockId !== block.id) {
-              <span class="block-name">
-                @if (block.id === playingBlockId) {
-                  <mat-icon class="playing-icon" [attr.aria-label]="t.nowPlaying">graphic_eq</mat-icon>
-                }
-                {{ block.name }}
-              </span>
+              <span class="block-name">{{ block.name }}</span>
             } @else {
-              <input
-                #renameInput
-                class="rename-input"
-                [(ngModel)]="editingName"
-                maxlength="60"
-                [attr.aria-label]="t.nameLabel"
-                (keydown.enter)="commitRename()"
-                (keydown.escape)="cancelRename()"
-                (blur)="commitRename()"
+              <div class="rename-row">
+                <input
+                  #renameInput
+                  class="kit-input rename-input"
+                  [(ngModel)]="editingName"
+                  maxlength="60"
+                  [attr.aria-label]="t.nameLabel"
+                  (keydown.enter)="commitRename()"
+                  (keydown.escape)="cancelRename()"
                 />
+                <button type="button" class="kit-gold" (click)="commitRename()">{{ t.saveName }}</button>
+                <button type="button" class="kit-pill cancel-btn" (click)="cancelRename()">{{ t.cancel }}</button>
+              </div>
             }
             <span class="block-summary">{{ summary(block.settings) }}</span>
           </div>
+
           <div class="block-actions">
-            <button
-              mat-stroked-button
-              color="primary"
-              class="load-btn"
-              (click)="loadBlock(block)"
-              [disabled]="loadDisabled"
-              [matTooltip]="t.loadTooltip"
-              >
-              <mat-icon>settings_backup_restore</mat-icon>
-              {{ t.load }}
+            @let replaceLabel = t.replaceNamed(block.name);
+            <button type="button" class="kit-icon replace-btn" [attr.aria-label]="replaceLabel" [title]="replaceLabel" (click)="overwriteBlock(block)">
+              <svg width="18" height="18" viewBox="0 0 16 16" aria-hidden="true" class="stroke"><path d="M13 6 A5.5 5.5 0 0 0 3.2 4.6 M3 2 L3.2 4.6 L5.8 4.4 M3 10 A5.5 5.5 0 0 0 12.8 11.4 M13 14 L12.8 11.4 L10.2 11.6"/></svg>
             </button>
-            <button mat-icon-button (click)="overwriteBlock(block)" [matTooltip]="t.replace" [attr.aria-label]="t.replace">
-              <mat-icon>save</mat-icon>
+            @let renameLabel = t.renameNamed(block.name);
+            <button type="button" class="kit-icon rename-btn" [attr.aria-label]="renameLabel" [title]="renameLabel" (click)="startRename(block)">
+              <svg width="18" height="18" viewBox="0 0 16 16" aria-hidden="true" class="stroke"><path d="M2.5 13.5 L2.5 10.5 L10.5 2.5 L13.5 5.5 L5.5 13.5 Z M9 4 L12 7"/></svg>
             </button>
-            <button mat-icon-button (click)="startRename(block)" [matTooltip]="t.rename" [attr.aria-label]="t.rename">
-              <mat-icon>edit</mat-icon>
+            <button type="button" class="kit-icon up-btn" [disabled]="first" [attr.aria-label]="t.moveBlockUp" [title]="t.moveBlockUp" (click)="moveBlock(i, -1)">
+              <svg width="18" height="18" viewBox="0 0 16 16" aria-hidden="true" class="stroke"><path d="M8 13 V3 M3.5 7.5 L8 3 L12.5 7.5"/></svg>
             </button>
-            <button mat-icon-button (click)="moveBlock(i, -1)" [disabled]="first" [matTooltip]="t.moveUp" [attr.aria-label]="t.moveUp">
-              <mat-icon>arrow_upward</mat-icon>
+            <button type="button" class="kit-icon down-btn" [disabled]="last" [attr.aria-label]="t.moveBlockDown" [title]="t.moveBlockDown" (click)="moveBlock(i, 1)">
+              <svg width="18" height="18" viewBox="0 0 16 16" aria-hidden="true" class="stroke"><path d="M8 3 V13 M3.5 8.5 L8 13 L12.5 8.5"/></svg>
             </button>
-            <button mat-icon-button (click)="moveBlock(i, 1)" [disabled]="last" [matTooltip]="t.moveDown" [attr.aria-label]="t.moveDown">
-              <mat-icon>arrow_downward</mat-icon>
-            </button>
-            <button mat-icon-button (click)="deleteBlock(block)" [matTooltip]="t.delete" [attr.aria-label]="t.delete">
-              <mat-icon>delete</mat-icon>
+            @let deleteLabel = t.deleteNamed(block.name);
+            <button type="button" class="kit-icon delete-btn" [attr.aria-label]="deleteLabel" [title]="deleteLabel" (click)="deleteBlock(block)">
+              <svg width="18" height="18" viewBox="0 0 16 16" aria-hidden="true" class="stroke danger"><path d="M2.5 4 H13.5 M6 4 V2.5 H10 V4 M4 4 L4.7 13.5 H11.3 L12 4 M6.8 6.5 V11.2 M9.2 6.5 V11.2"/></svg>
             </button>
           </div>
         </li>
       }
     </ol>
-  }
-
-  @if (account.enabled) {
-    @let a = i18n.t().account;
-    <p class="sync-status">
-      @if (account.status() === 'signed-in') {
-        <mat-icon inline aria-hidden="true">cloud_done</mat-icon> {{ a.savedInAccount }}
-      } @else {
-        <mat-icon inline aria-hidden="true">cloud_off</mat-icon> {{ a.savedLocally }}
-        <button type="button" class="link-btn" [disabled]="account.status() === 'loading'" (click)="account.signIn()">{{ a.signInToKeep }}</button>
-      }
-    </p>
+  } @else {
+    <p class="kit-hint empty-msg">{{ t.empty }}</p>
   }
 </section>

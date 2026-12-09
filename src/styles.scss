@@ -119,3 +119,208 @@ button {
   color: var(--text-muted);
   margin-bottom: 2rem;
 }
+
+// --- Metronome design kit (Metronome, Metronome Plus) ----------------------
+// Wood-and-brass controls shared by the metronome card, blocks, chains and
+// the chain editor.
+:root {
+  --ink: #2a1a12;
+  --paper: #fffaf0;
+  --gold: #e0b45a;
+  --gold-deep: #c9973f;
+  --line: #e2cf9f;
+  --chip: #f1e2bd;
+  --ink-muted: #6b4a2a;
+  --ink-soft: #5a3d24;
+  --danger: #9b2c1f;
+  --font-heading: Oswald, Impact, 'Arial Narrow', sans-serif;
+}
+
+.kit-card {
+  background: var(--paper);
+  border: 2px solid var(--gold-deep);
+  border-radius: 22px;
+  padding: 24px;
+  box-shadow: 0 8px 24px rgba(42, 26, 18, 0.1);
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  min-width: 0;
+
+  h2 {
+    margin: 0;
+    font-family: var(--font-heading);
+    font-weight: 600;
+    font-size: 26px;
+    color: var(--ink);
+    letter-spacing: 0;
+  }
+}
+
+.kit-label {
+  font-size: 12px;
+  letter-spacing: 1.5px;
+  font-weight: 700;
+  color: var(--ink-muted);
+  text-transform: uppercase;
+}
+
+.kit-hint { margin: 0; font-size: 13px; line-height: 1.5; color: var(--ink-soft); }
+
+.kit-input {
+  height: 48px;
+  min-width: 0;
+  border-radius: 12px;
+  border: 2px solid var(--gold-deep);
+  background: #fff;
+  padding: 0 14px;
+  font: inherit;
+  font-size: 16px;
+  color: var(--ink);
+
+  &:disabled { opacity: 0.6; }
+}
+
+// 44px tap targets: round icon buttons, pill buttons, filled variants.
+.kit-round, .kit-pill, .kit-ink, .kit-gold, .kit-icon {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 44px;
+  border: 2px solid var(--ink);
+  background: transparent;
+  color: var(--ink);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background 0.15s ease, transform 0.1s ease;
+
+  &:disabled { opacity: 0.35; cursor: default; }
+  &:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
+  svg { flex: none; }
+}
+
+.kit-round { width: 44px; padding: 0; border-radius: 50%; }
+.kit-pill { padding: 0 16px; border-radius: 999px; }
+.kit-ink { padding: 0 18px; border-radius: 12px; background: var(--ink); color: #f5ecd9; }
+.kit-gold { padding: 0 18px; border-radius: 12px; background: linear-gradient(var(--gold), var(--gold-deep)); font-weight: 700; }
+.kit-icon { width: 40px; padding: 0; border: none; border-radius: 10px; }
+.kit-round:not(:disabled):hover, .kit-pill:not(:disabled):hover, .kit-icon:not(:disabled):hover { background: rgba(224, 180, 90, 0.18); }
+.kit-danger { border-color: var(--danger); color: var(--danger); }
+
+// On/off switch drawn inside a button with aria-pressed.
+.kit-switch {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 8px;
+  border: none;
+  background: transparent;
+  font: inherit;
+  font-size: 14px;
+  color: var(--ink);
+  cursor: pointer;
+
+  .track { position: relative; width: 46px; height: 26px; border-radius: 13px; background: #d8c28f; transition: background 0.15s ease; }
+  .track::after { content: ''; position: absolute; left: 3px; top: 3px; width: 20px; height: 20px; border-radius: 50%; background: var(--ink); transition: left 0.15s ease; }
+  &[aria-pressed='true'] .track { background: var(--gold-deep); }
+  &[aria-pressed='true'] .track::after { left: 23px; }
+  &:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; border-radius: 13px; }
+}
+
+.kit-progress {
+  flex: 1 1 auto;
+  height: 8px;
+  border-radius: 4px;
+  background: #e5d2a6;
+  overflow: hidden;
+
+  > span { display: block; height: 100%; background: linear-gradient(90deg, var(--gold-deep), var(--gold)); transition: width 0.15s linear; }
+}
+
+// Page layout: title row, then the metronome beside the lists.
+.kit-page {
+  max-width: 1160px;
+  margin: 0 auto;
+  padding: 36px 32px 56px;
+  display: flex;
+  flex-direction: column;
+  gap: 28px;
+}
+
+.kit-page-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 16px;
+  flex-wrap: wrap;
+
+  h1 { margin: 0; font-family: var(--font-heading); font-weight: 700; font-size: 46px; line-height: 1.1; color: var(--ink); letter-spacing: 0; }
+  p { margin: 8px 0 0; font-size: 16px; line-height: 1.5; color: var(--ink-soft); max-width: 620px; }
+}
+
+.kit-columns {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 28px;
+  align-items: flex-start;
+
+  > app-metronome { flex: 1 1 500px; min-width: 0; }
+  > .kit-side { flex: 1 1 480px; min-width: 0; display: flex; flex-direction: column; gap: 20px; }
+}
+
+@media (max-width: 720px) {
+  .kit-page { padding: 24px 16px 20px; gap: 20px; }
+  .kit-page-head h1 { font-size: 36px; }
+  .kit-page-head p { font-size: 15px; }
+  .kit-card { padding: 20px; border-radius: 20px; }
+  .kit-card h2 { font-size: 24px; }
+  .kit-columns { gap: 20px; }
+  .kit-columns > app-metronome, .kit-columns > .kit-side { flex-basis: 100%; }
+}
+
+// Dimmed wood behind the chain editor dialog.
+.kit-backdrop { background: rgba(42, 26, 18, 0.72); }
+
+// Tempo slider and the big Start/Stop button of the metronome card.
+.kit-range {
+  flex: 1 1 auto;
+  min-width: 0;
+  height: 32px;
+  margin: 0;
+  appearance: none;
+  background: transparent;
+  cursor: pointer;
+
+  &::-webkit-slider-runnable-track { height: 8px; border-radius: 4px; background: linear-gradient(90deg, var(--gold-deep), var(--gold)) 0 / var(--pct) 100% no-repeat, #e5d2a6; }
+  &::-moz-range-track { height: 8px; border-radius: 4px; background: #e5d2a6; }
+  &::-moz-range-progress { height: 8px; border-radius: 4px; background: linear-gradient(90deg, var(--gold-deep), var(--gold)); }
+  &::-webkit-slider-thumb { appearance: none; width: 32px; height: 32px; margin-top: -12px; border-radius: 50%; background: var(--ink); border: 5px solid var(--gold); }
+  &::-moz-range-thumb { width: 22px; height: 22px; border-radius: 50%; background: var(--ink); border: 5px solid var(--gold); }
+  &:focus-visible { outline: 3px solid var(--gold); outline-offset: 4px; border-radius: 16px; }
+}
+
+.kit-play {
+  width: 100%;
+  height: 66px;
+  border-radius: 18px;
+  border: 2px solid var(--ink);
+  background: var(--ink);
+  color: var(--gold);
+  font-family: var(--font-heading);
+  font-weight: 600;
+  font-size: 26px;
+  letter-spacing: 3px;
+  text-transform: uppercase;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+
+  svg { fill: var(--gold); }
+  &:focus-visible { outline: 3px solid var(--gold); outline-offset: 3px; }
+}

@@ -1,17 +1,8 @@
-import { Component, EventEmitter, OnDestroy, Output, ChangeDetectionStrategy, inject } from '@angular/core';
+import { Component, EventEmitter, HostListener, OnDestroy, Output, ChangeDetectionStrategy, inject } from '@angular/core';
 
 import { FormsModule } from '@angular/forms';
 import { MetronomeSettings } from '../../models/metronome-settings';
 import { I18nService } from '../../i18n/i18n.service';
-
-import { MatCardModule } from '@angular/material/card';
-import { MatButtonModule } from '@angular/material/button';
-import { MatFormFieldModule } from '@angular/material/form-field';
-import { MatIconModule } from '@angular/material/icon';
-import { MatInputModule } from '@angular/material/input';
-import { MatProgressBarModule } from '@angular/material/progress-bar';
-import { MatSliderModule } from '@angular/material/slider';
-import { MatTooltipModule } from '@angular/material/tooltip';
 
 export type MetronomeStopReason = 'user' | 'completed';
 
@@ -23,17 +14,7 @@ interface SubdivisionOption {
 
 @Component({
     selector: 'app-metronome',
-    imports: [
-    FormsModule,
-    MatCardModule,
-    MatSliderModule,
-    MatButtonModule,
-    MatIconModule,
-    MatFormFieldModule,
-    MatInputModule,
-    MatProgressBarModule,
-    MatTooltipModule
-],
+    imports: [FormsModule],
     templateUrl: './metronome.component.html',
     changeDetection: ChangeDetectionStrategy.Eager,
     styleUrl: './metronome.component.scss'
@@ -52,6 +33,8 @@ export class MetronomeComponent implements OnDestroy {
   bpm = 100;
   readonly minBpm = 30;
   readonly maxBpm = 260;
+  /** One-tap tempos shown under the slider. */
+  readonly bpmPresets = [60, 80, 100, 120, 140];
 
   // --- Bars / beats per bar ---
   beatsPerBar = 4;
@@ -254,6 +237,31 @@ export class MetronomeComponent implements OnDestroy {
 
   // ----- User controls -----
 
+  /** Italian tempo marking for the current BPM, e.g. "Moderato". */
+  get tempoName(): string {
+    return tempoName(this.bpm);
+  }
+
+  /** Where the slider's filled part ends, 0–100. */
+  get bpmPercent(): number {
+    return ((this.bpm - this.minBpm) / (this.maxBpm - this.minBpm)) * 100;
+  }
+
+  /** Space starts or stops; ↑ and ↓ change the tempo (with Shift, by 5). */
+  @HostListener('document:keydown', ['$event'])
+  onKeydown(event: KeyboardEvent): void {
+    if (event.defaultPrevented || event.ctrlKey || event.metaKey || event.altKey) return;
+    if (handlesKeysItself(event.target)) return;
+    if (event.key === ' ') {
+      event.preventDefault();
+      this.toggle();
+    } else if (event.key === 'ArrowUp' || event.key === 'ArrowDown') {
+      event.preventDefault();
+      const step = event.shiftKey ? 5 : 1;
+      this.nudgeBpm(event.key === 'ArrowUp' ? step : -step);
+    }
+  }
+
   onBpmChange(value: number): void {
     this.bpm = Math.min(this.maxBpm, Math.max(this.minBpm, Math.round(value)));
   }
@@ -343,6 +351,34 @@ export class MetronomeComponent implements OnDestroy {
     this.stop();
     this.audioCtx?.close();
   }
+}
+
+/** Tempo markings by their lowest BPM, fastest first. */
+const TEMPO_NAMES: readonly [number, string][] = [
+  [200, 'Prestissimo'],
+  [168, 'Presto'],
+  [120, 'Allegro'],
+  [98, 'Moderato'],
+  [76, 'Andante'],
+  [66, 'Adagio'],
+  [60, 'Larghetto'],
+  [40, 'Largo'],
+  [0, 'Grave'],
+];
+
+/** Italian tempo marking for a BPM, e.g. 100 → "Moderato". */
+export function tempoName(bpm: number): string {
+  return TEMPO_NAMES.find(([min]) => bpm >= min)![1];
+}
+
+/**
+ * Whether the key press belongs to a control that uses Space or the arrows
+ * itself (fields, selects, sliders, buttons, links) or to an open dialog.
+ */
+function handlesKeysItself(target: EventTarget | null): boolean {
+  if (!(target instanceof HTMLElement)) return false;
+  if (target.isContentEditable || target.closest('[role="dialog"]')) return true;
+  return ['INPUT', 'TEXTAREA', 'SELECT', 'BUTTON', 'A'].includes(target.tagName);
 }
 
 /** Unique, sorted, whole beat indexes within the bar. */

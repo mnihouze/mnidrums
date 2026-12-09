@@ -1,6 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { NoopAnimationsModule } from '@angular/platform-browser/animations';
-import { MetronomeComponent, normalizeAccents, normalizeBars } from './metronome.component';
+import { MetronomeComponent, normalizeAccents, normalizeBars, tempoName } from './metronome.component';
 import { FakeAudioContext, stubAudioContext } from '../../../testing/fake-audio-context';
 
 describe('MetronomeComponent', () => {
@@ -517,6 +517,92 @@ describe('MetronomeComponent', () => {
       component.ngOnDestroy();
       expect(component.isPlaying).toBe(false);
       expect(FakeAudioContext.instances[0].close).toHaveBeenCalled();
+    });
+  });
+
+  describe('tempo name and quick tempos', () => {
+    it.each([
+      [30, 'Grave'],
+      [50, 'Largo'],
+      [62, 'Larghetto'],
+      [70, 'Adagio'],
+      [90, 'Andante'],
+      [100, 'Moderato'],
+      [130, 'Allegro'],
+      [180, 'Presto'],
+      [220, 'Prestissimo'],
+    ])('%i BPM is %s', (bpm, name) => {
+      expect(tempoName(bpm)).toBe(name);
+    });
+
+    it('shows the tempo name next to BPM', () => {
+      const unit = () => fixture.nativeElement.querySelector('.bpm-unit').textContent.trim();
+      expect(unit()).toBe('BPM · Moderato');
+      component.onBpmChange(140);
+      fixture.detectChanges();
+      expect(unit()).toBe('BPM · Allegro');
+    });
+
+    it('sets the tempo from a quick tempo button and marks it', () => {
+      const presets = () => Array.from<HTMLButtonElement>(fixture.nativeElement.querySelectorAll('.preset'));
+      expect(presets().map((b) => b.textContent!.trim())).toEqual(['60', '80', '100', '120', '140']);
+      expect(presets()[2].getAttribute('aria-pressed')).toBe('true');
+
+      presets()[4].click();
+      fixture.detectChanges();
+
+      expect(component.bpm).toBe(140);
+      expect(presets()[4].classList).toContain('selected');
+      expect(presets()[2].classList).not.toContain('selected');
+    });
+  });
+
+  describe('keyboard shortcuts', () => {
+    const press = (key: string, target: EventTarget = document.body, init: KeyboardEventInit = {}) => {
+      const event = new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true, ...init });
+      target.dispatchEvent(event);
+      return event;
+    };
+
+    it('Space starts and stops the metronome', () => {
+      const event = press(' ');
+      expect(component.isPlaying).toBe(true);
+      expect(event.defaultPrevented).toBe(true);
+
+      press(' ');
+      expect(component.isPlaying).toBe(false);
+    });
+
+    it('up and down change the tempo by 1, or by 5 with Shift', () => {
+      press('ArrowUp');
+      expect(component.bpm).toBe(101);
+      press('ArrowDown', document.body, { shiftKey: true });
+      expect(component.bpm).toBe(96);
+    });
+
+    it('leaves keys alone in fields, buttons and with modifier keys', () => {
+      const input = fixture.nativeElement.querySelector('#bars-to-play') as HTMLInputElement;
+      const button = fixture.nativeElement.querySelector('.tap-btn') as HTMLButtonElement;
+
+      press(' ', input);
+      press('ArrowUp', input);
+      press(' ', button);
+      press('ArrowUp', document.body, { ctrlKey: true });
+
+      expect(component.isPlaying).toBe(false);
+      expect(component.bpm).toBe(100);
+    });
+
+    it('ignores keys pressed inside a dialog', () => {
+      const dialog = document.createElement('div');
+      dialog.setAttribute('role', 'dialog');
+      const inner = document.createElement('span');
+      dialog.appendChild(inner);
+      document.body.appendChild(dialog);
+
+      press(' ', inner);
+      expect(component.isPlaying).toBe(false);
+      dialog.remove();
     });
   });
 });

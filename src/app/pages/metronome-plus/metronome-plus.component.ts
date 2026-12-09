@@ -1,44 +1,28 @@
 import { Component, ViewChild, inject, ChangeDetectionStrategy } from '@angular/core';
 
-import { FormsModule } from '@angular/forms';
-
-import { MatButtonModule } from '@angular/material/button';
-import { MatFormFieldModule } from '@angular/material/form-field';
-import { MatIconModule } from '@angular/material/icon';
-import { MatSelectModule } from '@angular/material/select';
-import { MatSlideToggleModule } from '@angular/material/slide-toggle';
-import { MatTooltipModule } from '@angular/material/tooltip';
-
 import { MetronomeComponent, MetronomeStopReason } from '../../components/metronome/metronome.component';
 import { MetronomeBlocksComponent } from '../../components/metronome-blocks/metronome-blocks.component';
 import { MetronomeChainsComponent } from '../../components/metronome-chains/metronome-chains.component';
+import { SyncStatusComponent } from '../../components/sync-status/sync-status.component';
 import { MetronomeBlock, MetronomeChain } from '../../models/metronome-settings';
-import { describeSequence, isUntimed, resolveSteps } from '../../models/chain-utils';
+import { resolveSteps } from '../../models/chain-utils';
 import { MetronomeBlocksService } from '../../services/metronome-blocks.service';
 import { MetronomeChainsService } from '../../services/metronome-chains.service';
 import { I18nService } from '../../i18n/i18n.service';
 
-/** Plays every saved block, in list order. */
-export const ALL_BLOCKS = 'all';
-
 /**
- * Plays a sequence of blocks — all saved blocks or a saved chain — one after
- * another: each block runs for its saved "play for X bars", then the next
- * one starts automatically.
+ * Plays a saved chain of blocks one after another: each block runs for its
+ * saved "play for X bars", then the next one starts automatically. A chain
+ * can be paused (and resumed from the start of its current block), skipped
+ * through, and set to repeat.
  */
 @Component({
     selector: 'app-metronome-plus',
     imports: [
-    FormsModule,
-    MatButtonModule,
-    MatFormFieldModule,
-    MatIconModule,
-    MatSelectModule,
-    MatSlideToggleModule,
-    MatTooltipModule,
     MetronomeComponent,
     MetronomeBlocksComponent,
-    MetronomeChainsComponent
+    MetronomeChainsComponent,
+    SyncStatusComponent
 ],
     templateUrl: './metronome-plus.component.html',
     changeDetection: ChangeDetectionStrategy.Eager,
@@ -51,18 +35,15 @@ export class MetronomePlusComponent {
   private readonly chainStore = inject(MetronomeChainsService);
   protected readonly i18n = inject(I18nService);
 
-  readonly ALL_BLOCKS = ALL_BLOCKS;
-
-  /** What the player plays: ALL_BLOCKS or a saved chain's id. */
-  source: string = ALL_BLOCKS;
-  chainRunning = false;
-  chainFinished = false;
-  repeatChain = false;
+  /** Chain being played or paused, or null when none is. */
+  activeChainId: string | null = null;
+  /** True while a chain is paused (the metronome is stopped, the position kept). */
+  paused = false;
   /** Id of the block being played. */
   currentBlockId: string | null = null;
   /** Step being played; with currentBlockId it survives reordering and deletions. */
   private currentStep = 0;
-  /** True while the player itself stops the metronome to switch blocks. */
+  /** True while the player itself stops the metronome to switch blocks or pause. */
   private switching = false;
 
   get blocks(): readonly MetronomeBlock[] {
@@ -73,28 +54,24 @@ export class MetronomePlusComponent {
     return this.chainStore.chains;
   }
 
-  get selectedChain(): MetronomeChain | null {
-    return this.chains.find((c) => c.id === this.source) ?? null;
+  get activeChain(): MetronomeChain | null {
+    return this.chains.find((c) => c.id === this.activeChainId) ?? null;
   }
 
-  get sourceName(): string {
-    return this.selectedChain?.name ?? this.i18n.t().player.allBlocks;
+  /** True while a chain is sounding (not paused). */
+  get chainRunning(): boolean {
+    return !!this.activeChainId && !this.paused;
   }
 
-  /** The blocks to play, in order (follows edits made while playing). */
+  /** The active chain's blocks, in order (follows edits made while playing). */
   get sequence(): MetronomeBlock[] {
-    if (this.source === ALL_BLOCKS) return [...this.blocks];
-    const chain = this.selectedChain;
+    const chain = this.activeChain;
     return chain ? resolveSteps(chain.blockIds, this.blocks) : [];
   }
 
-  get sequenceSummary(): string {
-    return describeSequence(this.sequence, this.i18n.t().summary);
-  }
-
-  /** Chain to highlight in the saved chains list. */
-  get playingChainId(): string | null {
-    return this.chainRunning ? this.selectedChain?.id ?? null : null;
+  /** Block to highlight in the blocks list while a chain plays. */
+  get playingBlockId(): string | null {
+    return this.chainRunning ? this.currentBlockId : null;
   }
 
   get currentBlock(): MetronomeBlock | null {
@@ -107,49 +84,76 @@ export class MetronomePlusComponent {
     if (seq[this.currentStep]?.id === this.currentBlockId) return this.currentStep;
     const moved = seq.findIndex((b) => b.id === this.currentBlockId);
     // If the playing block was removed, the step after it now sits at currentStep.
-    return moved >= 0 ? moved : this.currentStep - 1;
+    return moved >= 0 ? moved : Math.max(0, this.currentStep - 1);
   }
 
-  get nextBlock(): MetronomeBlock | null {
-    const seq = this.sequence;
-    const next = this.currentPosition + 1;
-    if (next < seq.length) return seq[next];
-    return this.repeatChain ? seq[0] ?? null : null;
+  /** e.g. "Bar 3 / 8", "Bar 3 · ∞" while playing; "Bar 1 / 8" while paused. */
+  get barLabel(): string {
+    const t = this.i18n.t().player;
+    const bars = this.currentBlock?.settings.bars ?? 0;
+    const bar = this.paused ? 1 : Math.max(1, this.metronome.currentBar);
+    return bars > 0 ? t.barOf(bar, bars) : t.barUntimed(bar);
   }
 
-  get hasUntimedBlocks(): boolean {
-    return this.sequence.some(isUntimed);
+  /** 0–100 through the current block, or null when it has no bar count. */
+  get barPercent(): number | null {
+    if (!this.currentBlock || this.currentBlock.settings.bars <= 0) return null;
+    return this.paused ? 0 : this.metronome.barProgress;
   }
 
-  /** Starts playing `source` (or the currently selected one) from the first block. */
-  startChain(source: string = this.source): void {
-    this.source = this.chains.some((c) => c.id === source) ? source : ALL_BLOCKS;
-    if (!this.sequence.length) return;
-    this.chainFinished = false;
-    this.chainRunning = true;
+  /** Play, pause or resume a chain from its card. */
+  toggleChain(chain: MetronomeChain): void {
+    if (chain.id !== this.activeChainId) {
+      this.startChain(chain.id);
+    } else if (this.paused) {
+      this.resume();
+    } else {
+      this.pause();
+    }
+  }
+
+  /** Starts playing a saved chain from its first block. */
+  startChain(chainId: string): void {
+    if (!this.chains.some((c) => c.id === chainId)) return;
+    this.activeChainId = chainId;
+    if (!this.sequence.length) {
+      this.activeChainId = null;
+      return;
+    }
+    this.paused = false;
     this.playStep(0);
   }
 
-  playSavedChain(chain: MetronomeChain): void {
-    this.startChain(chain.id);
+  pause(): void {
+    if (!this.chainRunning) return;
+    this.paused = true;
+    this.haltMetronome();
+  }
+
+  /** Plays the current block again from its first bar. */
+  resume(): void {
+    if (!this.activeChainId || !this.paused) return;
+    this.paused = false;
+    this.playStep(this.currentPosition);
   }
 
   stopChain(): void {
-    this.chainRunning = false;
-    this.currentBlockId = null;
-    this.metronome.stop();
-  }
-
-  toggleChain(): void {
-    this.chainRunning ? this.stopChain() : this.startChain();
+    this.endChain();
+    this.haltMetronome();
   }
 
   skipNext(): void {
-    if (this.chainRunning) this.advance();
+    if (this.activeChainId) {
+      this.paused = false;
+      this.advance();
+    }
   }
 
   skipPrevious(): void {
-    if (this.chainRunning) this.playStep(Math.max(0, this.currentPosition - 1));
+    if (this.activeChainId) {
+      this.paused = false;
+      this.playStep(Math.max(0, this.currentPosition - 1));
+    }
   }
 
   /** Called whenever the embedded metronome stops. */
@@ -158,19 +162,18 @@ export class MetronomePlusComponent {
     if (reason === 'completed') {
       this.advance();
     } else {
-      // The user pressed Stop on the metronome itself: end the chain.
-      this.chainRunning = false;
-      this.currentBlockId = null;
+      // Stopped from the metronome itself (Stop button, Space, a block's play): end the chain.
+      this.endChain();
     }
   }
 
   private advance(): void {
     let next = this.currentPosition + 1;
     if (next >= this.sequence.length) {
-      if (this.repeatChain && this.sequence.length) {
+      if (this.activeChain?.repeat && this.sequence.length) {
         next = 0;
       } else {
-        this.finishChain();
+        this.stopChain();
         return;
       }
     }
@@ -180,26 +183,26 @@ export class MetronomePlusComponent {
   private playStep(index: number): void {
     const block = this.sequence[index];
     if (!block) {
-      this.finishChain();
+      this.stopChain();
       return;
     }
     this.currentStep = index;
     this.currentBlockId = block.id;
-
-    this.switching = true;
-    this.metronome.stop();
-    this.switching = false;
-
+    this.haltMetronome();
     this.metronome.applySettings(block.settings);
     this.metronome.start();
   }
 
-  private finishChain(): void {
-    this.chainRunning = false;
-    this.chainFinished = true;
-    this.currentBlockId = null;
+  /** Stops the metronome without it counting as the user stopping the chain. */
+  private haltMetronome(): void {
     this.switching = true;
     this.metronome.stop();
     this.switching = false;
+  }
+
+  private endChain(): void {
+    this.activeChainId = null;
+    this.paused = false;
+    this.currentBlockId = null;
   }
 }
