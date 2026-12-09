@@ -19,20 +19,14 @@
 .brand {
   display: flex;
   align-items: center;
-  gap: 0.6rem;
-  text-decoration: none;
-  color: var(--tan-light);
   flex-shrink: 0;
 }
 
-.brand-icon { width: 40px; height: 40px; }
-
-.brand-text {
-  font-family: var(--font-display);
-  font-size: 1.35rem;
-  font-weight: 700;
-  letter-spacing: 0.04em;
-  text-shadow: 0 2px 3px rgba(0,0,0,0.4);
+.brand-logo {
+  display: block;
+  height: 44px;
+  width: auto;
+  filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.4));
 }
 
 .main-nav {
@@ -138,6 +132,7 @@
 }
 
 @media (max-width: 720px) {
+  .brand-logo { height: 36px; }
   .lang-switch { order: 1; margin-left: auto; }
   .menu-toggle { order: 2; margin-left: 0.25rem; }
   .main-nav { order: 3; }

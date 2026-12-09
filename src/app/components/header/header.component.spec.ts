@@ -25,8 +25,10 @@ describe('HeaderComponent', () => {
     fixture.detectChanges();
   });
 
-  it('shows the site name', () => {
-    expect(el.querySelector('.brand-text')?.textContent).toContain(SITE_NAME);
+  it('shows the logo, named after the site', () => {
+    const logo = el.querySelector<HTMLImageElement>('img.brand-logo');
+    expect(logo?.getAttribute('src')).toBe('logo.svg');
+    expect(logo?.alt).toBe(SITE_NAME);
   });
 
   it('renders a link for every nav item', () => {

@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="350" height="350" viewBox="224.35 43.5 350 350" role="img" aria-label="MniDrums">
+<title>MniDrums</title>
+<g transform="translate(195.35 9.40) scale(1.7)">
+<path d="M96 24 L144 24 L184 206 L56 206 Z" fill="#2a1a12" stroke="#2a1a12" stroke-width="6" stroke-linejoin="round"/>
+<path d="M96 24 L144 24 L184 206 L56 206 Z" fill="none" stroke="#c9973f" stroke-width="2.5" stroke-linejoin="round"/>
+<g stroke="#c9973f" stroke-width="3" stroke-linecap="round" opacity="0.75"><line x1="92" y1="80" x2="104" y2="80"/><line x1="88" y1="115" x2="102" y2="115"/><line x1="82" y1="150" x2="98" y2="150"/><line x1="76" y1="185" x2="94" y2="185"/></g>
+<line x1="120" y1="190" x2="152" y2="46" stroke="#e0b45a" stroke-width="5" stroke-linecap="round"/>
+<rect x="129" y="88" width="24" height="17" rx="3" transform="rotate(12 141 96)" fill="#c9973f" stroke="#2a1a12" stroke-width="2"/>
+<circle cx="120" cy="190" r="7" fill="#e0b45a" stroke="#2a1a12" stroke-width="3"/>
+<rect x="46" y="208" width="148" height="14" rx="4" fill="#c9973f"/>
+</g>
+</svg>
