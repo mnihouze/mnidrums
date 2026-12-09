@@ -12,8 +12,10 @@ describe('app routes', () => {
     expect(routes.find((r) => r.path === '**')?.redirectTo).toBe('metronome');
   });
 
-  it('maps /metronome to MetronomePageComponent', () => {
-    expect(routes.find((r) => r.path === 'metronome')?.component).toBe(MetronomePageComponent);
+  it('loads MetronomePageComponent on demand for /metronome', async () => {
+    const route = routes.find((r) => r.path === 'metronome');
+    expect(route?.component).toBeUndefined();
+    expect(await route?.loadComponent?.()).toBe(MetronomePageComponent);
   });
 
   it.each([
@@ -24,9 +26,9 @@ describe('app routes', () => {
     ['lessons', 'lessons'],
     ['books', 'books'],
     ['terms-and-conditions', 'terms'],
-  ])('route %s has a component and the "%s" menu label as its title', (path, key) => {
+  ])('route %s loads a component and has the "%s" menu label as its title', async (path, key) => {
     const route = routes.find((r) => r.path === path);
-    expect(route?.component).toBeDefined();
+    expect(await route?.loadComponent?.()).toBeDefined();
     expect(route?.title).toBe(key);
     expect(Object.keys(en.nav)).toContain(key);
   });

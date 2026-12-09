@@ -1,25 +1,49 @@
 import { Routes } from '@angular/router';
-import { MetronomePageComponent } from './pages/metronome/metronome-page.component';
-import { MetronomePlusComponent } from './pages/metronome-plus/metronome-plus.component';
-import { SheetsComponent } from './pages/sheets/sheets.component';
-import { MusicsComponent } from './pages/musics/musics.component';
-import { LessonsComponent } from './pages/lessons/lessons.component';
-import { BooksComponent } from './pages/books/books.component';
-import { TermsAndConditionsComponent } from './pages/terms-and-conditions/terms-and-conditions.component';
 import { PageKey } from './i18n/translated-title.strategy';
 
 // `title` is a menu key; TranslatedTitleStrategy turns it into
 // "<label in the current language> · MniDrums".
 const page = (key: PageKey) => key;
 
+// Every page is loaded on demand, so the first download only carries the
+// app shell (header, footer, router) and the page being opened.
 export const routes: Routes = [
   { path: '', redirectTo: 'metronome', pathMatch: 'full' },
-  { path: 'metronome', component: MetronomePageComponent, title: page('metronome') },
-  { path: 'metronome-plus', component: MetronomePlusComponent, title: page('metronomePlus') },
-  { path: 'sheets', component: SheetsComponent, title: page('sheets') },
-  { path: 'musics', component: MusicsComponent, title: page('musics') },
-  { path: 'lessons', component: LessonsComponent, title: page('lessons') },
-  { path: 'books', component: BooksComponent, title: page('books') },
-  { path: 'terms-and-conditions', component: TermsAndConditionsComponent, title: page('terms') },
+  {
+    path: 'metronome',
+    loadComponent: () => import('./pages/metronome/metronome-page.component').then((m) => m.MetronomePageComponent),
+    title: page('metronome'),
+  },
+  {
+    path: 'metronome-plus',
+    loadComponent: () => import('./pages/metronome-plus/metronome-plus.component').then((m) => m.MetronomePlusComponent),
+    title: page('metronomePlus'),
+  },
+  {
+    path: 'sheets',
+    loadComponent: () => import('./pages/sheets/sheets.component').then((m) => m.SheetsComponent),
+    title: page('sheets'),
+  },
+  {
+    path: 'musics',
+    loadComponent: () => import('./pages/musics/musics.component').then((m) => m.MusicsComponent),
+    title: page('musics'),
+  },
+  {
+    path: 'lessons',
+    loadComponent: () => import('./pages/lessons/lessons.component').then((m) => m.LessonsComponent),
+    title: page('lessons'),
+  },
+  {
+    path: 'books',
+    loadComponent: () => import('./pages/books/books.component').then((m) => m.BooksComponent),
+    title: page('books'),
+  },
+  {
+    path: 'terms-and-conditions',
+    loadComponent: () =>
+      import('./pages/terms-and-conditions/terms-and-conditions.component').then((m) => m.TermsAndConditionsComponent),
+    title: page('terms'),
+  },
   { path: '**', redirectTo: 'metronome' },
 ];
