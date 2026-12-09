@@ -87,4 +87,16 @@
       }
     </ol>
   }
+
+  @if (account.enabled) {
+    @let a = i18n.t().account;
+    <p class="sync-status">
+      @if (account.status() === 'signed-in') {
+        <mat-icon inline aria-hidden="true">cloud_done</mat-icon> {{ a.savedInAccount }}
+      } @else {
+        <mat-icon inline aria-hidden="true">cloud_off</mat-icon> {{ a.savedLocally }}
+        <button type="button" class="link-btn" [disabled]="account.status() === 'loading'" (click)="account.signIn()">{{ a.signInToKeep }}</button>
+      }
+    </p>
+  }
 </section>

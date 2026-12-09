@@ -1,0 +1,101 @@
+// Sign-in button, or the avatar with the account menu.
+.account {
+  position: relative;
+  flex-shrink: 0;
+}
+
+.sign-in-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5em;
+  font-family: 'Roboto', var(--font-body, sans-serif);
+  font-weight: 500;
+  font-size: 0.85rem;
+  color: #1f1f1f;
+  background: #fff;
+  border: 1px solid #747775;
+  border-radius: 999px;
+  padding: 0.4em 0.9em 0.4em 0.6em;
+  cursor: pointer;
+  transition: box-shadow 0.15s ease, background 0.15s ease;
+
+  &:hover:not(:disabled) { box-shadow: 0 1px 3px rgba(0, 0, 0, 0.35); }
+  &:disabled { opacity: 0.7; cursor: progress; }
+  &:focus-visible { outline: 2px solid var(--brass-bright); outline-offset: 2px; }
+}
+
+.google-g { width: 18px; height: 18px; flex-shrink: 0; }
+
+.avatar-btn {
+  display: block;
+  width: 38px;
+  height: 38px;
+  padding: 0;
+  border-radius: 50%;
+  border: 2px solid var(--brass);
+  background: var(--wood-dark);
+  overflow: hidden;
+  cursor: pointer;
+
+  img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  &:focus-visible { outline: 2px solid var(--brass-bright); outline-offset: 2px; }
+}
+
+.avatar-initial {
+  display: grid;
+  place-items: center;
+  height: 100%;
+  font-family: var(--font-display);
+  font-weight: 700;
+  color: var(--tan-light);
+}
+
+.account-menu {
+  position: absolute;
+  right: 0;
+  top: calc(100% + 8px);
+  min-width: 220px;
+  padding: 0.9rem 1rem;
+  border-radius: 12px;
+  background: var(--wood-dark);
+  border: 1px solid var(--brass);
+  box-shadow: var(--shadow-deep);
+  z-index: 60;
+  color: var(--tan-light);
+  text-align: left;
+}
+
+.account-name { margin: 0; font-weight: 700; }
+.account-email { margin: 0.15rem 0 0.75rem; font-size: 0.85rem; color: var(--tan); word-break: break-all; }
+
+.sign-out-btn {
+  width: 100%;
+  font-family: var(--font-display);
+  font-weight: 600;
+  color: var(--wood-dark);
+  background: linear-gradient(180deg, var(--brass-bright), var(--brass-dark));
+  border: 0;
+  border-radius: 999px;
+  padding: 0.45em 1em;
+  cursor: pointer;
+}
+
+.account-error {
+  position: absolute;
+  right: 0;
+  top: calc(100% + 6px);
+  width: max-content;
+  max-width: 240px;
+  margin: 0;
+  padding: 0.4em 0.7em;
+  font-size: 0.8rem;
+  border-radius: 8px;
+  background: #7a1f1f;
+  color: #fff;
+  z-index: 60;
+}
+
+@media (max-width: 720px) {
+  .sign-in-label { display: none; }
+  .sign-in-btn { padding: 0.45em; }
+}

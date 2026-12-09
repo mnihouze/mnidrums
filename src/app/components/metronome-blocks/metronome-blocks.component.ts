@@ -14,6 +14,7 @@ import { MetronomeBlock, MetronomeSettings } from '../../models/metronome-settin
 import { MetronomeBlocksService } from '../../services/metronome-blocks.service';
 import { en, Translations } from '../../i18n/en';
 import { I18nService } from '../../i18n/i18n.service';
+import { AccountService } from '../../account/account.service';
 
 type SummaryTexts = Translations['summary'];
 
@@ -78,6 +79,7 @@ export class MetronomeBlocksComponent {
 
   private readonly store = inject(MetronomeBlocksService);
   protected readonly i18n = inject(I18nService);
+  protected readonly account = inject(AccountService);
 
   summary(settings: MetronomeSettings): string {
     return describeSettings(settings, this.i18n.t().summary);

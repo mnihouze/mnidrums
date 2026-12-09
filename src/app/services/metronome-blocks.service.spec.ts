@@ -227,4 +227,21 @@ describe('MetronomeBlocksService', () => {
       expect(names(service)).toEqual(['A']);
     });
   });
+
+  describe('replaceAll', () => {
+    it('replaces the list, validating and migrating each item, and saves it', () => {
+      const service = create();
+      service.add('Old', settings(80));
+
+      service.replaceAll([
+        { id: 'x', name: 'From account', settings: settings(120) },
+        { id: 'y', name: 'Old format', settings: { bpm: 60, beatsPerBar: 4, subdivision: 1, stressFirstBeat: false, durationMinutes: 0 } },
+        { id: 3, name: 'invalid' },
+      ]);
+
+      expect(names(service)).toEqual(['From account', 'Old format']);
+      expect(service.blocks[1].settings).toEqual({ bpm: 60, beatsPerBar: 4, subdivision: 1, accents: [], bars: 0 });
+      expect(names(TestBed.runInInjectionContext(() => new MetronomeBlocksService()))).toEqual(['From account', 'Old format']);
+    });
+  });
 });

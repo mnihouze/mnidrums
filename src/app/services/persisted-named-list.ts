@@ -1,3 +1,6 @@
+import { SyncAdapter } from '../account/cloud-sync.service';
+import { mergeById } from '../account/merge';
+
 /**
  * An ordered list of named items persisted to localStorage. Storage failures
  * (private mode, blocked storage, corrupt data) are ignored: the list then
@@ -5,6 +8,8 @@
  */
 export abstract class PersistedNamedList<T extends { id: string; name: string }> {
   protected items: T[];
+  /** Called after every change is saved (used to send it to the account). */
+  protected onSaved: () => void = () => undefined;
 
   constructor(
     private readonly storageKey: string,
@@ -14,6 +19,31 @@ export abstract class PersistedNamedList<T extends { id: string; name: string }>
     private readonly defaultNamePrefix: () => string,
   ) {
     this.items = this.load();
+  }
+
+  /**
+   * Replaces the whole list (e.g. with the account's copy). Each item goes
+   * through `parse`, so invalid ones are dropped and old formats migrated.
+   */
+  replaceAll(values: readonly unknown[]): void {
+    this.items = this.parseAll(values);
+    this.save();
+  }
+
+  /** How this list is kept in the account (see CloudSyncService). */
+  protected syncAdapter(): SyncAdapter<T[]> {
+    return {
+      get: () => [...this.items],
+      apply: (items) => this.replaceAll(items),
+      parse: (value) => (Array.isArray(value) ? this.parseAll(value) : null),
+      combine: mergeById,
+    };
+  }
+
+  /** Validates a list read from elsewhere (storage, the account); not a list = empty. */
+  protected parseAll(values: unknown): T[] {
+    if (!Array.isArray(values)) return [];
+    return values.map((value) => this.parse(value)).filter((item): item is T => item !== null);
   }
 
   rename(id: string, name: string): void {
@@ -73,9 +103,7 @@ export abstract class PersistedNamedList<T extends { id: string; name: string }>
     try {
       const raw = localStorage.getItem(this.storageKey);
       if (!raw) return [];
-      const parsed: unknown = JSON.parse(raw);
-      if (!Array.isArray(parsed)) return [];
-      return parsed.map(this.parse).filter((item): item is T => item !== null);
+      return this.parseAll(JSON.parse(raw));
     } catch {
       return [];
     }
@@ -87,6 +115,7 @@ export abstract class PersistedNamedList<T extends { id: string; name: string }>
     } catch {
       // Storage unavailable: keep the list in memory only.
     }
+    this.onSaved();
   }
 }
 

@@ -4,10 +4,11 @@ import { RouterLink, RouterLinkActive } from '@angular/router';
 import { SITE_NAME } from '../../site-config';
 import { I18nService, LANGUAGES } from '../../i18n/i18n.service';
 import { PageKey } from '../../i18n/translated-title.strategy';
+import { AccountMenuComponent } from '../../account/account-menu/account-menu.component';
 
 @Component({
     selector: 'app-header',
-    imports: [RouterLink, RouterLinkActive],
+    imports: [RouterLink, RouterLinkActive, AccountMenuComponent],
     templateUrl: './header.component.html',
     changeDetection: ChangeDetectionStrategy.Eager,
     styleUrl: './header.component.scss'

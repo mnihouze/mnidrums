@@ -3,6 +3,7 @@ import { MetronomeBlock, MetronomeSettings } from '../models/metronome-settings'
 import { PersistedNamedList } from './persisted-named-list';
 import { normalizeAccents } from '../components/metronome/metronome.component';
 import { I18nService } from '../i18n/i18n.service';
+import { CloudSyncService } from '../account/cloud-sync.service';
 
 export const METRONOME_BLOCKS_STORAGE_KEY = 'mnidrums.metronomePlus.blocks';
 
@@ -12,6 +13,7 @@ export class MetronomeBlocksService extends PersistedNamedList<MetronomeBlock> {
   constructor() {
     const i18n = inject(I18nService);
     super(METRONOME_BLOCKS_STORAGE_KEY, parseBlock, () => i18n.t().blocks.defaultName);
+    this.onSaved = inject(CloudSyncService).register('blocks', this.syncAdapter());
   }
 
   get blocks(): readonly MetronomeBlock[] {

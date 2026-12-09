@@ -1,5 +1,6 @@
 import { DOCUMENT, Injectable, computed, effect, inject, signal } from '@angular/core';
 
+import { CloudSyncService } from '../account/cloud-sync.service';
 import { en, Translations } from './en';
 import { ptBR } from './pt-BR';
 
@@ -33,13 +34,28 @@ export class I18nService {
   /** Texts of the current language. */
   readonly t = computed(() => DICTIONARIES[this.language()]);
 
+  /** Sends the language to the signed-in account, if any. */
+  private readonly synced: () => void;
+
   constructor() {
     effect(() => {
       this.document.documentElement.lang = this.language();
     });
+    this.synced = inject(CloudSyncService).register<Language>('language', {
+      get: () => this.language(),
+      apply: (language) => this.use(language),
+      parse: (value) => (isLanguage(value) ? value : null),
+      combine: (_local, remote) => remote,
+    });
   }
 
   setLanguage(language: Language): void {
+    this.use(language);
+    this.synced();
+  }
+
+  /** Switches the language and remembers it in this browser. */
+  private use(language: Language): void {
     this.language.set(language);
     try {
       localStorage.setItem(LANGUAGE_STORAGE_KEY, language);
@@ -57,11 +73,15 @@ export class I18nService {
   private initialLanguage(): Language {
     try {
       const stored = localStorage.getItem(LANGUAGE_STORAGE_KEY);
-      if (stored === 'en' || stored === 'pt-BR') return stored;
+      if (isLanguage(stored)) return stored;
     } catch {
       // Ignore blocked storage.
     }
     const browser = this.document.defaultView?.navigator.language ?? '';
     return browser.toLowerCase().startsWith('pt') ? 'pt-BR' : 'en';
   }
+}
+
+function isLanguage(value: unknown): value is Language {
+  return value === 'en' || value === 'pt-BR';
 }

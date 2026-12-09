@@ -142,3 +142,11 @@
   .menu-toggle { order: 2; margin-left: 0.25rem; }
   .main-nav { order: 3; }
 }
+
+// --- Google account (app-account-menu) -----------------------------------
+app-account-menu { order: 4; flex-shrink: 0; }
+
+@media (max-width: 720px) {
+  app-account-menu { order: 1; }
+  .header-inner { gap: 0.5rem; padding-inline: 1rem; }
+}

@@ -16,6 +16,18 @@ export const en = {
     toggleMenu: 'Toggle menu',
   },
 
+  account: {
+    signIn: 'Sign in with Google',
+    signInShort: 'Sign in',
+    signingIn: 'Signing in…',
+    signOut: 'Sign out',
+    menu: (name: string) => `Account of ${name}`,
+    signInFailed: 'Could not sign in. Please try again.',
+    savedInAccount: 'Saved to your account',
+    savedLocally: 'Saved in this browser only —',
+    signInToKeep: 'sign in to keep them in your account',
+  },
+
   /** Menu labels; also used for the browser tab titles. */
   nav: {
     metronome: 'Metronome',
@@ -66,7 +78,12 @@ export const en = {
       emailPlaceholder: '[contact email]',
       response: 'Flagged content will be reviewed and removed within 48 business hours after ownership is confirmed.',
     },
-    updated: 'Last updated: September 4, 2026',
+    account: {
+      title: '5. Account and Data',
+      body: 'Signing in with Google is optional. If you sign in, we store your name, email address and profile photo, along with your metronome blocks, sequences, last settings and chosen language, in Google Firebase, so they are available on any device. Without signing in, this data stays only in your browser.',
+      deletion: 'To have your account data deleted, send a request to the email address in section 4.',
+    },
+    updated: 'Last updated: December 9, 2026',
   },
 
   library: {

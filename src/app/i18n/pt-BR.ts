@@ -14,6 +14,18 @@ export const ptBR: Translations = {
     toggleMenu: 'Abrir ou fechar o menu',
   },
 
+  account: {
+    signIn: 'Entrar com Google',
+    signInShort: 'Entrar',
+    signingIn: 'Entrando…',
+    signOut: 'Sair',
+    menu: (name: string) => `Conta de ${name}`,
+    signInFailed: 'Não foi possível entrar. Tente novamente.',
+    savedInAccount: 'Salvo na sua conta',
+    savedLocally: 'Salvo só neste navegador —',
+    signInToKeep: 'entre para guardar na sua conta',
+  },
+
   nav: {
     metronome: 'Metrônomo',
     metronomePlus: 'Metrônomo Plus',
@@ -63,7 +75,12 @@ export const ptBR: Translations = {
       emailPlaceholder: '[e-mail de contato]',
       response: 'O conteúdo sinalizado será analisado e removido em até 48 horas úteis após a confirmação de propriedade.',
     },
-    updated: 'Última atualização: 04 de setembro de 2026',
+    account: {
+      title: '5. Conta e Dados',
+      body: 'Entrar com o Google é opcional. Se você entrar, guardamos seu nome, e-mail e foto de perfil, junto com seus blocos, sequências, última configuração do metrônomo e idioma escolhido, no Google Firebase, para que fiquem disponíveis em qualquer aparelho. Sem login, esses dados ficam apenas no seu navegador.',
+      deletion: 'Para excluir os dados da sua conta, envie um pedido para o e-mail da seção 4.',
+    },
+    updated: 'Última atualização: 09 de dezembro de 2026',
   },
 
   library: {

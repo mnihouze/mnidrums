@@ -133,3 +133,23 @@
     width: 100%;
   }
 }
+
+.sync-status {
+  margin: 1rem 0 0;
+  font-size: 0.85rem;
+  color: var(--text-muted);
+
+  mat-icon { vertical-align: -0.15em; }
+}
+
+.link-btn {
+  font: inherit;
+  color: inherit;
+  text-decoration: underline;
+  background: none;
+  border: 0;
+  padding: 0;
+  cursor: pointer;
+
+  &:hover:not(:disabled) { color: var(--brass-dark); }
+}

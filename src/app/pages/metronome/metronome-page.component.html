@@ -3,6 +3,6 @@
   <h1 class="page-title">{{ t.nav.metronome }}</h1>
   <p class="page-subtitle">{{ t.metronomePage.subtitle }}</p>
 
-  <app-metronome #metronome></app-metronome>
+  <app-metronome #metronome (stopped)="saveSettings()"></app-metronome>
   <app-metronome-blocks [metronome]="metronome"></app-metronome-blocks>
 </section>
