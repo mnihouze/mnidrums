@@ -7,12 +7,13 @@
  * exactly as before (everything saved in this browser only).
  */
 export const FIREBASE_CONFIG = {
-  apiKey: '',
-  authDomain: '',
-  projectId: '',
-  storageBucket: '',
-  messagingSenderId: '',
-  appId: '',
+  apiKey: 'AIzaSyAiX_AY03Z7031DT1TzOmP7x0UMsccupiE',
+  authDomain: 'mnidrums.firebaseapp.com',
+  projectId: 'mnidrums',
+  storageBucket: 'mnidrums.firebasestorage.app',
+  messagingSenderId: '640470353067',
+  appId: '1:640470353067:web:e8d3d5d11d75a3295963ee',
+  measurementId: 'G-JXW97B7B61',
 };
 
 export const FIREBASE_CONFIGURED = FIREBASE_CONFIG.apiKey !== '';
