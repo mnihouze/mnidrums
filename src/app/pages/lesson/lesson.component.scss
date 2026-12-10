@@ -1,0 +1,60 @@
+:host { display: block; }
+
+.lesson-page { gap: 0; padding-top: 20px; }
+
+svg { flex: none; fill: none; stroke: var(--ink); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.tag-teacher svg { stroke-width: 2.4; }
+
+.back { align-self: flex-start; display: inline-flex; align-items: center; gap: 6px; min-height: 44px; color: var(--ink-soft); text-decoration: none; font-weight: 700; font-size: 15px; svg { stroke: var(--ink-soft); stroke-width: 2.4; } }
+
+.title-row { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; margin: 4px 0 24px; }
+h1 { margin: 0; font-family: var(--font-heading); font-weight: 700; font-size: 42px; letter-spacing: 0.03em; line-height: 1.15; }
+h2 { margin: 0; font-family: var(--font-heading); font-weight: 600; font-size: 24px; letter-spacing: 0.03em; }
+
+.columns { display: flex; flex-wrap: wrap; gap: 24px; align-items: flex-start; }
+.card.material { flex: 999 1 560px; min-width: 0; padding: 0; overflow: hidden; }
+.side { flex: 1 1 320px; max-width: 400px; min-width: 0; display: flex; flex-direction: column; gap: 20px; }
+
+.card { background: var(--paper); border: 2px solid var(--gold-deep); border-radius: 22px; box-shadow: 0 8px 24px rgba(42, 26, 18, 0.1); padding: 24px; p { margin: 0; font-size: 16px; line-height: 1.5; } }
+
+.material-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; padding: 12px 24px; border-bottom: 2px solid var(--line); background: var(--chip); }
+.material-kind { display: inline-flex; align-items: center; gap: 8px; font-weight: 700; font-size: 15px; svg { stroke: var(--ink-soft); } }
+.file-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+.material-body { padding: 24px; img { display: block; width: 100%; height: auto; border-radius: 14px; border: 1.5px solid var(--line); } }
+
+.how-to h2 { margin-bottom: 14px; }
+ol { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 14px; }
+li { display: flex; gap: 12px; align-items: flex-start; font-size: 16px; line-height: 1.5; }
+.step-number { flex: none; width: 28px; height: 28px; border-radius: 50%; background: var(--ink); color: #f5ecd9; font-weight: 700; font-size: 14px; display: inline-flex; align-items: center; justify-content: center; margin-top: -2px; }
+.suggested { margin-top: 18px; padding-top: 16px; border-top: 2px solid var(--line); display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; font-size: 15px; color: var(--ink-soft); b { color: var(--ink); } }
+
+.book h2 { margin: 10px 0 14px; }
+.book-info { display: flex; gap: 16px; align-items: flex-start; }
+.cover { border-radius: 8px; object-fit: cover; }
+.book-title { font-weight: 700; font-size: 17px; }
+.book-by { font-size: 15px; color: var(--ink-soft); }
+.book p { margin: 14px 0 16px; font-size: 15px; color: var(--ink-soft); }
+.book .primary-btn { width: 100%; }
+
+.notes-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin-bottom: 12px; }
+.notes p { margin-bottom: 14px; }
+
+.neighbours { display: flex; gap: 12px; }
+.neighbour { flex: 1; padding: 14px 16px; display: flex; align-items: center; gap: 10px; text-decoration: none; color: var(--ink); font-size: 14px; line-height: 1.3; svg { stroke: var(--ink-soft); } small { display: block; color: var(--ink-soft); font-size: 12px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; } }
+.neighbour.next { justify-content: flex-end; text-align: right; }
+
+.message { margin-top: 24px; font-size: 18px; }
+
+
+@media (max-width: 720px) {
+  .lesson-page { padding-top: 12px; }
+  h1 { font-size: 30px; }
+  .title-row { margin-bottom: 18px; }
+  .columns { gap: 16px; }
+  .side { display: contents; }
+  .how-to { order: -1; }
+  .card.material, .side > * { flex-basis: 100%; }
+  .card { padding: 20px; }
+  .material-head { padding: 12px 20px; }
+  .material-body { padding: 20px; }
+}

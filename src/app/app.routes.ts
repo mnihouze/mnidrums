@@ -35,6 +35,11 @@ export const routes: Routes = [
     title: page('lessons'),
   },
   {
+    path: 'lessons/:id',
+    loadComponent: () => import('./pages/lesson/lesson.component').then((m) => m.LessonComponent),
+    title: page('lessons'),
+  },
+  {
     path: 'books',
     loadComponent: () => import('./pages/books/books.component').then((m) => m.BooksComponent),
     title: page('books'),

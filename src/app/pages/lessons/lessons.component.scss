@@ -2,44 +2,52 @@
 
 .lessons { gap: 0; }
 
+.teacher-banner {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 0 0 24px;
+  padding: 12px 16px;
+  background: #fff1cf;
+  border: 2px solid var(--gold-deep);
+  border-radius: 16px;
+  font-size: 15px;
+}
+.lock { flex: none; fill: none; stroke: #8a5f14; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+
 .lessons-head { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 20px; }
 h1 { margin: 0; font-family: var(--font-heading); font-weight: 700; font-size: 48px; letter-spacing: 0.03em; color: var(--ink); }
 .title-bar { width: 72px; height: 5px; background: var(--gold-deep); border-radius: 3px; margin: 8px 0 12px; }
-.subtitle { margin: 0; font-size: 18px; line-height: 1.45; color: var(--ink-soft); max-width: 560px; }
+.subtitle { margin: 0; font-size: 18px; line-height: 1.45; color: var(--ink-soft); max-width: 600px; }
 
-.progress-card {
-  min-width: 260px;
-  box-sizing: border-box;
-  padding: 16px 20px;
+.search {
   display: flex;
-  flex-direction: column;
-  background: var(--paper);
+  align-items: center;
+  gap: 10px;
+  width: 340px;
+  max-width: 100%;
+  min-height: 48px;
+  box-sizing: border-box;
+  padding: 0 18px;
   border: 2px solid var(--gold-deep);
-  border-radius: 22px;
-  box-shadow: 0 8px 24px rgba(42, 26, 18, 0.1);
-}
-.progress-title { font-size: 13px; font-weight: 700; letter-spacing: 0.08em; color: var(--ink-muted); text-transform: uppercase; }
-.progress-text { font-family: var(--font-heading); font-weight: 600; font-size: 24px; margin: 4px 0 10px; }
-
-.filters { display: flex; flex-wrap: wrap; gap: 10px; margin: 28px 0 24px; }
-.filter-btn {
-  flex: none;
-  min-height: 44px;
-  padding: 0 20px;
   border-radius: 999px;
-  border: 2px solid var(--gold-deep);
   background: var(--paper);
-  color: var(--ink);
-  font: 500 15px Roboto, system-ui, sans-serif;
-  cursor: pointer;
 
-  &.selected { background: var(--gold-deep); font-weight: 700; }
+  svg { flex: none; fill: none; stroke: var(--ink-soft); stroke-width: 2; stroke-linecap: round; }
+  input { flex: 1; min-width: 0; border: 0; background: transparent; font: 16px Roboto, system-ui, sans-serif; color: var(--ink); outline: none; }
+  &:focus-within { outline: 3px solid var(--gold); outline-offset: 2px; }
 }
+
+.group { margin-top: 36px; }
+.group + .group { margin-top: 44px; }
+.group-head { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; margin-bottom: 16px; }
+h2 { margin: 0; font-family: var(--font-heading); font-weight: 600; font-size: 30px; letter-spacing: 0.03em; }
+.group-hint { margin: -8px 0 16px; font-size: 16px; line-height: 1.45; color: var(--ink-soft); max-width: 640px; }
 
 .lesson-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; }
 
 .lesson-card {
-  padding: 22px 24px 24px;
+  padding: 24px;
   display: flex;
   flex-direction: column;
   gap: 12px;
@@ -48,21 +56,16 @@ h1 { margin: 0; font-family: var(--font-heading); font-weight: 700; font-size: 4
   border-radius: 22px;
   box-shadow: 0 8px 24px rgba(42, 26, 18, 0.1);
 }
-h2 { margin: 0; font-family: var(--font-heading); font-weight: 600; font-size: 24px; line-height: 1.2; color: var(--ink); }
+.card-tags { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+h3 { margin: 0; font-family: var(--font-heading); font-weight: 600; font-size: 24px; line-height: 1.2; }
 .desc { margin: 0; font-size: 16px; line-height: 1.45; color: var(--ink-soft); }
-.chips { display: flex; flex-wrap: wrap; gap: 8px; }
-.chip { padding: 5px 12px; border-radius: 999px; background: var(--chip); color: var(--ink-soft); font-size: 13px; font-weight: 500; }
-
-.pdf-row { display: flex; align-items: center; gap: 10px; margin-top: auto; padding-top: 8px; }
-svg { fill: none; stroke: var(--ink); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 
 .open-btn {
-  flex: 1;
+  margin-top: auto;
   min-height: 48px;
-  display: inline-flex;
+  display: flex;
   align-items: center;
   justify-content: center;
-  gap: 10px;
   background: var(--gold-deep);
   color: var(--ink);
   border-radius: 999px;
@@ -72,56 +75,10 @@ svg { fill: none; stroke: var(--ink); stroke-width: 2; stroke-linecap: round; st
   box-shadow: 0 2px 0 #a8761f;
 
   &:hover { background: var(--gold); }
+  &:focus-visible { outline: 3px solid var(--gold); outline-offset: 3px; }
 }
 
-.download-btn {
-  flex: none;
-  width: 48px;
-  height: 48px;
-  box-sizing: border-box;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  border: 2px solid var(--gold-deep);
-  border-radius: 50%;
-  background: var(--paper);
-
-  svg { stroke: var(--ink-soft); }
-  &:hover { background: var(--chip); }
-}
-
-.open-btn, .download-btn, .filter-btn, .done-btn { &:focus-visible { outline: 3px solid var(--gold); outline-offset: 3px; } }
-
-.done-btn {
-  align-self: flex-start;
-  min-height: 44px;
-  display: inline-flex;
-  align-items: center;
-  gap: 10px;
-  padding: 0;
-  border: 0;
-  background: transparent;
-  color: var(--ink-soft);
-  font: 500 15px Roboto, system-ui, sans-serif;
-  cursor: pointer;
-
-  &.done { color: var(--ink); font-weight: 700; }
-}
-
-.check {
-  width: 24px;
-  height: 24px;
-  box-sizing: border-box;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  border-radius: 50%;
-  border: 2px solid #8a5f14;
-  background: var(--paper);
-
-  svg { stroke-width: 3.5; opacity: 0; }
-  .done & { background: var(--gold-deep); svg { opacity: 1; } }
-}
+.no-results { margin-top: 32px; font-size: 18px; }
 
 @media (max-width: 960px) {
   .lesson-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -129,15 +86,11 @@ svg { fill: none; stroke: var(--ink); stroke-width: 2; stroke-linecap: round; st
 
 @media (max-width: 720px) {
   h1 { font-size: 38px; }
-  .title-bar { width: 64px; margin: 6px 0 10px; }
   .subtitle { font-size: 16px; }
-  .lessons-head { gap: 0; }
-  .progress-card { width: 100%; min-width: 0; margin-top: 20px; padding: 14px 18px; display: grid; grid-template-columns: 1fr auto; align-items: baseline; }
-  .progress-text { font-size: 20px; margin: 0 0 10px; }
-  .progress-card .kit-progress { grid-column: 1 / -1; }
-  .filters { flex-wrap: nowrap; overflow-x: auto; margin: 20px -16px; padding: 0 16px; gap: 8px; }
-  .filter-btn { padding: 0 16px; }
+  .search { width: 100%; }
+  .group { margin-top: 28px; }
+  h2 { font-size: 26px; }
   .lesson-grid { grid-template-columns: 1fr; gap: 20px; }
-  .lesson-card { padding: 18px 18px 16px; gap: 10px; }
-  h2 { font-size: 22px; }
+  .lesson-card { padding: 20px; }
+  h3 { font-size: 22px; }
 }

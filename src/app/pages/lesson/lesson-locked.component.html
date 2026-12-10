@@ -1,0 +1,19 @@
+@let t = i18n.t();
+@let l10n = t.library.lessons;
+<section class="locked">
+  <span class="locked-icon"><svg width="40" height="40" viewBox="0 0 24 24" aria-hidden="true" ><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></span>
+  <span class="tag-teacher">{{ l10n.teachersOnly }}</span>
+  <h1>{{ l10n.lockedTitle }}</h1>
+  @if (account.user()) {
+    <p class="locked-text">{{ l10n.lockedNotTeacherAccount }}</p>
+  } @else {
+    <p class="locked-text">{{ l10n.lockedText }}</p>
+  }
+  <div class="locked-actions">
+    @if (!account.user() && account.enabled) {
+      <button type="button" class="primary-btn" (click)="account.signIn()">{{ t.account.signIn }}</button>
+    }
+    <a class="outline-btn" routerLink="/lessons">{{ l10n.goToExercises }}</a>
+  </div>
+  <p class="locked-hint">{{ l10n.lockedHint }}</p>
+</section>

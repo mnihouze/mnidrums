@@ -1,0 +1,75 @@
+:host {
+  display: block;
+  position: sticky;
+  top: 0;
+  z-index: 40;
+  background: var(--chip);
+  border-bottom: 3px solid var(--gold-deep);
+  box-shadow: 0 6px 16px rgba(42, 26, 18, 0.12);
+}
+
+.bar-inner {
+  max-width: 1180px;
+  box-sizing: border-box;
+  margin: 0 auto;
+  padding: 12px 32px;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px 24px;
+}
+
+svg { fill: none; stroke: var(--ink); stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+
+.play {
+  flex: none;
+  width: 56px;
+  height: 56px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: var(--gold-deep);
+  box-shadow: 0 3px 0 #a8761f;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+
+  svg { fill: var(--ink); stroke-width: 2; }
+}
+
+.bpm, .beats { display: flex; align-items: center; gap: 8px; }
+
+.step, .tap {
+  flex: none;
+  min-height: 44px;
+  border: 2px solid #8a5f14;
+  background: var(--paper);
+  color: var(--ink);
+  cursor: pointer;
+}
+.step { width: 44px; height: 44px; padding: 0; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; }
+.tap { padding: 0 18px; border-radius: 999px; font: 700 15px Roboto, system-ui, sans-serif; }
+
+.bpm-value { min-width: 76px; text-align: center; display: flex; flex-direction: column; }
+.bpm-number { font-family: var(--font-heading); font-weight: 700; font-size: 40px; line-height: 1; }
+.bpm-unit, .beats-label { font-size: 12px; font-weight: 700; letter-spacing: 0.1em; color: var(--ink-soft); }
+.beats-label { font-size: 13px; letter-spacing: 0.08em; text-transform: uppercase; }
+.beats-value { font-family: var(--font-heading); font-weight: 600; font-size: 24px; min-width: 20px; text-align: center; }
+
+.slider { flex: 1 1 180px; min-width: 140px; }
+
+.dots { display: flex; align-items: center; gap: 10px; min-height: 44px; }
+.dot { width: 16px; height: 16px; box-sizing: border-box; border-radius: 50%; border: 2px solid #8a5f14; background: var(--paper); }
+.dot.first { width: 20px; height: 20px; }
+.dot.active { background: #a8761f; }
+
+button:focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; }
+
+@media (max-width: 720px) {
+  .bar-inner { padding: 10px 16px; gap: 6px 12px; }
+  .slider { order: 5; flex-basis: 100%; }
+  .beats { order: 6; }
+  .dots { order: 7; margin-left: auto; }
+  .bpm-number { font-size: 34px; }
+}

@@ -49,5 +49,20 @@ export function createFirebaseClient(): FirebaseClient {
     },
 
     writeUserDoc: (uid, data) => setDoc(userDoc(uid), data, { merge: true }),
+
+    async isTeacher(email) {
+      try {
+        return (await getDoc(doc(db, 'teachers', email.toLowerCase()))).exists();
+      } catch {
+        // The rules only let teachers read their own entry; anyone else gets "permission denied".
+        return false;
+      }
+    },
+
+    async fileUrl(path) {
+      // Storage is a separate chunk, only downloaded when a teacher opens a file.
+      const { getDownloadURL, getStorage, ref } = await import('firebase/storage');
+      return getDownloadURL(ref(getStorage(app), path));
+    },
   };
 }

@@ -1,4 +1,4 @@
-import { Injectable, InjectionToken, inject, signal } from '@angular/core';
+import { Injectable, InjectionToken, computed, inject, signal } from '@angular/core';
 
 import { AccountUser, FirebaseClient } from './account.types';
 import { FIREBASE_CONFIGURED } from './firebase.config';
@@ -45,6 +45,8 @@ export class AccountService {
   private readonly currentUser = signal<AccountUser | null>(null);
   private readonly currentStatus = signal<AccountStatus>('signed-out');
   private readonly failed = signal(false);
+  private readonly teacher = signal(false);
+  private readonly checkingTeacher = signal(false);
 
   /** Whether login is offered at all (Firebase configured). */
   readonly enabled = this.loader.enabled;
@@ -52,6 +54,10 @@ export class AccountService {
   readonly status = this.currentStatus.asReadonly();
   /** True after a sign-in attempt failed (not when the popup was just closed). */
   readonly error = this.failed.asReadonly();
+  /** True when the signed-in Google e-mail is registered in the `teachers` collection. */
+  readonly isTeacher = this.teacher.asReadonly();
+  /** True while sign-in or the teacher check is still running: don't decide on access yet. */
+  readonly settling = computed(() => this.currentStatus() === 'loading' || this.checkingTeacher());
 
   constructor() {
     if (this.enabled && readFlag()) {
@@ -94,6 +100,12 @@ export class AccountService {
     await client.signOut();
   }
 
+  /** Download link for a teacher file in Firebase Storage; the Storage rules check the teacher profile. */
+  async fileUrl(path: string): Promise<string> {
+    const client = await this.connect();
+    return client.fileUrl(path);
+  }
+
   /** The Firebase client, loading it if needed. */
   connect(): Promise<FirebaseClient> {
     this.client ??= this.loader.load().then((client) => {
@@ -108,10 +120,24 @@ export class AccountService {
     const returning = !!user && readFlag() === user.uid;
     writeFlag(user?.uid ?? null);
     this.currentUser.set(user);
+    this.teacher.set(false);
+    if (user?.email) this.checkTeacher(user);
     this.currentStatus.set(user ? 'signed-in' : 'signed-out');
     for (const listener of this.listeners) {
       Promise.resolve(listener(user, returning)).catch((error) => console.warn('Account listener failed', error));
     }
+  }
+
+  private checkTeacher(user: AccountUser): void {
+    this.checkingTeacher.set(true);
+    this.connect()
+      .then((client) => client.isTeacher(user.email))
+      .catch(() => false)
+      .then((teacher) => {
+        // Ignore the answer if someone else signed in (or out) meanwhile.
+        if (this.currentUser()?.uid === user.uid) this.teacher.set(teacher);
+        this.checkingTeacher.set(false);
+      });
   }
 }
 

@@ -1,0 +1,146 @@
+@let t = i18n.t();
+@let l10n = t.library.lessons;
+@let current = lesson();
+
+@if (view() === 'open' && current) {
+  <app-metronome-bar />
+}
+
+<div class="kit-page lesson-page">
+  <a class="back" routerLink="/lessons">
+    <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>
+    {{ l10n.allLessons }}
+  </a>
+
+  @switch (view()) {
+    @case ('not-found') {
+      <p class="kit-hint message">{{ l10n.notFound }}</p>
+    }
+    @case ('checking') {
+      <p class="kit-hint message" role="status">{{ l10n.checking }}</p>
+    }
+    @case ('locked') {
+      <app-lesson-locked />
+    }
+    @case ('open') {
+      @if (current; as lesson) {
+        @let title = i18n.text(lesson.title);
+        @let files = links();
+        <div class="title-row">
+          <h1>{{ title }}</h1>
+          @if (lesson.access === 'teacher') {
+            <span class="tag-teacher"><svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true" ><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>{{ l10n.teachersOnly }}</span>
+          } @else {
+            <span class="tag-everyone">{{ l10n.everyone }}</span>
+          }
+        </div>
+
+        <div class="columns">
+          @if (lesson.file) {
+            <section class="card material" [attr.aria-label]="l10n.material">
+              <div class="material-head">
+                <span class="material-kind">
+                  <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/></svg>
+                  {{ l10n.formats[lesson.file.kind] }}@if (lesson.file.excerpt) { · {{ l10n.excerpt }}}
+                </span>
+                @if (files.file) {
+                  <div class="file-actions">
+                    <a class="outline-btn small" [href]="files.file" target="_blank" rel="noopener" [attr.aria-label]="l10n.openNamed(title)">
+                      <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h6v6"/><path d="M20 4l-9 9"/><path d="M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg>
+                      {{ l10n.open }}
+                    </a>
+                    <a class="outline-btn small" [href]="files.file" download [attr.aria-label]="l10n.downloadNamed(title)">
+                      <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11"/><path d="M7 11l5 5 5-5"/><path d="M5 20h14"/></svg>
+                      {{ l10n.download }}
+                    </a>
+                  </div>
+                }
+              </div>
+              <div class="material-body">
+                @if (files.failed) {
+                  <p class="kit-hint" role="alert">{{ l10n.fileError }}</p>
+                } @else if (!files.file) {
+                  <p class="kit-hint" role="status">{{ l10n.fileLoading }}</p>
+                } @else if (files.preview || lesson.file.kind === 'image') {
+                  <img [src]="files.preview || files.file" [alt]="title" />
+                } @else {
+                  <p class="kit-hint">{{ l10n.noPreview }}</p>
+                }
+              </div>
+            </section>
+          }
+
+          <div class="side">
+            @if (lesson.steps?.length || lesson.suggestedBpm) {
+              <section class="card how-to" aria-labelledby="how-to-title">
+                <h2 id="how-to-title">{{ l10n.howTo }}</h2>
+                @if (lesson.steps?.length) {
+                  <ol>
+                    @for (step of lesson.steps; track $index) {
+                      <li><span class="step-number" aria-hidden="true">{{ $index + 1 }}</span><span>{{ i18n.text(step) }}</span></li>
+                    }
+                  </ol>
+                }
+                @if (lesson.suggestedBpm; as bpm) {
+                  <div class="suggested">
+                    <span>{{ l10n.suggestedStart }} <b>{{ bpm }} BPM</b></span>
+                    <button type="button" class="outline-btn dark" (click)="setSuggestedTempo(bpm)">{{ l10n.setMetronomeTo(bpm) }}</button>
+                  </div>
+                }
+              </section>
+            }
+
+            @if (lesson.book; as book) {
+              <section class="card book" aria-labelledby="book-title">
+                <span class="tag-format">{{ l10n.bookPreview }}</span>
+                <h2 id="book-title">{{ l10n.getBook }}</h2>
+                <div class="book-info">
+                  @if (book.coverPath) {
+                    <img class="cover" [src]="book.coverPath" alt="" width="84" height="116" />
+                  }
+                  <div>
+                    <div class="book-title">{{ book.title }}</div>
+                    <div class="book-by">{{ book.author }}@if (book.publisher) { · {{ book.publisher }}}</div>
+                  </div>
+                </div>
+                <p>{{ l10n.bookExcerptText }}</p>
+                <a class="primary-btn" [href]="book.buyUrl" target="_blank" rel="noopener">{{ l10n.buyBook }}</a>
+              </section>
+            }
+
+            @if (account.isTeacher() && lesson.teacherNotes; as notes) {
+              <section class="card notes" aria-labelledby="notes-title">
+                <div class="notes-head">
+                  <h2 id="notes-title">{{ l10n.teacherNotes }}</h2>
+                  <span class="tag-teacher"><svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true" ><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>{{ l10n.teachersOnly }}</span>
+                </div>
+                <p>{{ i18n.text(notes.text) }}</p>
+                @if (files.plan) {
+                  <a class="outline-btn small" [href]="files.plan" target="_blank" rel="noopener">{{ l10n.openClassPlan }}</a>
+                }
+              </section>
+            }
+
+            @let n = neighbours();
+            @if (n.previous || n.next) {
+              <nav class="neighbours" [attr.aria-label]="l10n.otherLessons">
+                @if (n.previous; as prev) {
+                  <a class="card neighbour" [routerLink]="['/lessons', prev.id]">
+                    <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>
+                    <span><small>{{ l10n.previous }}</small>{{ i18n.text(prev.title) }}</span>
+                  </a>
+                }
+                @if (n.next; as next) {
+                  <a class="card neighbour next" [routerLink]="['/lessons', next.id]">
+                    <span><small>{{ l10n.next }}</small>{{ i18n.text(next.title) }}</span>
+                    <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
+                  </a>
+                }
+              </nav>
+            }
+          </div>
+        </div>
+      }
+    }
+  }
+</div>

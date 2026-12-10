@@ -5,7 +5,7 @@ import { AccountUser, FirebaseClient, UserDoc } from './account.types';
 import { resolveField, sameJson } from './merge';
 
 /** The fields of the user's document that the site keeps in sync. */
-export type SyncKey = 'blocks' | 'chains' | 'lastSettings' | 'language' | 'lessonsDone';
+export type SyncKey = 'blocks' | 'chains' | 'lastSettings' | 'language';
 
 /** How one piece of local data is read, written and combined with the account's copy. */
 export interface SyncAdapter<T> {

@@ -1,0 +1,15 @@
+:host { display: block; }
+
+svg { fill: none; stroke: var(--gold); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+h1 { margin: 0; font-family: var(--font-heading); font-weight: 700; font-size: 36px; letter-spacing: 0.03em; line-height: 1.15; }
+
+.locked { max-width: 620px; margin: 24px auto 0; padding: 40px 32px; text-align: center; display: flex; flex-direction: column; align-items: center; gap: 16px; background: var(--paper); border: 2px solid var(--gold-deep); border-radius: 22px; box-shadow: 0 8px 24px rgba(42, 26, 18, 0.1); }
+.locked-icon { width: 84px; height: 84px; border-radius: 50%; background: var(--ink); display: inline-flex; align-items: center; justify-content: center; svg { stroke: var(--gold); } }
+.locked-text { margin: 0; font-size: 18px; line-height: 1.5; color: var(--ink-soft); max-width: 460px; }
+.locked-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; margin-top: 8px; .outline-btn { min-height: 52px; border-color: var(--ink); background: transparent; } .primary-btn { min-height: 52px; padding: 0 28px; } }
+.locked-hint { margin: 8px 0 0; font-size: 14px; color: var(--ink-soft); }
+
+@media (max-width: 720px) {
+  .locked { padding: 32px 20px; }
+  h1 { font-size: 30px; }
+}

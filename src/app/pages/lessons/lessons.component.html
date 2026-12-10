@@ -1,58 +1,86 @@
 @let t = i18n.t();
 @let l10n = t.library.lessons;
 <section class="kit-page lessons">
+  @if (account.isTeacher()) {
+    <p class="teacher-banner">
+      <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true" class="lock"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 7.5-2"/></svg>
+      <span><b>{{ l10n.teacherMode }}</b> {{ l10n.teacherModeText }}</span>
+    </p>
+  }
+
   <div class="lessons-head">
     <div>
       <h1>{{ t.nav.lessons }}</h1>
       <div class="title-bar" aria-hidden="true"></div>
       <p class="subtitle">{{ l10n.subtitle }}</p>
     </div>
-    <div class="progress-card">
-      <span class="progress-title">{{ l10n.progressTitle }}</span>
-      <span class="progress-text">{{ l10n.progress(doneCount, lessons.length) }}</span>
-      <div class="kit-progress" role="progressbar" [attr.aria-valuenow]="donePercent" aria-valuemin="0" aria-valuemax="100" [attr.aria-label]="l10n.progressTitle">
-        <span [style.width.%]="donePercent"></span>
+    <label class="search">
+      <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6"/><path d="M20 20l-4.5-4.5"/></svg>
+      <input type="search" [value]="query" (input)="query = $any($event.target).value" [placeholder]="l10n.search" [attr.aria-label]="l10n.search" />
+    </label>
+  </div>
+
+  @if (exercises.length) {
+    <section class="group" aria-labelledby="exercises-title">
+      <div class="group-head">
+        <h2 id="exercises-title">{{ l10n.exercises }}</h2>
+        <span class="count">{{ exercises.length }}</span>
+        <span class="tag-everyone">{{ l10n.openToEveryone }}</span>
       </div>
-    </div>
-  </div>
+      <div class="lesson-grid">
+        @for (lesson of exercises; track lesson.id) {
+          <ng-container *ngTemplateOutlet="card; context: { $implicit: lesson }" />
+        }
+      </div>
+    </section>
+  }
 
-  <div class="filters" role="group" [attr.aria-label]="l10n.filterLabel">
-    @for (f of filters; track f) {
-      <button type="button" class="filter-btn" [class.selected]="filter === f" [attr.aria-pressed]="filter === f" (click)="filter = f">
-        {{ filterLabel(f) }} · {{ count(f) }}
-      </button>
-    }
-  </div>
+  @if (materials.length) {
+    <section class="group" aria-labelledby="materials-title">
+      <div class="group-head">
+        <h2 id="materials-title">{{ l10n.classMaterials }}</h2>
+        <span class="count">{{ materials.length }}</span>
+        <span class="tag-teacher">
+          <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>
+          {{ l10n.teachersOnly }} · {{ l10n.hiddenFromStudents }}
+        </span>
+      </div>
+      <p class="group-hint">{{ l10n.classMaterialsHint }}</p>
+      <div class="lesson-grid">
+        @for (lesson of materials; track lesson.id) {
+          <ng-container *ngTemplateOutlet="card; context: { $implicit: lesson }" />
+        }
+      </div>
+    </section>
+  }
 
-  <div class="lesson-grid">
-    @for (lesson of visible; track lesson.id) {
-      @let title = i18n.text(lesson.title);
-      @let done = progress.isDone(lesson.id);
-      <article class="lesson-card">
-        <h2>{{ title }}</h2>
-        <p class="desc">{{ i18n.text(lesson.description) }}</p>
-        <div class="chips">
-          <span class="chip">{{ l10n.levels[lesson.level] }}</span>
-          <span class="chip">{{ l10n.minutes(lesson.minutes) }}</span>
-        </div>
-        <div class="pdf-row">
-          <a class="open-btn" [href]="lesson.pdfPath" target="_blank" rel="noopener" [attr.aria-label]="l10n.openPdfNamed(title)">
-            <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/></svg>
-            {{ l10n.openPdf }}
-          </a>
-          <a class="download-btn" [href]="lesson.pdfPath" download [attr.aria-label]="l10n.downloadNamed(title)" [title]="l10n.downloadNamed(title)">
-            <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11"/><path d="M7 11l5 5 5-5"/><path d="M5 20h14"/></svg>
-          </a>
-        </div>
-        <button type="button" class="done-btn" [class.done]="done" [attr.aria-pressed]="done" (click)="progress.toggle(lesson.id)">
-          <span class="check" aria-hidden="true">
-            <svg width="14" height="14" viewBox="0 0 24 24"><path d="M5 12l5 5 9-10"/></svg>
-          </span>
-          {{ done ? l10n.done : l10n.markDone }}
-        </button>
-      </article>
-    } @empty {
-      <p class="kit-hint">{{ lessons.length ? l10n.noMatch : l10n.empty }}</p>
-    }
-  </div>
+  @if (!exercises.length && !materials.length) {
+    <p class="kit-hint no-results">{{ query.trim() ? l10n.noResults : l10n.empty }}</p>
+  }
 </section>
+
+<ng-template #card let-lesson>
+  @let l10n = i18n.t().library.lessons;
+  @let title = i18n.text(lesson.title);
+  <article class="lesson-card">
+    <div class="card-tags">
+      @if (lesson.file) {
+        <span class="tag-format">
+          <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/></svg>
+          {{ formatLabel(lesson) }}
+        </span>
+      }
+      @if (lesson.access === 'teacher') {
+        <span class="tag-teacher">
+          <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>
+          {{ l10n.teachersOnly }}
+        </span>
+      } @else {
+        <span class="tag-everyone">{{ l10n.everyone }}</span>
+      }
+    </div>
+    <h3>{{ title }}</h3>
+    <p class="desc">{{ i18n.text(lesson.description) }}</p>
+    <a class="open-btn" [routerLink]="['/lessons', lesson.id]" [attr.aria-label]="l10n.openLessonNamed(title)">{{ l10n.openLesson }}</a>
+  </article>
+</ng-template>

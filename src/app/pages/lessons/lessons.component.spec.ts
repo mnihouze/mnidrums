@@ -1,89 +1,98 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { provideRouter } from '@angular/router';
+
 import { LessonsComponent } from './lessons.component';
 import { I18nService } from '../../i18n/i18n.service';
-import { LESSONS_DONE_STORAGE_KEY } from '../../services/lesson-progress.service';
+import { AccountService } from '../../account/account.service';
+import { FakeFirebaseClient, TEST_USER, provideFakeFirebase } from '../../../testing/fake-firebase-client';
 
 describe('LessonsComponent', () => {
   let fixture: ComponentFixture<LessonsComponent>;
   let el: HTMLElement;
+  let client: FakeFirebaseClient;
 
-  const render = () => fixture.detectChanges();
-  const titles = () => Array.from(el.querySelectorAll('.lesson-card h2')).map((h) => h.textContent?.trim());
-  const filters = () => Array.from(el.querySelectorAll<HTMLButtonElement>('.filter-btn'));
-  const doneButtons = () => Array.from(el.querySelectorAll<HTMLButtonElement>('.done-btn'));
+  const settle = async () => {
+    await fixture.whenStable();
+    fixture.detectChanges();
+  };
+  const titles = (section: string) =>
+    Array.from(el.querySelectorAll(`[aria-labelledby="${section}"] h3`)).map((h) => h.textContent?.trim());
+  const search = async (text: string) => {
+    const input = el.querySelector<HTMLInputElement>('.search input')!;
+    input.value = text;
+    input.dispatchEvent(new Event('input'));
+    await settle();
+  };
 
-  function create(): void {
+  beforeEach(async () => {
+    localStorage.clear();
+    client = new FakeFirebaseClient();
+    TestBed.configureTestingModule({
+      imports: [LessonsComponent],
+      providers: [provideRouter([]), provideFakeFirebase(client)],
+    });
+    TestBed.inject(I18nService).setLanguage('en');
     fixture = TestBed.createComponent(LessonsComponent);
     el = fixture.nativeElement;
-    render();
-  }
-
-  beforeEach(() => {
-    localStorage.clear();
-    TestBed.configureTestingModule({ imports: [LessonsComponent] });
-    TestBed.inject(I18nService).setLanguage('en');
-    create();
+    await settle();
   });
 
   afterEach(() => localStorage.clear());
 
-  it('lists each lesson with its level, time and PDF links', () => {
-    expect(titles()).toEqual([
+  it('shows the exercises to everyone, without the class materials', () => {
+    expect(titles('exercises-title')).toEqual([
       'Lesson 1 — Basic Rock Beat',
       'Lesson 2 — Paradiddles',
       'Lesson 3 — Groove Variations',
     ]);
-    const first = el.querySelector('.lesson-card')!;
-    expect(Array.from(first.querySelectorAll('.chip')).map((c) => c.textContent?.trim())).toEqual(['Beginner', '10 min']);
+    expect(el.querySelector('[aria-labelledby="materials-title"]')).toBeNull();
+    expect(el.querySelector('.teacher-banner')).toBeNull();
+    expect(el.textContent).not.toContain('Class plan');
 
-    const open = first.querySelector<HTMLAnchorElement>('.open-btn')!;
-    expect(open.getAttribute('href')).toBe('assets/lessons/lesson-1.pdf');
-    expect(open.target).toBe('_blank');
-    expect(open.textContent?.trim()).toBe('Open PDF');
-
-    const download = first.querySelector<HTMLAnchorElement>('.download-btn')!;
-    expect(download.hasAttribute('download')).toBe(true);
-    expect(download.getAttribute('aria-label')).toBe('Download the PDF of Lesson 1 — Basic Rock Beat');
+    const open = el.querySelector<HTMLAnchorElement>('.open-btn')!;
+    expect(open.getAttribute('href')).toBe('/lessons/basic-rock-beat');
+    expect(el.querySelector('.tag-format')?.textContent?.trim()).toBe('PDF');
   });
 
-  it('filters by level, with a count on each filter', () => {
-    expect(filters().map((b) => b.textContent?.trim())).toEqual(['All · 3', 'Beginner · 2', 'Intermediate · 1']);
-    expect(filters()[0].getAttribute('aria-pressed')).toBe('true');
+  it('keeps the class materials hidden from a student who signed in', async () => {
+    await TestBed.inject(AccountService).signIn();
+    await settle();
 
-    filters()[2].click();
-    render();
-    expect(titles()).toEqual(['Lesson 3 — Groove Variations']);
-    expect(filters()[2].getAttribute('aria-pressed')).toBe('true');
-
-    filters()[0].click();
-    render();
-    expect(titles().length).toBe(3);
+    expect(el.querySelector('[aria-labelledby="materials-title"]')).toBeNull();
+    expect(el.querySelector('.teacher-banner')).toBeNull();
   });
 
-  it('marks lessons as done, updates the progress and remembers it', () => {
-    expect(el.querySelector('.progress-text')?.textContent).toBe('0 of 3 lessons done');
+  it('shows the class materials and the teacher mode notice to a teacher, until sign-out', async () => {
+    client.teachers.add(TEST_USER.email);
+    const account = TestBed.inject(AccountService);
+    await account.signIn();
+    await settle();
 
-    doneButtons()[1].click();
-    render();
+    expect(el.querySelector('.teacher-banner')?.textContent).toContain('Teacher mode.');
+    expect(titles('materials-title')).toEqual([
+      'Class plan 1 — Basic Rock Beat',
+      'Class plan 2 — Paradiddles',
+      'Class plan 3 — Groove Variations',
+    ]);
+    expect(el.querySelectorAll('[aria-labelledby="materials-title"] .tag-teacher').length).toBe(4);
 
-    expect(doneButtons()[1].getAttribute('aria-pressed')).toBe('true');
-    expect(doneButtons()[1].textContent?.trim()).toBe('Done');
-    expect(el.querySelector('.progress-text')?.textContent).toBe('1 of 3 lessons done');
-    expect(el.querySelector('[role="progressbar"]')?.getAttribute('aria-valuenow')).toBe('33');
-    expect(JSON.parse(localStorage.getItem(LESSONS_DONE_STORAGE_KEY)!)).toEqual(['lesson-2']);
-
-    doneButtons()[1].click();
-    render();
-    expect(doneButtons()[1].textContent?.trim()).toBe('Mark as done');
-    expect(el.querySelector('.progress-text')?.textContent).toBe('0 of 3 lessons done');
+    await account.signOut();
+    await settle();
+    expect(el.querySelector('[aria-labelledby="materials-title"]')).toBeNull();
   });
 
-  it('shows the page in Portuguese', () => {
+  it('searches titles and descriptions', async () => {
+    await search('sticking');
+    expect(titles('exercises-title')).toEqual(['Lesson 2 — Paradiddles']);
+
+    await search('xyz');
+    expect(el.querySelector('.no-results')?.textContent?.trim()).toBe('No lessons match your search.');
+  });
+
+  it('shows the page in Portuguese', async () => {
     TestBed.inject(I18nService).setLanguage('pt-BR');
-    render();
-    expect(titles()[0]).toBe('Aula 1 — Levada básica de rock');
-    expect(filters().map((b) => b.textContent?.trim())).toEqual(['Todas · 3', 'Iniciante · 2', 'Intermediário · 1']);
-    expect(el.querySelector('.progress-text')?.textContent).toBe('0 de 3 aulas feitas');
-    expect(doneButtons()[0].textContent?.trim()).toBe('Marcar como feita');
+    await settle();
+    expect(titles('exercises-title')[0]).toBe('Aula 1 — Levada básica de rock');
+    expect(el.querySelector('.open-btn')?.textContent?.trim()).toBe('Abrir aula');
   });
 });

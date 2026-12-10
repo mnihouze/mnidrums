@@ -12,7 +12,6 @@ export interface UserDoc {
   chains?: unknown;
   lastSettings?: unknown;
   language?: unknown;
-  lessonsDone?: unknown;
   updatedAt?: number;
 }
 
@@ -26,4 +25,8 @@ export interface FirebaseClient {
   readUserDoc(uid: string): Promise<UserDoc | null>;
   /** Merges `data` into the user's document. */
   writeUserDoc(uid: string, data: UserDoc): Promise<void>;
+  /** Whether `email` is registered as a teacher (a document in the `teachers` collection). */
+  isTeacher(email: string): Promise<boolean>;
+  /** A short-lived download link for a file in Firebase Storage (e.g. `teacher/plan-1.pdf`). */
+  fileUrl(path: string): Promise<string>;
 }

@@ -47,6 +47,20 @@ export class FakeFirebaseClient implements FirebaseClient {
     return doc ? structuredClone(doc) : null;
   }
 
+  /** E-mails registered in the fake `teachers` collection. */
+  teachers = new Set<string>();
+  /** Files in the fake Storage; fileUrl() of any other path fails like a denied read. */
+  files = new Set<string>();
+
+  async isTeacher(email: string): Promise<boolean> {
+    return this.teachers.has(email.toLowerCase());
+  }
+
+  async fileUrl(path: string): Promise<string> {
+    if (!this.files.has(path)) throw new Error('storage/unauthorized');
+    return `https://storage.example.test/${path}`;
+  }
+
   async writeUserDoc(uid: string, data: UserDoc): Promise<void> {
     this.writes.push({ uid, data: structuredClone(data) });
     this.docs.set(uid, { ...this.docs.get(uid), ...structuredClone(data) });

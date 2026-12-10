@@ -114,4 +114,36 @@ describe('AccountService', () => {
     expect(account.enabled).toBe(false);
     expect(load).not.toHaveBeenCalled();
   });
+
+  describe('teacher profile', () => {
+    it('is off for visitors and for signed-in people not in the teachers list', async () => {
+      const account = create();
+      expect(account.isTeacher()).toBe(false);
+
+      await account.signIn();
+      await vi.waitFor(() => expect(account.settling()).toBe(false));
+      expect(account.isTeacher()).toBe(false);
+    });
+
+    it('is on for an e-mail in the teachers list, and off again after sign-out', async () => {
+      client.teachers.add(TEST_USER.email);
+      const account = create();
+
+      await account.signIn();
+      await vi.waitFor(() => expect(account.isTeacher()).toBe(true));
+      expect(account.settling()).toBe(false);
+
+      await account.signOut();
+      expect(account.isTeacher()).toBe(false);
+    });
+
+    it('counts as not a teacher when the check fails', async () => {
+      vi.spyOn(client, 'isTeacher').mockRejectedValue(new Error('permission-denied'));
+      const account = create();
+
+      await account.signIn();
+      await vi.waitFor(() => expect(account.settling()).toBe(false));
+      expect(account.isTeacher()).toBe(false);
+    });
+  });
 });
