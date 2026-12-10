@@ -27,6 +27,5 @@ export class HeaderComponent {
     { key: 'musics', path: '/musics' },
     { key: 'lessons', path: '/lessons' },
     { key: 'books', path: '/books' },
-    { key: 'terms', path: '/terms-and-conditions' },
   ];
 }

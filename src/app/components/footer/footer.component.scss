@@ -1,9 +1,22 @@
 .site-footer {
-  text-align: center;
-  padding: 1.25rem;
-  color: var(--tan-light);
-  background: linear-gradient(180deg, var(--wood-dark), var(--wood));
-  border-top: 4px solid var(--brass);
-  font-family: var(--font-display);
-  letter-spacing: 0.02em;
+  background: #2a1a12;
+  border-top: 4px solid #c9973f;
+  color: #e5d2a6;
+}
+
+.footer-inner {
+  max-width: 1180px;
+  box-sizing: border-box;
+  margin: 0 auto;
+  padding: 24px 32px;
+  font-size: 14px;
+  line-height: 1.6;
+
+  p { margin: 0; }
+  a { display: inline-block; min-height: 44px; line-height: 44px; color: #e0b45a; }
+  a:hover { color: #f5ecd9; }
+}
+
+@media (max-width: 720px) {
+  .footer-inner { padding: 20px 16px; font-size: 13px; }
 }

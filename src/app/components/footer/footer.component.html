@@ -1,7 +1,8 @@
 @let t = i18n.t();
 <footer class="site-footer">
-  <p>© {{year}} 🥁 {{siteName}}.</p>
-  <p>{{ t.footer.license(schoolName) }}</p>
-  <p>{{ t.footer.educationalUse }}</p>
-  <a href="/terms-and-conditions">{{ t.footer.termsLink }}</a>
+  <div class="footer-inner">
+    <p>© {{year}} {{siteName}}. {{ t.footer.license(schoolName) }}</p>
+    <p>{{ t.footer.educationalUse }}</p>
+    <a href="/terms-and-conditions">{{ t.footer.termsLink }}</a>
+  </div>
 </footer>
