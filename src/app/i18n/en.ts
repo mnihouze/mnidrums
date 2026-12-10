@@ -145,8 +145,15 @@ export const en = {
       checking: 'Checking your access…',
     },
     books: {
-      subtitle: 'Reference books and method PDFs, with cover thumbnails.',
+      subtitle: 'Reference books and method PDFs. Download what is available to you.',
       empty: 'No books added yet.',
+      search: 'Search books',
+      noResults: 'No books match your search.',
+      teacherLibrary: 'Teacher library',
+      teacherLibraryHint: 'Books and guides for teachers. Students and visitors never see this section.',
+      sample: 'Sample',
+      downloadPdf: 'Download PDF',
+      downloadNamed: (title: string) => `Download the PDF of ${title}`,
     },
   },
 

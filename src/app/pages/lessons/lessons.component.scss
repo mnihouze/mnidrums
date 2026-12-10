@@ -1,49 +1,5 @@
 :host { display: block; }
 
-.lessons { gap: 0; }
-
-.teacher-banner {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  margin: 0 0 24px;
-  padding: 12px 16px;
-  background: #fff1cf;
-  border: 2px solid var(--gold-deep);
-  border-radius: 16px;
-  font-size: 15px;
-}
-.lock { flex: none; fill: none; stroke: #8a5f14; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
-
-.lessons-head { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 20px; }
-h1 { margin: 0; font-family: var(--font-heading); font-weight: 700; font-size: 48px; letter-spacing: 0.03em; color: var(--ink); }
-.title-bar { width: 72px; height: 5px; background: var(--gold-deep); border-radius: 3px; margin: 8px 0 12px; }
-.subtitle { margin: 0; font-size: 18px; line-height: 1.45; color: var(--ink-soft); max-width: 600px; }
-
-.search {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  width: 340px;
-  max-width: 100%;
-  min-height: 48px;
-  box-sizing: border-box;
-  padding: 0 18px;
-  border: 2px solid var(--gold-deep);
-  border-radius: 999px;
-  background: var(--paper);
-
-  svg { flex: none; fill: none; stroke: var(--ink-soft); stroke-width: 2; stroke-linecap: round; }
-  input { flex: 1; min-width: 0; border: 0; background: transparent; font: 16px Roboto, system-ui, sans-serif; color: var(--ink); outline: none; }
-  &:focus-within { outline: 3px solid var(--gold); outline-offset: 2px; }
-}
-
-.group { margin-top: 36px; }
-.group + .group { margin-top: 44px; }
-.group-head { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; margin-bottom: 16px; }
-h2 { margin: 0; font-family: var(--font-heading); font-weight: 600; font-size: 30px; letter-spacing: 0.03em; }
-.group-hint { margin: -8px 0 16px; font-size: 16px; line-height: 1.45; color: var(--ink-soft); max-width: 640px; }
-
 .lesson-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; }
 
 .lesson-card {
@@ -59,37 +15,13 @@ h2 { margin: 0; font-family: var(--font-heading); font-weight: 600; font-size: 3
 .card-tags { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
 h3 { margin: 0; font-family: var(--font-heading); font-weight: 600; font-size: 24px; line-height: 1.2; }
 .desc { margin: 0; font-size: 16px; line-height: 1.45; color: var(--ink-soft); }
-
-.open-btn {
-  margin-top: auto;
-  min-height: 48px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  background: var(--gold-deep);
-  color: var(--ink);
-  border-radius: 999px;
-  text-decoration: none;
-  font-weight: 700;
-  font-size: 16px;
-  box-shadow: 0 2px 0 #a8761f;
-
-  &:hover { background: var(--gold); }
-  &:focus-visible { outline: 3px solid var(--gold); outline-offset: 3px; }
-}
-
-.no-results { margin-top: 32px; font-size: 18px; }
+.open-btn { margin-top: auto; }
 
 @media (max-width: 960px) {
   .lesson-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 
 @media (max-width: 720px) {
-  h1 { font-size: 38px; }
-  .subtitle { font-size: 16px; }
-  .search { width: 100%; }
-  .group { margin-top: 28px; }
-  h2 { font-size: 26px; }
   .lesson-grid { grid-template-columns: 1fr; gap: 20px; }
   .lesson-card { padding: 20px; }
   h3 { font-size: 22px; }

@@ -1,1 +1,49 @@
-/* page-specific overrides can go here */
+:host { display: block; }
+
+.book-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; }
+
+.book-card {
+  padding: 22px;
+  display: flex;
+  gap: 20px;
+  align-items: flex-start;
+  background: var(--paper);
+  border: 2px solid var(--gold-deep);
+  border-radius: 22px;
+  box-shadow: 0 8px 24px rgba(42, 26, 18, 0.1);
+}
+
+.cover {
+  flex: none;
+  width: 120px;
+  height: 162px;
+  box-sizing: border-box;
+  border-radius: 8px;
+  border: 2px solid var(--gold-deep);
+  box-shadow: 4px 4px 0 #a8761f;
+  object-fit: cover;
+}
+.placeholder {
+  background: var(--ink);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  svg { fill: none; stroke: var(--gold); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+}
+
+.book-body { min-width: 0; flex: 1; align-self: stretch; display: flex; flex-direction: column; gap: 10px; }
+.card-tags { display: flex; flex-wrap: wrap; gap: 8px; }
+.tag-sample { padding: 2.5px 12px; border-radius: 999px; background: #fff1cf; border: 1.5px solid var(--gold-deep); color: var(--ink-soft); font-size: 13px; font-weight: 700; }
+h3 { margin: 0; font-family: var(--font-heading); font-weight: 600; font-size: 26px; line-height: 1.2; }
+.desc { margin: 0; font-size: 16px; line-height: 1.45; color: var(--ink-soft); }
+.actions { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-top: auto; padding-top: 6px; }
+
+@media (max-width: 960px) {
+  .book-grid { grid-template-columns: 1fr; }
+}
+
+@media (max-width: 520px) {
+  .book-card { padding: 18px; gap: 16px; }
+  .cover { width: 84px; height: 116px; }
+  h3 { font-size: 22px; }
+}

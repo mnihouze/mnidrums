@@ -27,6 +27,6 @@ export interface FirebaseClient {
   writeUserDoc(uid: string, data: UserDoc): Promise<void>;
   /** Whether `email` is registered as a teacher (a document in the `teachers` collection). */
   isTeacher(email: string): Promise<boolean>;
-  /** A short-lived download link for a file in Firebase Storage (e.g. `teacher/plan-1.pdf`). */
+  /** A short-lived download link for a file in Firebase Storage (e.g. `teachers/plan-1.pdf`). */
   fileUrl(path: string): Promise<string>;
 }

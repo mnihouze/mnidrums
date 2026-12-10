@@ -1,6 +1,113 @@
 @let t = i18n.t();
-<section class="page-wrap">
-  <h1 class="page-title">{{ t.nav.books }}</h1>
-  <p class="page-subtitle">{{ t.library.books.subtitle }}</p>
-  <app-file-list [items]="items" [emptyMessage]="t.library.books.empty"></app-file-list>
+@let l10n = t.library.books;
+@let shared = t.library.lessons;
+<section class="kit-page library-page">
+  @if (account.isTeacher()) {
+    <p class="teacher-banner">
+      <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 7.5-2"/></svg>
+      <span><b>{{ shared.teacherMode }}</b> {{ shared.teacherModeText }}</span>
+    </p>
+  }
+
+  <div class="library-head">
+    <div>
+      <h1>{{ t.nav.books }}</h1>
+      <div class="title-bar" aria-hidden="true"></div>
+      <p class="subtitle">{{ l10n.subtitle }}</p>
+    </div>
+    <label class="search">
+      <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6"/><path d="M20 20l-4.5-4.5"/></svg>
+      <input type="search" [value]="query" (input)="query = $any($event.target).value" [placeholder]="l10n.search" [attr.aria-label]="l10n.search" />
+    </label>
+  </div>
+
+  @if (books.length) {
+    <section class="group" aria-labelledby="books-title">
+      <div class="group-head">
+        <h2 id="books-title">{{ t.nav.books }}</h2>
+        <span class="count">{{ books.length }}</span>
+        <span class="tag-everyone">{{ shared.openToEveryone }}</span>
+      </div>
+      <div class="book-grid">
+        @for (book of books; track book.id) {
+          <ng-container *ngTemplateOutlet="card; context: { $implicit: book }" />
+        }
+      </div>
+    </section>
+  }
+
+  @if (library.length) {
+    <section class="group" aria-labelledby="library-title">
+      <div class="group-head">
+        <h2 id="library-title">{{ l10n.teacherLibrary }}</h2>
+        <span class="count">{{ library.length }}</span>
+        <span class="tag-teacher">
+          <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>
+          {{ shared.teachersOnly }} · {{ shared.hiddenFromStudents }}
+        </span>
+      </div>
+      <p class="group-hint">{{ l10n.teacherLibraryHint }}</p>
+      <div class="book-grid">
+        @for (book of library; track book.id) {
+          <ng-container *ngTemplateOutlet="card; context: { $implicit: book }" />
+        }
+      </div>
+    </section>
+  }
+
+  @if (!books.length && !library.length) {
+    <p class="kit-hint no-results">{{ query.trim() ? l10n.noResults : l10n.empty }}</p>
+  }
 </section>
+
+<ng-template #card let-book>
+  @let l10n = i18n.t().library.books;
+  @let shared = i18n.t().library.lessons;
+  @let href = link(book);
+  <article class="book-card">
+    @if (book.coverPath) {
+      <img class="cover" [src]="book.coverPath" alt="" width="120" height="162" />
+    } @else {
+      <div class="cover placeholder" aria-hidden="true">
+        <svg width="36" height="36" viewBox="0 0 24 24"><path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3z"/><path d="M5 17a3 3 0 0 1 3-3h11"/></svg>
+      </div>
+    }
+    <div class="book-body">
+      <div class="card-tags">
+        <span class="tag-format">
+          <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/></svg>
+          PDF
+        </span>
+        @if (book.access === 'teacher') {
+          <span class="tag-teacher">
+            <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>
+            {{ shared.teachersOnly }}
+          </span>
+        } @else {
+          <span class="tag-everyone">{{ shared.everyone }}</span>
+        }
+        @if (book.sample) {
+          <span class="tag-sample">{{ l10n.sample }}</span>
+        }
+      </div>
+      <h3>{{ book.title }}</h3>
+      <p class="desc">{{ i18n.text(book.description) }}</p>
+      @if (failed(book)) {
+        <p class="kit-hint" role="alert">{{ shared.fileError }}</p>
+      }
+      <div class="actions">
+        @if (href) {
+          <a class="open-btn" [href]="href" target="_blank" rel="noopener" download [attr.aria-label]="l10n.downloadNamed(book.title)">
+            <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11"/><path d="M7 11l5 5 5-5"/><path d="M5 20h14"/></svg>
+            {{ l10n.downloadPdf }}
+          </a>
+        } @else if (!failed(book)) {
+          <span class="kit-hint" role="status">{{ shared.fileLoading }}</span>
+        }
+        @if (book.sample && book.buyUrl) {
+          <a class="outline-btn dark" [href]="book.buyUrl" target="_blank" rel="noopener">{{ shared.buyBook }}</a>
+        }
+      </div>
+    </div>
+  </article>
+</ng-template>

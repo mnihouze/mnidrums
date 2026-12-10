@@ -1,14 +1,14 @@
 @let t = i18n.t();
 @let l10n = t.library.lessons;
-<section class="kit-page lessons">
+<section class="kit-page library-page">
   @if (account.isTeacher()) {
     <p class="teacher-banner">
-      <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true" class="lock"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 7.5-2"/></svg>
+      <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 7.5-2"/></svg>
       <span><b>{{ l10n.teacherMode }}</b> {{ l10n.teacherModeText }}</span>
     </p>
   }
 
-  <div class="lessons-head">
+  <div class="library-head">
     <div>
       <h1>{{ t.nav.lessons }}</h1>
       <div class="title-bar" aria-hidden="true"></div>

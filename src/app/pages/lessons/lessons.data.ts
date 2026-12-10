@@ -6,7 +6,7 @@ import { LocalizedText } from '../../i18n/i18n.service';
  * Who can see a lesson:
  * - `everyone`: listed for all visitors; its files live in public/assets.
  * - `teacher`: listed only for teachers; its files live in Firebase Storage
- *   (folder `teacher/`), where the Storage rules only serve them to teachers.
+ *   (folder `teachers/`), where the Storage rules only serve them to teachers.
  *
  * Note: titles and texts written here ship with the site's code, so anyone who
  * digs into it can read them. Only the files in Storage are truly protected:
@@ -16,7 +16,7 @@ export type LessonAccess = 'everyone' | 'teacher';
 
 export interface LessonFile {
   kind: 'pdf' | 'image';
-  /** `assets/...` for everyone; a Storage path such as `teacher/plan-1.pdf` for teachers. */
+  /** `assets/...` for everyone; a Storage path such as `teachers/plan-1.pdf` for teachers. */
   path: string;
   /** Image shown on the page for a PDF (e.g. its first page). Same rule for the path. */
   previewPath?: string;
@@ -98,7 +98,7 @@ export const LESSONS: readonly Lesson[] = [
         en: 'Check that the accent stays on the first note and both hands sound even. About 10 minutes in class.',
         'pt-BR': 'Confira se o acento fica na primeira nota e se as duas mãos soam iguais. Cerca de 10 minutos em aula.',
       },
-      planPath: 'teacher/class-plan-2.pdf',
+      planPath: 'teachers/class-plan-2.pdf',
     },
   },
   {
@@ -120,7 +120,7 @@ export const LESSONS: readonly Lesson[] = [
   },
 
   // --- Class materials (teachers only). Examples from the design: upload the
-  // files with these names to Firebase Storage → teacher/, or change the paths.
+  // files with these names to Firebase Storage → teachers/, or change the paths.
   {
     id: 'class-plan-1',
     access: 'teacher',
@@ -129,7 +129,7 @@ export const LESSONS: readonly Lesson[] = [
       en: 'Lesson plan, timing and teaching notes for lesson 1.',
       'pt-BR': 'Plano de aula, tempo e anotações para a aula 1.',
     },
-    file: { kind: 'pdf', path: 'teacher/class-plan-1.pdf' },
+    file: { kind: 'pdf', path: 'teachers/class-plan-1.pdf' },
   },
   {
     id: 'class-plan-2',
@@ -139,7 +139,7 @@ export const LESSONS: readonly Lesson[] = [
       en: 'Lesson plan, timing and teaching notes for lesson 2.',
       'pt-BR': 'Plano de aula, tempo e anotações para a aula 2.',
     },
-    file: { kind: 'pdf', path: 'teacher/class-plan-2.pdf' },
+    file: { kind: 'pdf', path: 'teachers/class-plan-2.pdf' },
   },
   {
     id: 'class-plan-3',
@@ -149,7 +149,7 @@ export const LESSONS: readonly Lesson[] = [
       en: 'Lesson plan, timing and teaching notes for lesson 3.',
       'pt-BR': 'Plano de aula, tempo e anotações para a aula 3.',
     },
-    file: { kind: 'image', path: 'teacher/class-plan-3.png' },
+    file: { kind: 'image', path: 'teachers/class-plan-3.png' },
   },
 ];
 

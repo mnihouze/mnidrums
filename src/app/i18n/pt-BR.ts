@@ -142,8 +142,15 @@ export const ptBR: Translations = {
       checking: 'Verificando seu acesso…',
     },
     books: {
-      subtitle: 'Livros de referência e PDFs de métodos, com miniaturas das capas.',
+      subtitle: 'Livros de referência e métodos em PDF. Baixe o que estiver disponível para você.',
       empty: 'Nenhum livro adicionado ainda.',
+      search: 'Buscar livros',
+      noResults: 'Nenhum livro encontrado.',
+      teacherLibrary: 'Biblioteca do professor',
+      teacherLibraryHint: 'Livros e guias para professores. Alunos e visitantes não veem esta seção.',
+      sample: 'Amostra',
+      downloadPdf: 'Baixar PDF',
+      downloadNamed: (title: string) => `Baixar o PDF de ${title}`,
     },
   },
 

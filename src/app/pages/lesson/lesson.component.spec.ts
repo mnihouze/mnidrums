@@ -30,7 +30,7 @@ describe('LessonComponent', () => {
   beforeEach(async () => {
     localStorage.clear();
     client = new FakeFirebaseClient();
-    client.files.add('teacher/class-plan-1.pdf').add('teacher/class-plan-2.pdf');
+    client.files.add('teachers/class-plan-1.pdf').add('teachers/class-plan-2.pdf');
     TestBed.configureTestingModule({
       providers: [
         provideRouter([{ path: 'lessons/:id', component: LessonComponent }]),
@@ -98,7 +98,7 @@ describe('LessonComponent', () => {
     expect(el().querySelector('h1')?.textContent?.trim()).toBe('Class plan 1 — Basic Rock Beat');
     expect(el().querySelector('.title-row .tag-teacher')).not.toBeNull();
     expect(el().querySelector('.file-actions a')?.getAttribute('href')).toBe(
-      'https://storage.example.test/teacher/class-plan-1.pdf',
+      'https://storage.example.test/teachers/class-plan-1.pdf',
     );
   });
 
@@ -113,7 +113,7 @@ describe('LessonComponent', () => {
     await open('paradiddles');
 
     expect(el().querySelector('.notes h2')?.textContent?.trim()).toBe('Teacher notes');
-    expect(el().querySelector('.notes a')?.getAttribute('href')).toBe('https://storage.example.test/teacher/class-plan-2.pdf');
+    expect(el().querySelector('.notes a')?.getAttribute('href')).toBe('https://storage.example.test/teachers/class-plan-2.pdf');
   });
 
   it('says when a lesson does not exist', async () => {
