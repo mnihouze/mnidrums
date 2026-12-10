@@ -25,10 +25,17 @@ describe('HeaderComponent', () => {
     fixture.detectChanges();
   });
 
-  it('shows the logo, named after the site', () => {
-    const logo = el.querySelector<HTMLImageElement>('img.brand-logo');
-    expect(logo?.getAttribute('src')).toBe('logo.svg');
-    expect(logo?.alt).toBe(SITE_NAME);
+  it('shows the drum icon and the wordmark, named after the site', () => {
+    const brand = el.querySelector<HTMLAnchorElement>('a.brand')!;
+    expect(brand.getAttribute('aria-label')).toBe(SITE_NAME);
+    expect(brand.getAttribute('href')).toBe('/metronome');
+    expect(brand.querySelector('svg.brand-icon')).not.toBeNull();
+    expect(brand.querySelector('.wordmark')?.textContent).toBe('MNIDRUMS');
+  });
+
+  it('leaves Terms and Conditions out of the menu (it is in the footer)', () => {
+    const paths = Array.from(el.querySelectorAll('a.nav-link')).map((a) => a.getAttribute('href'));
+    expect(paths).not.toContain('/terms-and-conditions');
   });
 
   it('renders a link for every nav item', () => {
@@ -91,7 +98,6 @@ describe('HeaderComponent', () => {
         'Músicas',
         'Aulas',
         'Livros',
-        'Termos e Condições',
       ]);
       expect(langButtons()[0].classList).toContain('active');
       expect(el.querySelector('.menu-toggle')?.getAttribute('aria-label')).toBe('Abrir ou fechar o menu');
