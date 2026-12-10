@@ -2,6 +2,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 
 import { BooksComponent } from './books.component';
 import { BOOK_CATALOG, Book } from './books.data';
+import { PdfCoverService } from '../../services/pdf-cover.service';
 import { I18nService } from '../../i18n/i18n.service';
 import { AccountService } from '../../account/account.service';
 import { FakeFirebaseClient, TEST_USER, provideFakeFirebase } from '../../../testing/fake-firebase-client';
@@ -36,6 +37,7 @@ describe('BooksComponent', () => {
   let fixture: ComponentFixture<BooksComponent>;
   let el: HTMLElement;
   let client: FakeFirebaseClient;
+  let covers: { cover: ReturnType<typeof vi.fn> };
 
   const settle = async () => {
     await fixture.whenStable();
@@ -51,10 +53,15 @@ describe('BooksComponent', () => {
   beforeEach(async () => {
     localStorage.clear();
     client = new FakeFirebaseClient();
+    covers = { cover: vi.fn((path: string) => Promise.resolve(path === 'teachers/missing.pdf' ? null : `data:image/jpeg;cover-of-${path}`)) };
     client.files.add('teachers/guide.pdf');
     TestBed.configureTestingModule({
       imports: [BooksComponent],
-      providers: [provideFakeFirebase(client), { provide: BOOK_CATALOG, useValue: CATALOG }],
+      providers: [
+        provideFakeFirebase(client),
+        { provide: BOOK_CATALOG, useValue: CATALOG },
+        { provide: PdfCoverService, useValue: covers },
+      ],
     });
     TestBed.inject(I18nService).setLanguage('en');
     fixture = TestBed.createComponent(BooksComponent);
@@ -107,5 +114,22 @@ describe('BooksComponent', () => {
     input.dispatchEvent(new Event('input'));
     await settle();
     expect(el.querySelector('.no-results')?.textContent?.trim()).toBe('No books match your search.');
+  });
+
+  it('uses the first page of the PDF as the cover', async () => {
+    expect(covers.cover).toHaveBeenCalledWith('assets/books/open.pdf', 'assets/books/open.pdf');
+    expect(card('Open Method').querySelector('img.cover')?.getAttribute('src')).toBe('data:image/jpeg;cover-of-assets/books/open.pdf');
+  });
+
+  it('draws teacher covers from the Storage link, keyed by the file path', async () => {
+    client.teachers.add(TEST_USER.email);
+    await TestBed.inject(AccountService).signIn();
+    await settle();
+    await settle();
+
+    expect(covers.cover).toHaveBeenCalledWith('teachers/guide.pdf', 'https://storage.example.test/teachers/guide.pdf');
+    expect(card('Teaching Guide').querySelector('img.cover')?.getAttribute('src')).toBe('data:image/jpeg;cover-of-teachers/guide.pdf');
+    // No link, no cover: the placeholder stays.
+    expect(card('Missing Guide').querySelector('.cover.placeholder')).not.toBeNull();
   });
 });

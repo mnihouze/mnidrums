@@ -22,6 +22,8 @@
   border: 2px solid var(--gold-deep);
   box-shadow: 4px 4px 0 #a8761f;
   object-fit: cover;
+  object-position: top;
+  background: #fff;
 }
 .placeholder {
   background: var(--ink);

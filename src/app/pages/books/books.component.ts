@@ -4,6 +4,7 @@ import { NgTemplateOutlet } from '@angular/common';
 import { I18nService } from '../../i18n/i18n.service';
 import { AccountService } from '../../account/account.service';
 import { BOOK_CATALOG, Book } from './books.data';
+import { PdfCoverService } from '../../services/pdf-cover.service';
 
 /**
  * Books: PDFs open to everyone, plus a "Teacher library" that only teachers
@@ -21,11 +22,15 @@ export class BooksComponent {
   protected readonly i18n = inject(I18nService);
   protected readonly account = inject(AccountService);
   private readonly catalog = inject(BOOK_CATALOG);
+  private readonly pdfCovers = inject(PdfCoverService);
 
   query = '';
 
   /** Download links of teacher books, by id: a URL, or 'error' when Storage refused or lacks the file. */
   readonly teacherLinks = signal<Record<string, string>>({});
+
+  /** First page of each book's PDF, by id, for books without a cover image. */
+  readonly covers = signal<Record<string, string>>({});
 
   constructor() {
     // Storage links are fetched up front (not on click), so the download
@@ -42,6 +47,24 @@ export class BooksComponent {
           });
       }
     });
+
+    // Draw covers once the PDF link is known (teacher links arrive later).
+    effect(() => {
+      const known = this.covers();
+      for (const book of this.catalog) {
+        const url = this.link(book);
+        if (book.coverPath || !url || book.id in known) continue;
+        this.covers.update((covers) => ({ ...covers, [book.id]: '' }));
+        this.pdfCovers.cover(book.pdfPath, url).then((image) => {
+          if (image) this.covers.update((covers) => ({ ...covers, [book.id]: image }));
+        });
+      }
+    });
+  }
+
+  /** Cover image: the book's own, or its PDF's first page once drawn. */
+  cover(book: Book): string | null {
+    return book.coverPath ?? (this.covers()[book.id] || null);
   }
 
   get books(): Book[] {
