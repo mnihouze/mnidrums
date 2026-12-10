@@ -45,9 +45,18 @@
     </button>
   </div>
 
-  <div class="dots" aria-hidden="true">
+  <div class="dots" role="group" [attr.aria-label]="t.accentedBeats" [title]="t.accentHint">
     @for (b of beatDots; track b; let i = $index) {
-      <span class="dot" [class.first]="i === 0" [class.active]="isPlaying && currentSub === 0 && currentBeat === i"></span>
+      <button
+        type="button"
+        class="dot"
+        [class.accent]="isAccented(i)"
+        [class.active]="isPlaying && currentSub === 0 && currentBeat === i"
+        [attr.aria-pressed]="isAccented(i)"
+        [attr.aria-label]="t.accentBeat(i + 1)"
+        [title]="isAccented(i) ? t.removeAccent(i + 1) : t.accentBeat(i + 1)"
+        (click)="toggleAccent(i)"
+      ></button>
     }
   </div>
 </div>
