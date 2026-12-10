@@ -4,7 +4,8 @@ import { RouterLink } from '@angular/router';
 
 import { I18nService } from '../../i18n/i18n.service';
 import { AccountService } from '../../account/account.service';
-import { LESSON_CATALOG, Lesson } from './lessons.data';
+import { ContentService } from '../../content/content.service';
+import { Lesson } from '../../content/content.types';
 
 /**
  * Lessons list: exercises open to everyone, plus a "Class materials" section
@@ -20,7 +21,7 @@ import { LESSON_CATALOG, Lesson } from './lessons.data';
 export class LessonsComponent {
   protected readonly i18n = inject(I18nService);
   protected readonly account = inject(AccountService);
-  private readonly catalog = inject(LESSON_CATALOG);
+  protected readonly content = inject(ContentService);
 
   query = '';
 
@@ -39,7 +40,7 @@ export class LessonsComponent {
 
   private matching(access: Lesson['access']): Lesson[] {
     const q = this.query.trim().toLocaleLowerCase();
-    return this.catalog.filter(
+    return this.content.lessons().filter(
       (l) =>
         l.access === access &&
         (!q || `${this.i18n.text(l.title)} ${this.i18n.text(l.description)}`.toLocaleLowerCase().includes(q)),

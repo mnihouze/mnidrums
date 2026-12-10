@@ -46,6 +46,7 @@ export class AccountService {
   private readonly currentStatus = signal<AccountStatus>('signed-out');
   private readonly failed = signal(false);
   private readonly teacher = signal(false);
+  private readonly admin = signal(false);
   private readonly checkingTeacher = signal(false);
 
   /** Whether login is offered at all (Firebase configured). */
@@ -56,6 +57,8 @@ export class AccountService {
   readonly error = this.failed.asReadonly();
   /** True when the signed-in Google e-mail is registered in the `teachers` collection. */
   readonly isTeacher = this.teacher.asReadonly();
+  /** True when the signed-in Google e-mail is registered in the `admins` collection (can import content). */
+  readonly isAdmin = this.admin.asReadonly();
   /** True while sign-in or the teacher check is still running: don't decide on access yet. */
   readonly settling = computed(() => this.currentStatus() === 'loading' || this.checkingTeacher());
 
@@ -121,21 +124,25 @@ export class AccountService {
     writeFlag(user?.uid ?? null);
     this.currentUser.set(user);
     this.teacher.set(false);
-    if (user?.email) this.checkTeacher(user);
+    this.admin.set(false);
+    if (user?.email) this.checkRoles(user);
     this.currentStatus.set(user ? 'signed-in' : 'signed-out');
     for (const listener of this.listeners) {
       Promise.resolve(listener(user, returning)).catch((error) => console.warn('Account listener failed', error));
     }
   }
 
-  private checkTeacher(user: AccountUser): void {
+  private checkRoles(user: AccountUser): void {
     this.checkingTeacher.set(true);
     this.connect()
-      .then((client) => client.isTeacher(user.email))
-      .catch(() => false)
-      .then((teacher) => {
+      .then((client) => Promise.all([client.isTeacher(user.email), client.isAdmin(user.email)]))
+      .catch(() => [false, false])
+      .then(([teacher, admin]) => {
         // Ignore the answer if someone else signed in (or out) meanwhile.
-        if (this.currentUser()?.uid === user.uid) this.teacher.set(teacher);
+        if (this.currentUser()?.uid === user.uid) {
+          this.teacher.set(teacher);
+          this.admin.set(admin);
+        }
         this.checkingTeacher.set(false);
       });
   }

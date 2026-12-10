@@ -16,6 +16,9 @@
     @case ('not-found') {
       <p class="kit-hint message">{{ l10n.notFound }}</p>
     }
+    @case ('error') {
+      <p class="kit-hint message" role="alert">{{ t.library.loadError }}</p>
+    }
     @case ('checking') {
       <p class="kit-hint message" role="status">{{ l10n.checking }}</p>
     }
@@ -108,13 +111,13 @@
               </section>
             }
 
-            @if (account.isTeacher() && lesson.teacherNotes; as notes) {
+            @if (notes(); as teacherNotes) {
               <section class="card notes" aria-labelledby="notes-title">
                 <div class="notes-head">
                   <h2 id="notes-title">{{ l10n.teacherNotes }}</h2>
                   <span class="tag-teacher"><svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true" ><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>{{ l10n.teachersOnly }}</span>
                 </div>
-                <p>{{ i18n.text(notes.text) }}</p>
+                <p>{{ i18n.text(teacherNotes.text) }}</p>
                 @if (files.plan) {
                   <a class="outline-btn small" [href]="files.plan" target="_blank" rel="noopener">{{ l10n.openClassPlan }}</a>
                 }

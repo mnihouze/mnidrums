@@ -4,7 +4,8 @@ import { provideRouter } from '@angular/router';
 import { LessonsComponent } from './lessons.component';
 import { I18nService } from '../../i18n/i18n.service';
 import { AccountService } from '../../account/account.service';
-import { FakeFirebaseClient, TEST_USER, provideFakeFirebase } from '../../../testing/fake-firebase-client';
+import { ContentService } from '../../content/content.service';
+import { FakeFirebaseClient, TEST_USER, provideFakeFirebase, seedContent } from '../../../testing/fake-firebase-client';
 
 describe('LessonsComponent', () => {
   let fixture: ComponentFixture<LessonsComponent>;
@@ -12,8 +13,10 @@ describe('LessonsComponent', () => {
   let client: FakeFirebaseClient;
 
   const settle = async () => {
-    await fixture.whenStable();
-    fixture.detectChanges();
+    for (let i = 0; i < 3; i++) {
+      await fixture.whenStable();
+      fixture.detectChanges();
+    }
   };
   const titles = (section: string) =>
     Array.from(el.querySelectorAll(`[aria-labelledby="${section}"] h3`)).map((h) => h.textContent?.trim());
@@ -27,6 +30,7 @@ describe('LessonsComponent', () => {
   beforeEach(async () => {
     localStorage.clear();
     client = new FakeFirebaseClient();
+    seedContent(client);
     TestBed.configureTestingModule({
       imports: [LessonsComponent],
       providers: [provideRouter([]), provideFakeFirebase(client)],
@@ -94,5 +98,26 @@ describe('LessonsComponent', () => {
     await settle();
     expect(titles('exercises-title')[0]).toBe('Aula 1 — Levada básica de rock');
     expect(el.querySelector('.open-btn')?.textContent?.trim()).toBe('Abrir aula');
+  });
+
+  it('follows the order field and picks up changes made in Firestore', async () => {
+    client.content.lessons.get('groove-variations')!['order'] = 1;
+    client.content.lessons.set('new-one', { order: 25, access: 'everyone', title: { pt: 'Nova', en: 'New one' } });
+    await TestBed.inject(ContentService).reload();
+    await settle();
+
+    expect(titles('exercises-title')).toEqual([
+      'Lesson 3 — Groove Variations',
+      'Lesson 1 — Basic Rock Beat',
+      'Lesson 2 — Paradiddles',
+      'New one',
+    ]);
+  });
+
+  it('says so when the content cannot be loaded', async () => {
+    vi.spyOn(client, 'listDocs').mockRejectedValue(new Error('offline'));
+    await TestBed.inject(ContentService).reload();
+    await settle();
+    expect(el.querySelector('[role="alert"]')?.textContent).toContain('Couldn’t load');
   });
 });

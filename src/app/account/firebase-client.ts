@@ -5,9 +5,9 @@
  */
 import { initializeApp } from 'firebase/app';
 import { GoogleAuthProvider, getAuth, onAuthStateChanged, signInWithPopup, signOut } from 'firebase/auth';
-import { doc, getDoc, getFirestore, setDoc } from 'firebase/firestore/lite';
+import { collection, doc, getDoc, getDocs, getFirestore, query, setDoc, where } from 'firebase/firestore/lite';
 
-import { AccountUser, FirebaseClient, UserDoc } from './account.types';
+import { AccountUser, ContentDoc, FirebaseClient, UserDoc } from './account.types';
 import { FIREBASE_CONFIG } from './firebase.config';
 
 /** Popup errors that just mean "the person gave up", not a failure. */
@@ -18,6 +18,14 @@ export function createFirebaseClient(): FirebaseClient {
   const auth = getAuth(app);
   const db = getFirestore(app);
   const userDoc = (uid: string) => doc(db, 'users', uid);
+  /** Whether `email` has a document in `name` (the rules only let people read their own). */
+  const listed = async (name: 'teachers' | 'admins', email: string) => {
+    try {
+      return (await getDoc(doc(db, name, email.toLowerCase()))).exists();
+    } catch {
+      return false;
+    }
+  };
 
   return {
     async signIn() {
@@ -50,14 +58,27 @@ export function createFirebaseClient(): FirebaseClient {
 
     writeUserDoc: (uid, data) => setDoc(userDoc(uid), data, { merge: true }),
 
-    async isTeacher(email) {
+    isTeacher: (email) => listed('teachers', email),
+
+    isAdmin: (email) => listed('admins', email),
+
+    async listDocs(name, everyoneOnly) {
+      const ref = collection(db, name);
+      const snapshot = await getDocs(everyoneOnly ? query(ref, where('access', '==', 'everyone')) : ref);
+      return snapshot.docs.map((d): ContentDoc => ({ id: d.id, data: d.data() }));
+    },
+
+    async readDoc(name, id) {
       try {
-        return (await getDoc(doc(db, 'teachers', email.toLowerCase()))).exists();
-      } catch {
-        // The rules only let teachers read their own entry; anyone else gets "permission denied".
-        return false;
+        const snapshot = await getDoc(doc(db, name, id));
+        return snapshot.exists() ? { id, data: snapshot.data() } : 'missing';
+      } catch (error) {
+        if ((error as { code?: string })?.code === 'permission-denied') return 'denied';
+        throw error;
       }
     },
+
+    writeDoc: (name, id, data) => setDoc(doc(db, name, id), data),
 
     async fileUrl(path) {
       // Storage is a separate chunk, only downloaded when a teacher opens a file.

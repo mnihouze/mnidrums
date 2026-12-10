@@ -1,37 +1,37 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 
 import { BooksComponent } from './books.component';
-import { BOOK_CATALOG, Book } from './books.data';
 import { PdfCoverService } from '../../services/pdf-cover.service';
 import { I18nService } from '../../i18n/i18n.service';
 import { AccountService } from '../../account/account.service';
 import { FakeFirebaseClient, TEST_USER, provideFakeFirebase } from '../../../testing/fake-firebase-client';
 
-const CATALOG: Book[] = [
-  {
-    id: 'open',
+/** Firestore documents of the "books" collection, as typed in the console. */
+const BOOKS: Record<string, Record<string, unknown>> = {
+  open: {
+    order: 1,
     access: 'everyone',
     title: 'Open Method',
-    description: { en: 'A method anyone may download.', 'pt-BR': 'Um método que todos podem baixar.' },
-    pdfPath: 'assets/books/open.pdf',
+    description: { en: 'A method anyone may download.', pt: 'Um método que todos podem baixar.' },
+    pdf: 'assets/books/open.pdf',
     sample: true,
     buyUrl: 'https://shop.example.test/open',
   },
-  {
-    id: 'guide',
+  guide: {
+    order: 2,
     access: 'teacher',
     title: 'Teaching Guide',
-    description: { en: 'Teacher edition.', 'pt-BR': 'Edição do professor.' },
-    pdfPath: 'teachers/guide.pdf',
+    description: { en: 'Teacher edition.', pt: 'Edição do professor.' },
+    pdf: 'teachers/guide.pdf',
   },
-  {
-    id: 'missing',
+  missing: {
+    order: 3,
     access: 'teacher',
     title: 'Missing Guide',
-    description: { en: 'Not uploaded yet.', 'pt-BR': 'Ainda não enviado.' },
-    pdfPath: 'teachers/missing.pdf',
+    description: { en: 'Not uploaded yet.', pt: 'Ainda não enviado.' },
+    pdf: 'teachers/missing.pdf',
   },
-];
+};
 
 describe('BooksComponent', () => {
   let fixture: ComponentFixture<BooksComponent>;
@@ -40,10 +40,10 @@ describe('BooksComponent', () => {
   let covers: { cover: ReturnType<typeof vi.fn> };
 
   const settle = async () => {
-    await fixture.whenStable();
-    fixture.detectChanges();
-    await fixture.whenStable();
-    fixture.detectChanges();
+    for (let i = 0; i < 4; i++) {
+      await fixture.whenStable();
+      fixture.detectChanges();
+    }
   };
   const titles = (section: string) =>
     Array.from(el.querySelectorAll(`[aria-labelledby="${section}"] h3`)).map((h) => h.textContent?.trim());
@@ -54,12 +54,12 @@ describe('BooksComponent', () => {
     localStorage.clear();
     client = new FakeFirebaseClient();
     covers = { cover: vi.fn((path: string) => Promise.resolve(path === 'teachers/missing.pdf' ? null : `data:image/jpeg;cover-of-${path}`)) };
+    for (const [id, data] of Object.entries(BOOKS)) client.content.books.set(id, data);
     client.files.add('teachers/guide.pdf');
     TestBed.configureTestingModule({
       imports: [BooksComponent],
       providers: [
         provideFakeFirebase(client),
-        { provide: BOOK_CATALOG, useValue: CATALOG },
         { provide: PdfCoverService, useValue: covers },
       ],
     });
@@ -124,7 +124,6 @@ describe('BooksComponent', () => {
   it('draws teacher covers from the Storage link, keyed by the file path', async () => {
     client.teachers.add(TEST_USER.email);
     await TestBed.inject(AccountService).signIn();
-    await settle();
     await settle();
 
     expect(covers.cover).toHaveBeenCalledWith('teachers/guide.pdf', 'https://storage.example.test/teachers/guide.pdf');

@@ -5,7 +5,7 @@ import { RouterTestingHarness } from '@angular/router/testing';
 import { LessonComponent } from './lesson.component';
 import { I18nService } from '../../i18n/i18n.service';
 import { AccountService } from '../../account/account.service';
-import { FakeFirebaseClient, TEST_USER, provideFakeFirebase } from '../../../testing/fake-firebase-client';
+import { FakeFirebaseClient, TEST_USER, provideFakeFirebase, seedContent } from '../../../testing/fake-firebase-client';
 
 describe('LessonComponent', () => {
   let client: FakeFirebaseClient;
@@ -17,10 +17,10 @@ describe('LessonComponent', () => {
     await settle();
   };
   const settle = async () => {
-    await harness.fixture.whenStable();
-    harness.detectChanges();
-    await harness.fixture.whenStable();
-    harness.detectChanges();
+    for (let i = 0; i < 4; i++) {
+      await harness.fixture.whenStable();
+      harness.detectChanges();
+    }
   };
   const signInAsTeacher = async () => {
     client.teachers.add(TEST_USER.email);
@@ -30,6 +30,7 @@ describe('LessonComponent', () => {
   beforeEach(async () => {
     localStorage.clear();
     client = new FakeFirebaseClient();
+    seedContent(client);
     client.files.add('teachers/class-plan-1.pdf').add('teachers/class-plan-2.pdf');
     TestBed.configureTestingModule({
       providers: [

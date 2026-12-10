@@ -38,6 +38,7 @@ export const en = {
     lessons: 'Lessons',
     books: 'Books',
     terms: 'Terms and Conditions',
+    admin: 'Admin',
   },
 
   footer: {
@@ -87,7 +88,23 @@ export const en = {
     updated: 'Last updated: December 9, 2026',
   },
 
+  admin: {
+    title: 'Admin',
+    signInFirst: 'Sign in with an admin account to use this page.',
+    notAdmin: 'This account isn’t an admin. Admins are listed in the Firestore “admins” collection.',
+    importTitle: 'Import the original lessons and books',
+    importText:
+      'Copies the lessons, class plans, teacher notes and books the site had before into Firestore. Items that already exist there are left as they are.',
+    importButton: 'Import',
+    importing: 'Importing…',
+    importDone: (written: number, skipped: number) => `Done: ${written} added, ${skipped} already there.`,
+    importError: 'The import failed. Check that your e-mail is in “admins” and that the Firestore rules are published.',
+    editHint: 'To add, change, reorder or remove items, edit the “lessons”, “books” and “teacherNotes” collections in the Firebase console.',
+  },
+
   library: {
+    loading: 'Loading…',
+    loadError: 'Couldn’t load this page’s content. Check your connection and try again.',
     viewPdf: 'View PDF',
     openLink: 'Open link',
     empty: 'Nothing here yet — check back soon.',

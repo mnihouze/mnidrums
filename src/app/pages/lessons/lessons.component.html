@@ -54,7 +54,11 @@
     </section>
   }
 
-  @if (!exercises.length && !materials.length) {
+  @if (content.status() === 'loading') {
+    <p class="kit-hint no-results" role="status">{{ t.library.loading }}</p>
+  } @else if (content.status() === 'error') {
+    <p class="kit-hint no-results" role="alert">{{ t.library.loadError }}</p>
+  } @else if (!exercises.length && !materials.length) {
     <p class="kit-hint no-results">{{ query.trim() ? l10n.noResults : l10n.empty }}</p>
   }
 </section>

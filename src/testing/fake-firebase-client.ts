@@ -1,7 +1,8 @@
 import { Provider } from '@angular/core';
 
 import { FIREBASE_CLIENT_LOADER } from '../app/account/account.service';
-import { AccountUser, FirebaseClient, UserDoc } from '../app/account/account.types';
+import { AccountUser, ContentCollection, ContentDoc, FirebaseClient, UserDoc } from '../app/account/account.types';
+import { SEED } from '../app/content/content.seed';
 
 export const TEST_USER: AccountUser = {
   uid: 'user-1',
@@ -28,16 +29,19 @@ export class FakeFirebaseClient implements FirebaseClient {
   async signIn(): Promise<boolean> {
     if (this.signInResult === 'error') throw new Error('auth/network-request-failed');
     if (this.signInResult === 'cancelled') return false;
+    this.currentUser = this.nextUser;
     this.listener?.(this.nextUser);
     return true;
   }
 
   async signOut(): Promise<void> {
+    this.currentUser = null;
     this.listener?.(null);
   }
 
   onUser(listener: (user: AccountUser | null) => void): () => void {
     this.listener = listener;
+    this.currentUser = this.restoredUser;
     listener(this.restoredUser);
     return () => (this.listener = null);
   }
@@ -49,6 +53,44 @@ export class FakeFirebaseClient implements FirebaseClient {
 
   /** E-mails registered in the fake `teachers` collection. */
   teachers = new Set<string>();
+  /** E-mails registered in the fake `admins` collection. */
+  admins = new Set<string>();
+  /** Fake content collections, by name then id. */
+  content: Record<ContentCollection, Map<string, Record<string, unknown>>> = {
+    lessons: new Map(),
+    books: new Map(),
+    teacherNotes: new Map(),
+  };
+  private currentUser: AccountUser | null = null;
+
+  async isAdmin(email: string): Promise<boolean> {
+    return this.admins.has(email.toLowerCase());
+  }
+
+  /** Mimics the Firestore rules: teacher items (and notes) only for teachers, writes only for admins. */
+  private canRead(name: ContentCollection, data: Record<string, unknown>): boolean {
+    const teacher = !!this.currentUser && this.teachers.has(this.currentUser.email);
+    const admin = !!this.currentUser && this.admins.has(this.currentUser.email);
+    return teacher || admin || (name !== 'teacherNotes' && data['access'] === 'everyone');
+  }
+
+  async listDocs(name: ContentCollection, everyoneOnly: boolean): Promise<ContentDoc[]> {
+    const docs = [...this.content[name]].map(([id, data]) => ({ id, data: structuredClone(data) }));
+    const found = everyoneOnly ? docs.filter((d) => d.data['access'] === 'everyone') : docs;
+    if (found.some((d) => !this.canRead(name, d.data))) throw Object.assign(new Error('denied'), { code: 'permission-denied' });
+    return found;
+  }
+
+  async readDoc(name: ContentCollection, id: string): Promise<ContentDoc | 'missing' | 'denied'> {
+    const data = this.content[name].get(id);
+    if (!data) return 'missing';
+    return this.canRead(name, data) ? { id, data: structuredClone(data) } : 'denied';
+  }
+
+  async writeDoc(name: ContentCollection, id: string, data: Record<string, unknown>): Promise<void> {
+    if (!this.currentUser || !this.admins.has(this.currentUser.email)) throw new Error('permission-denied');
+    this.content[name].set(id, structuredClone(data));
+  }
   /** Files in the fake Storage; fileUrl() of any other path fails like a denied read. */
   files = new Set<string>();
 
@@ -70,4 +112,11 @@ export class FakeFirebaseClient implements FirebaseClient {
 /** Provides `client` in place of the real Firebase, with login enabled. */
 export function provideFakeFirebase(client: FakeFirebaseClient): Provider {
   return { provide: FIREBASE_CLIENT_LOADER, useValue: { enabled: true, load: () => Promise.resolve(client) } };
+}
+
+/** Fills the fake Firestore with the site's original content (lessons, teacher notes, books). */
+export function seedContent(client: FakeFirebaseClient): void {
+  for (const name of Object.keys(SEED) as ContentCollection[]) {
+    for (const doc of SEED[name]) client.content[name].set(doc.id, structuredClone(doc.data));
+  }
 }

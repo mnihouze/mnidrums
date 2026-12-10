@@ -6,13 +6,14 @@ import { map } from 'rxjs';
 import { I18nService } from '../../i18n/i18n.service';
 import { AccountService } from '../../account/account.service';
 import { MetronomeBarComponent } from '../../components/metronome-bar/metronome-bar.component';
-import { LESSON_CATALOG, Lesson } from '../lessons/lessons.data';
+import { ContentService } from '../../content/content.service';
+import { Lesson, TeacherNotes } from '../../content/content.types';
 import { LessonLockedComponent } from './lesson-locked.component';
 
 /** What the page shows for the lesson in the address. */
-export type LessonView = 'open' | 'checking' | 'locked' | 'not-found';
+export type LessonView = 'open' | 'checking' | 'locked' | 'not-found' | 'error';
 
-/** Download links of a lesson's files, once resolved (teacher files come from Firebase Storage). */
+/** Download links of a lesson's files, once resolved (Storage files need a link). */
 interface LessonLinks {
   file: string | null;
   preview: string | null;
@@ -37,7 +38,7 @@ const NO_LINKS: LessonLinks = { file: null, preview: null, plan: null, failed: f
 export class LessonComponent {
   protected readonly i18n = inject(I18nService);
   protected readonly account = inject(AccountService);
-  private readonly catalog = inject(LESSON_CATALOG);
+  private readonly content = inject(ContentService);
 
   @ViewChild(MetronomeBarComponent) metronome?: MetronomeBarComponent;
 
@@ -45,22 +46,28 @@ export class LessonComponent {
     initialValue: null,
   });
 
-  readonly lesson = computed(() => this.catalog.find((l) => l.id === this.id()) ?? null);
+  readonly lesson = computed(() => this.content.lessons().find((l) => l.id === this.id()) ?? null);
+
+  /** For a lesson missing from the list: whether it's hidden (teacher-only) or doesn't exist. Null while asking. */
+  private readonly hidden = signal<boolean | null>(null);
 
   readonly view = computed<LessonView>(() => {
-    const lesson = this.lesson();
-    if (!lesson) return 'not-found';
-    if (lesson.access === 'everyone' || this.account.isTeacher()) return 'open';
-    return this.account.settling() ? 'checking' : 'locked';
+    const status = this.content.status();
+    if (status === 'loading' || this.account.settling()) return 'checking';
+    if (status === 'error') return 'error';
+    if (this.lesson()) return 'open';
+    const hidden = this.hidden();
+    return hidden === null ? 'checking' : hidden ? 'locked' : 'not-found';
   });
 
   readonly links = signal<LessonLinks>(NO_LINKS);
+  readonly notes = signal<TeacherNotes | null>(null);
 
   /** Previous and next lesson of the same kind (exercises, or class materials). */
   readonly neighbours = computed(() => {
     const lesson = this.lesson();
     if (!lesson) return { previous: null, next: null };
-    const group = this.catalog.filter((l) => l.access === lesson.access);
+    const group = this.content.lessons().filter((l) => l.access === lesson.access);
     const i = group.indexOf(lesson);
     return { previous: group[i - 1] ?? null, next: group[i + 1] ?? null };
   });
@@ -68,10 +75,27 @@ export class LessonComponent {
   constructor() {
     effect(() => {
       const lesson = this.lesson();
-      const open = this.view() === 'open';
-      const teacher = this.account.isTeacher();
       this.links.set(NO_LINKS);
-      if (lesson && open) this.resolveLinks(lesson, teacher);
+      this.notes.set(null);
+      if (lesson) this.loadFiles(lesson, this.account.isTeacher());
+    });
+
+    // A lesson that isn't listed: ask Firestore whether it exists but is for teachers.
+    effect(() => {
+      const id = this.id();
+      const missing = this.content.status() === 'ready' && !this.account.settling() && !this.lesson();
+      this.hidden.set(null);
+      if (!id || !missing) return;
+      if (this.account.isTeacher()) {
+        this.hidden.set(false); // Teachers see everything: it really doesn't exist.
+        return;
+      }
+      this.content
+        .isHidden('lessons', id)
+        .catch(() => false)
+        .then((hidden) => {
+          if (this.id() === id) this.hidden.set(hidden);
+        });
     });
   }
 
@@ -79,18 +103,15 @@ export class LessonComponent {
     this.metronome?.onBpmChange(bpm);
   }
 
-  private async resolveLinks(lesson: Lesson, teacher: boolean): Promise<void> {
-    // Public files are served with the site; teacher files need a Storage link.
-    const resolve = (path: string | undefined, fromStorage: boolean) =>
-      !path ? Promise.resolve(null) : fromStorage ? this.account.fileUrl(path) : Promise.resolve(path);
-    const stored = lesson.access === 'teacher';
+  private async loadFiles(lesson: Lesson, teacher: boolean): Promise<void> {
+    const resolve = (path: string | undefined) => (path ? this.content.fileUrl(path) : Promise.resolve(null));
     try {
-      const [file, preview] = await Promise.all([
-        resolve(lesson.file?.path, stored),
-        resolve(lesson.file?.previewPath, stored),
-      ]);
-      const plan = teacher ? await resolve(lesson.teacherNotes?.planPath, true).catch(() => null) : null;
-      if (this.lesson() === lesson) this.links.set({ file, preview, plan, failed: false });
+      const [file, preview] = await Promise.all([resolve(lesson.file?.path), resolve(lesson.file?.previewPath)]);
+      const notes = teacher ? await this.content.teacherNotes(lesson.id) : null;
+      const plan = notes?.planPath ? await resolve(notes.planPath).catch(() => null) : null;
+      if (this.lesson() !== lesson) return;
+      this.notes.set(notes);
+      this.links.set({ file, preview, plan, failed: false });
     } catch {
       if (this.lesson() === lesson) this.links.set({ ...NO_LINKS, failed: true });
     }
