@@ -25,15 +25,14 @@ export interface Book {
 
 export const BOOKS: readonly Book[] = [
   {
-    id: 'teacher-book',
+    id: 'stick-control',
     access: 'teacher',
-    // TODO: the real title, and the exact name of the PDF uploaded to Storage.
-    title: 'Teacher book',
+    title: 'Stick Control',
     description: {
-      en: 'Complete book for teachers.',
-      'pt-BR': 'Livro completo para professores.',
+      en: 'For the Snare Drummer — George Lawrence Stone. Classic technique book.',
+      'pt-BR': 'For the Snare Drummer — George Lawrence Stone. Livro clássico de técnica.',
     },
-    pdfPath: 'teachers/book.pdf',
+    pdfPath: 'teachers/Stick Control_ For the Snare Drummer - George Lawrence Stone.pdf',
   },
 ];
 
