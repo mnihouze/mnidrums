@@ -13,16 +13,6 @@ import { LibraryItem } from '../../models/library-item';
 export class BooksComponent {
   protected readonly i18n = inject(I18nService);
 
-  // Placeholder data — drop matching files into src/assets/books/ and update the paths.
-  items: LibraryItem[] = [
-    {
-      title: 'Stick Control',
-      description: {
-        en: 'Classic technique book — cover and sample page.',
-        'pt-BR': 'Livro clássico de técnica — capa e página de exemplo.',
-      },
-      imagePath: 'assets/books/stick-control.png',
-      pdfPath: 'assets/books/Stick Control_ For the Snare Drummer -- George Lawrence Stone.pdf',
-    }
-  ];
+  // Add books here (files under src/assets/books/). Only add books we have the right to share.
+  items: LibraryItem[] = [];
 }
