@@ -95,6 +95,18 @@ export const ptBR: Translations = {
     lessons: {
       subtitle: 'Exercícios e diagramas para praticar, cada um com um PDF de apoio.',
       empty: 'Nenhuma aula adicionada ainda.',
+      progressTitle: 'Seu progresso',
+      progress: (done: number, total: number) => `${done} de ${total} aulas feitas`,
+      filterLabel: 'Filtrar por nível',
+      all: 'Todas',
+      levels: { beginner: 'Iniciante', intermediate: 'Intermediário' },
+      minutes: (n: number) => `${n} min`,
+      openPdf: 'Abrir PDF',
+      openPdfNamed: (title: string) => `Abrir o PDF de ${title} (abre em uma nova aba)`,
+      downloadNamed: (title: string) => `Baixar o PDF de ${title}`,
+      markDone: 'Marcar como feita',
+      done: 'Feita',
+      noMatch: 'Nenhuma aula neste nível ainda.',
     },
     books: {
       subtitle: 'Livros de referência e PDFs de métodos, com miniaturas das capas.',

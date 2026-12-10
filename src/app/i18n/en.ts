@@ -98,6 +98,18 @@ export const en = {
     lessons: {
       subtitle: 'Practice sheets and diagrams, each with a matching PDF handout.',
       empty: 'No lessons added yet.',
+      progressTitle: 'Your progress',
+      progress: (done: number, total: number) => `${done} of ${total} lessons done`,
+      filterLabel: 'Filter by level',
+      all: 'All',
+      levels: { beginner: 'Beginner', intermediate: 'Intermediate' },
+      minutes: (n: number) => `${n} min`,
+      openPdf: 'Open PDF',
+      openPdfNamed: (title: string) => `Open the PDF of ${title} (opens in a new tab)`,
+      downloadNamed: (title: string) => `Download the PDF of ${title}`,
+      markDone: 'Mark as done',
+      done: 'Done',
+      noMatch: 'No lessons at this level yet.',
     },
     books: {
       subtitle: 'Reference books and method PDFs, with cover thumbnails.',

@@ -12,6 +12,7 @@ export interface UserDoc {
   chains?: unknown;
   lastSettings?: unknown;
   language?: unknown;
+  lessonsDone?: unknown;
   updatedAt?: number;
 }
 
