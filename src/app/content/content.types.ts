@@ -1,6 +1,40 @@
 import { LocalizedText } from '../i18n/i18n.service';
 
 /**
+ * Lessons and books are typed by hand in the Firebase console (Firestore),
+ * and their files are uploaded to Firebase Storage. Nothing here needs a new
+ * version of the site.
+ *
+ * Firestore document format:
+ *
+ * lessons/{id}           id = address of the page: /lessons/{id}
+ *   order        number   position in the list (smaller first)
+ *   access       string   "everyone" or "teacher"
+ *   title        map      { pt: "...", en: "..." }  (or one string for both languages)
+ *   description  map      { pt, en }
+ *   steps        array    of maps { pt, en }  ("How to play it"), optional
+ *   suggestedBpm number   optional
+ *   file         map      { kind: "pdf" | "image", path: "public/x.pdf", preview: "public/x.png" }
+ *
+ * teacherNotes/{lessonId}  (teachers only; same id as the lesson)
+ *   text  map     { pt, en }
+ *   plan  string  optional file path, e.g. "teachers/plan.pdf"
+ *
+ * books/{id}
+ *   order        number
+ *   access       string   "everyone" or "teacher"
+ *   title        string
+ *   description  map      { pt, en }
+ *   pdf          string   file path, e.g. "teachers/book.pdf" or "public/book.pdf"
+ *   cover        string   optional image path; without it the PDF's first page is used
+ *   sample       boolean  optional: the PDF is only a sample (shows "Buy the book")
+ *   buyUrl       string   optional
+ *
+ * Storage folders: "public/" for files everyone may open, "teachers/" for
+ * teacher files (the Storage rules only serve them to teachers).
+ */
+
+/**
  * Who can see an item:
  * - `everyone`: listed for all visitors.
  * - `teacher`: listed only for teachers (the Firestore rules hide it from

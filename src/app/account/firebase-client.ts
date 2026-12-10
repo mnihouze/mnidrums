@@ -19,7 +19,7 @@ export function createFirebaseClient(): FirebaseClient {
   const db = getFirestore(app);
   const userDoc = (uid: string) => doc(db, 'users', uid);
   /** Whether `email` has a document in `name` (the rules only let people read their own). */
-  const listed = async (name: 'teachers' | 'admins', email: string) => {
+  const listed = async (name: 'teachers', email: string) => {
     try {
       return (await getDoc(doc(db, name, email.toLowerCase()))).exists();
     } catch {
@@ -60,8 +60,6 @@ export function createFirebaseClient(): FirebaseClient {
 
     isTeacher: (email) => listed('teachers', email),
 
-    isAdmin: (email) => listed('admins', email),
-
     async listDocs(name, everyoneOnly) {
       const ref = collection(db, name);
       const snapshot = await getDocs(everyoneOnly ? query(ref, where('access', '==', 'everyone')) : ref);
@@ -77,8 +75,6 @@ export function createFirebaseClient(): FirebaseClient {
         throw error;
       }
     },
-
-    writeDoc: (name, id, data) => setDoc(doc(db, name, id), data),
 
     async fileUrl(path) {
       // Storage is a separate chunk, only downloaded when a teacher opens a file.

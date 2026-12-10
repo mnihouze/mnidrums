@@ -35,7 +35,6 @@ export const ptBR: Translations = {
     lessons: 'Aulas',
     books: 'Livros',
     terms: 'Termos e Condições',
-    admin: 'Admin',
   },
 
   footer: {
@@ -85,19 +84,6 @@ export const ptBR: Translations = {
     updated: 'Última atualização: 09 de dezembro de 2026',
   },
 
-  admin: {
-    title: 'Admin',
-    signInFirst: 'Entre com uma conta de administrador para usar esta página.',
-    notAdmin: 'Esta conta não é de administrador. Os administradores ficam na coleção “admins” do Firestore.',
-    importTitle: 'Importar as aulas e livros originais',
-    importText:
-      'Copia para o Firestore as aulas, planos de aula, anotações do professor e livros que o site tinha antes. Itens que já existem lá ficam como estão.',
-    importButton: 'Importar',
-    importing: 'Importando…',
-    importDone: (written: number, skipped: number) => `Pronto: ${written} adicionados, ${skipped} já existiam.`,
-    importError: 'A importação falhou. Confira se seu e-mail está em “admins” e se as regras do Firestore foram publicadas.',
-    editHint: 'Para incluir, alterar, reordenar ou excluir itens, edite as coleções “lessons”, “books” e “teacherNotes” no console do Firebase.',
-  },
 
   library: {
     loading: 'Carregando…',

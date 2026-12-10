@@ -1,36 +1,7 @@
-import { ContentCollection } from '../account/account.types';
+import { ContentCollection } from '../app/account/account.types';
 
-/**
- * The content the site had before it moved to Firestore, in the format of the
- * Firestore documents. Used once, by an admin, with "Import" on /admin; after
- * that, everything is edited in the Firebase console. Only loaded on /admin.
- *
- * Document format (what to type in the console):
- *
- * lessons/{id}           id = address of the page: /lessons/{id}
- *   order        number   position in the list (smaller first)
- *   access       string   "everyone" or "teacher"
- *   title        map      { pt: "...", en: "..." }  (or one string for both languages)
- *   description  map      { pt, en }
- *   steps        array    of maps { pt, en }  ("How to play it")
- *   suggestedBpm number   optional
- *   file         map      { kind: "pdf" | "image", path: "public/x.pdf", preview: "public/x.png" }
- *
- * teacherNotes/{lessonId}  (teachers only)
- *   text  map     { pt, en }
- *   plan  string  optional, file path, e.g. "teachers/plan.pdf"
- *
- * books/{id}
- *   order        number
- *   access       string   "everyone" or "teacher"
- *   title        string
- *   description  map      { pt, en }
- *   pdf          string   file path, e.g. "teachers/book.pdf" or "public/book.pdf"
- *   cover        string   optional image path; without it the PDF's first page is used
- *   sample       boolean  optional, the PDF is only a sample (shows "Buy the book")
- *   buyUrl       string   optional
- */
-export const SEED: Record<ContentCollection, { id: string; data: Record<string, unknown> }[]> = {
+/** The site's original lessons and books, as Firestore documents: test data. */
+export const CONTENT_FIXTURE: Record<ContentCollection, { id: string; data: Record<string, unknown> }[]> = {
   lessons: [
     {
       id: 'basic-rock-beat',

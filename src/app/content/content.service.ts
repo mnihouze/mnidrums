@@ -16,7 +16,7 @@ interface ContentState {
 /**
  * Lessons and books, read from Firestore (collections `lessons` and `books`),
  * so they can be added, changed and removed in the Firebase console without a
- * new version of the site. Teachers get everything; everyone else only items
+ * new version of the site (see content.types.ts for the document format). Teachers get everything; everyone else only items
  * with `access: 'everyone'`. Reloads when the teacher profile changes.
  */
 @Injectable({ providedIn: 'root' })
@@ -38,7 +38,7 @@ export class ContentService {
     });
   }
 
-  /** Loads everything again (e.g. after importing content). */
+  /** Loads everything again. */
   reload(): Promise<void> {
     return this.load(this.account.isTeacher());
   }
