@@ -157,6 +157,23 @@ describe('MetronomeBlocksComponent', () => {
     expect(blockNames()).toEqual(['B', 'C', 'A']);
   });
 
+  it('reorders blocks with the drag handle (phones), by dragging or with the arrow keys', () => {
+    saveBlock('A', 80);
+    saveBlock('B', 90);
+    saveBlock('C', 100);
+
+    const handle = button(blockItems()[0], 'Drag to reorder A');
+    expect(handle.classList).toContain('cdk-drag-handle');
+
+    component.onDrop({ previousIndex: 0, currentIndex: 2 } as never);
+    render();
+    expect(blockNames()).toEqual(['B', 'C', 'A']);
+
+    button(el, 'Drag to reorder A').dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowUp' }));
+    render();
+    expect(blockNames()).toEqual(['B', 'A', 'C']);
+  });
+
   it('shows each icon’s label as a tooltip, in the order of the design', () => {
     saveBlock('Groove', 80);
     const icons = Array.from(blockItems()[0].querySelectorAll<HTMLButtonElement>('.block-actions button'));

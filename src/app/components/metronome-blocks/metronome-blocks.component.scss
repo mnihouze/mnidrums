@@ -36,8 +36,17 @@
 .stroke { fill: none; stroke: var(--ink); stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
 .stroke.danger { stroke: var(--danger); }
 
+// Drag handle: phones only, where it replaces the up/down arrows.
+.drag-handle { display: none; flex: none; width: 36px; height: 44px; padding: 0; border: 0; background: transparent; align-items: center; justify-content: center; cursor: grab; touch-action: none; svg { fill: #8a5f14; } }
+.cdk-drag-preview { box-shadow: 0 8px 24px rgba(42, 26, 18, 0.25); }
+.cdk-drag-placeholder { opacity: 0.35; }
+.cdk-drag-animating, .cdk-drop-list-dragging .cdk-drag:not(.cdk-drag-placeholder) { transition: transform 0.2s ease; }
+
 @media (max-width: 720px) {
-  .block-item { flex-wrap: wrap; }
-  .block-main { flex-basis: calc(100% - 56px); }
-  .block-actions { margin-left: auto; }
+  .block-item { gap: 6px; padding: 10px 10px 10px 4px; }
+  .drag-handle { display: inline-flex; }
+  .block-main { margin-left: 4px; }
+  .block-name { font-size: 16px; }
+  .block-actions .kit-icon { width: 36px; }
+  .up-btn, .down-btn { display: none; }
 }

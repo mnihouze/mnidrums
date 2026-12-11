@@ -8,11 +8,22 @@
   </div>
 
   @if (blocks.length) {
-    <ol class="block-list">
+    <ol class="block-list" cdkDropList (cdkDropListDropped)="onDrop($event)">
       @for (block of blocks; track trackById(i, block); let i = $index; let first = $first; let last = $last) {
         @let playing = isPlaying(block);
         @let loaded = block.id === loadedBlockId();
-        <li class="block-item" [class.playing]="playing" [class.loaded]="loaded">
+        <li class="block-item" [class.playing]="playing" [class.loaded]="loaded" cdkDrag cdkDragLockAxis="y">
+          <button
+            type="button"
+            class="drag-handle"
+            cdkDragHandle
+            [attr.aria-label]="t.dragNamed(block.name)"
+            [title]="t.dragNamed(block.name)"
+            (keydown.arrowup)="moveBlock(i, -1); $event.preventDefault()"
+            (keydown.arrowdown)="moveBlock(i, 1); $event.preventDefault()"
+          >
+            <svg width="16" height="22" viewBox="0 0 16 22" aria-hidden="true"><circle cx="4.5" cy="4" r="1.8"/><circle cx="11.5" cy="4" r="1.8"/><circle cx="4.5" cy="11" r="1.8"/><circle cx="11.5" cy="11" r="1.8"/><circle cx="4.5" cy="18" r="1.8"/><circle cx="11.5" cy="18" r="1.8"/></svg>
+          </button>
           <button
             type="button"
             class="kit-round play-btn"
