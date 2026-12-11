@@ -543,17 +543,16 @@ describe('MetronomeComponent', () => {
       expect(unit()).toBe('BPM · Allegro');
     });
 
-    it('sets the tempo from a quick tempo button and marks it', () => {
-      const presets = () => Array.from<HTMLButtonElement>(fixture.nativeElement.querySelectorAll('.preset'));
-      expect(presets().map((b) => b.textContent!.trim())).toEqual(['60', '80', '100', '120', '140']);
-      expect(presets()[2].getAttribute('aria-pressed')).toBe('true');
+    it('has no quick tempo buttons', () => {
+      expect(fixture.nativeElement.querySelector('.preset')).toBeNull();
+    });
 
-      presets()[4].click();
-      fixture.detectChanges();
-
-      expect(component.bpm).toBe(140);
-      expect(presets()[4].classList).toContain('selected');
-      expect(presets()[2].classList).not.toContain('selected');
+    it('asks for the bars in one line: "Play for [∞] bars"', () => {
+      const row = fixture.nativeElement.querySelector('label.bars-row') as HTMLLabelElement;
+      const input = row.querySelector('input')!;
+      expect(row.textContent!.replace(/\s+/g, ' ').trim()).toBe('Play for bars');
+      expect(input.placeholder).toBe('∞');
+      expect(input.getAttribute('aria-label')).toBe('Number of bars to play; empty plays nonstop');
     });
   });
 
@@ -581,7 +580,7 @@ describe('MetronomeComponent', () => {
     });
 
     it('leaves keys alone in fields, buttons and with modifier keys', () => {
-      const input = fixture.nativeElement.querySelector('#bars-to-play') as HTMLInputElement;
+      const input = fixture.nativeElement.querySelector('.bars-input') as HTMLInputElement;
       const button = fixture.nativeElement.querySelector('.tap-btn') as HTMLButtonElement;
 
       press(' ', input);

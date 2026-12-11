@@ -1,0 +1,44 @@
+dialog {
+  width: calc(100% - 32px);
+  max-width: 480px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--ink);
+  &::backdrop { background: rgba(42, 26, 18, 0.72); }
+}
+
+.box {
+  background: var(--paper);
+  border: 2px solid var(--gold-deep);
+  border-radius: 22px;
+  padding: 24px;
+  box-shadow: 0 8px 24px rgba(42, 26, 18, 0.25);
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+h2 { margin: 0; font-family: var(--font-heading); font-weight: 600; font-size: 24px; line-height: 1.25; overflow-wrap: anywhere; }
+
+.used {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 12px 14px;
+  border-radius: 14px;
+  background: #fff1cf;
+  border: 2px solid var(--gold-deep);
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--ink-soft);
+  strong { font-size: 15px; color: var(--ink); }
+  ul { margin: 0; padding-left: 18px; }
+}
+
+.unused { margin: 0; font-size: 15px; line-height: 1.5; color: var(--ink-soft); }
+
+.buttons { display: flex; gap: 10px; justify-content: flex-end; flex-wrap: wrap; }
+.buttons button { padding: 0 20px; font-size: 15px; }
+.confirm { border-color: var(--danger); background: var(--danger); color: #fff; font-weight: 700; }
+.confirm:not(:disabled):hover { background: #7f2318; }

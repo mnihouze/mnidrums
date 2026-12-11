@@ -3,22 +3,26 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { NoopAnimationsModule } from '@angular/platform-browser/animations';
 import { MetronomeBlocksComponent, describeSettings } from './metronome-blocks.component';
 import { MetronomeComponent } from '../metronome/metronome.component';
+import { MetronomeSaveComponent } from '../metronome-save/metronome-save.component';
+import { MetronomeChainsService } from '../../services/metronome-chains.service';
 import { ptBR } from '../../i18n/pt-BR';
 import { stubAudioContext } from '../../../testing/fake-audio-context';
 
 @Component({
   // The tests set host fields directly, so it must not be OnPush (the v22 default).
   changeDetection: ChangeDetectionStrategy.Eager,
-  imports: [MetronomeComponent, MetronomeBlocksComponent],
+  imports: [MetronomeComponent, MetronomeBlocksComponent, MetronomeSaveComponent],
   template: `
-    <app-metronome #m></app-metronome>
-    <app-metronome-blocks [metronome]="m" [playingBlockId]="playingId"></app-metronome-blocks>
+    <app-metronome #m><app-metronome-save [metronome]="m" [(loadedBlockId)]="loadedId" /></app-metronome>
+    <app-metronome-blocks [metronome]="m" [playingBlockId]="playingId" [(loadedBlockId)]="loadedId"></app-metronome-blocks>
   `,
 })
 class HostComponent {
   @ViewChild(MetronomeComponent, { static: true }) metronome!: MetronomeComponent;
   @ViewChild(MetronomeBlocksComponent, { static: true }) blocks!: MetronomeBlocksComponent;
+  @ViewChild(MetronomeSaveComponent, { static: true }) save!: MetronomeSaveComponent;
   playingId: string | null = null;
+  loadedId: string | null = null;
 }
 
 describe('describeSettings', () => {
@@ -58,8 +62,8 @@ describe('MetronomeBlocksComponent', () => {
 
   function saveBlock(name: string, bpm: number): void {
     host.metronome.bpm = bpm;
-    component.newBlockName = name;
-    component.saveCurrent();
+    host.save.newName = name;
+    host.save.saveNew();
     render();
   }
 
@@ -90,56 +94,6 @@ describe('MetronomeBlocksComponent', () => {
     expect(blockItems().length).toBe(0);
   });
 
-  it('saves the current metronome settings as a named block', () => {
-    host.metronome.bpm = 140;
-    host.metronome.beatsPerBar = 3;
-    host.metronome.subdivision = 2;
-    host.metronome.accents = [];
-    host.metronome.barsToPlay = 5;
-
-    const input = el.querySelector<HTMLInputElement>('input[name="newBlockName"]')!;
-    input.value = 'Waltz';
-    input.dispatchEvent(new Event('input'));
-    el.querySelector<HTMLFormElement>('form.save-row')!.dispatchEvent(new Event('submit'));
-    render();
-
-    expect(blockNames()).toEqual(['Waltz']);
-    expect(blockItems()[0].querySelector('.block-summary')?.textContent).toBe('140 BPM · 3/4 · ♫ · 5 bars');
-    expect(el.querySelector('.count')?.textContent).toBe('1');
-    expect(component.newBlockName).toBe('');
-  });
-
-  it('explains what Replace would save right now', () => {
-    saveBlock('A', 80);
-    host.metronome.bpm = 120;
-    render();
-
-    expect(el.querySelector('.kit-hint')?.textContent).toBe(
-      'The refresh icon overwrites a block with what the metronome is set to now: 120 BPM · 4/4 · ♩ · nonstop.',
-    );
-  });
-
-  it('clears the name field even when typing and submitting happen in one change-detection pass', async () => {
-    const input = el.querySelector<HTMLInputElement>('input[name="newBlockName"]')!;
-    const form = el.querySelector<HTMLFormElement>('form.save-row')!;
-
-    // No detectChanges between typing and submitting.
-    input.value = 'First';
-    input.dispatchEvent(new Event('input'));
-    form.dispatchEvent(new Event('submit'));
-    render();
-    await fixture.whenStable();
-
-    expect(input.value).toBe('');
-
-    input.value = 'Second';
-    input.dispatchEvent(new Event('input'));
-    form.dispatchEvent(new Event('submit'));
-    render();
-
-    expect(blockNames()).toEqual(['First', 'Second']);
-  });
-
   it('Play loads a block into the metronome and starts it; pressing again stops it', () => {
     saveBlock('Slow', 60);
     saveBlock('Fast', 180);
@@ -152,6 +106,9 @@ describe('MetronomeBlocksComponent', () => {
     expect(host.metronome.isPlaying).toBe(true);
     expect(blockItems()[0].classList).toContain('playing');
     expect(blockItems()[1].classList).not.toContain('playing');
+    expect(blockItems()[0].classList).toContain('loaded');
+    expect(blockItems()[0].querySelector('.loaded-badge')?.textContent?.trim()).toBe('Loaded');
+    expect(host.loadedId).toBe(component.blocks[0].id);
 
     button(el, 'Stop Slow').click();
     render();
@@ -183,16 +140,6 @@ describe('MetronomeBlocksComponent', () => {
     expect(button(el, 'Stop B')).not.toBeNull();
   });
 
-  it('replaces a block with the current settings', () => {
-    saveBlock('A', 80);
-    host.metronome.bpm = 95;
-
-    button(el, 'Replace A with the current metronome settings').click();
-    render();
-
-    expect(blockItems()[0].querySelector('.block-summary')?.textContent).toContain('95 BPM');
-  });
-
   it('reorders blocks with the up and down icons', () => {
     saveBlock('A', 80);
     saveBlock('B', 90);
@@ -214,7 +161,6 @@ describe('MetronomeBlocksComponent', () => {
     saveBlock('Groove', 80);
     const icons = Array.from(blockItems()[0].querySelectorAll<HTMLButtonElement>('.block-actions button'));
     expect(icons.map((b) => b.title)).toEqual([
-      'Replace Groove with the current metronome settings',
       'Rename Groove',
       'Move block up',
       'Move block down',
@@ -280,26 +226,58 @@ describe('MetronomeBlocksComponent', () => {
     expect(blockNames()).toEqual(['Keep']);
   });
 
-  it('deletes a block after confirmation', () => {
+  it('asks before deleting a block that no chain uses', () => {
     saveBlock('A', 80);
     saveBlock('B', 90);
-    const confirm = vi.spyOn(window, 'confirm').mockReturnValue(true);
 
     button(el, 'Delete B').click();
     render();
 
-    expect(confirm).toHaveBeenCalledWith('Delete block "B"?');
+    const dialog = el.querySelector<HTMLElement>('app-block-delete-dialog')!;
+    expect(dialog.querySelector('h2')?.textContent).toBe('Delete “B”?');
+    expect(dialog.querySelector('.unused')?.textContent).toBe('This block is not used in any saved chain.');
+    expect(blockNames()).toEqual(['A', 'B']);
+
+    dialog.querySelector<HTMLButtonElement>('.confirm')!.click();
+    render();
+
+    expect(el.querySelector('app-block-delete-dialog')).toBeNull();
     expect(blockNames()).toEqual(['A']);
-    expect(component.activeBlockId).toBeNull();
+    expect(host.loadedId).toBeNull();
   });
 
-  it('keeps the block when deletion is cancelled', () => {
+  it('lists the chains that use the block and removes it from them', () => {
     saveBlock('A', 80);
-    vi.spyOn(window, 'confirm').mockReturnValue(false);
+    saveBlock('B', 90);
+    const [a, b] = component.blocks;
+    const chains = TestBed.inject(MetronomeChainsService);
+    chains.add('Warm-up', [a.id, b.id, a.id]);
+    chains.add('Only B', [b.id]);
 
     button(el, 'Delete A').click();
     render();
 
+    const dialog = el.querySelector<HTMLElement>('app-block-delete-dialog')!;
+    expect(dialog.querySelector('.used strong')?.textContent).toBe('This block is used in 1 saved chain:');
+    expect(Array.from(dialog.querySelectorAll('li')).map((li) => li.textContent)).toEqual(['Warm-up (3 → 1 block)']);
+    expect(dialog.querySelector('.confirm')?.textContent?.trim()).toBe('Delete and remove from chains');
+
+    dialog.querySelector<HTMLButtonElement>('.confirm')!.click();
+    render();
+
+    expect(blockNames()).toEqual(['B']);
+    expect(chains.chains.map((c) => c.blockIds)).toEqual([[b.id], [b.id]]);
+  });
+
+  it('keeps the block when deletion is cancelled', () => {
+    saveBlock('A', 80);
+
+    button(el, 'Delete A').click();
+    render();
+    el.querySelector<HTMLButtonElement>('app-block-delete-dialog .cancel')!.click();
+    render();
+
+    expect(el.querySelector('app-block-delete-dialog')).toBeNull();
     expect(blockNames()).toEqual(['A']);
   });
 

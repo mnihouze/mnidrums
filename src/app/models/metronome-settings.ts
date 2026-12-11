@@ -10,6 +10,19 @@ export interface MetronomeSettings {
   bars: number;
 }
 
+/** Whether two settings would sound the same (accents compared as sets). */
+export function sameSettings(a: MetronomeSettings, b: MetronomeSettings): boolean {
+  const accents = (s: MetronomeSettings) =>
+    [...new Set(s.accents.filter((x) => x < s.beatsPerBar))].sort((x, y) => x - y).join(',');
+  return (
+    a.bpm === b.bpm &&
+    a.beatsPerBar === b.beatsPerBar &&
+    a.subdivision === b.subdivision &&
+    a.bars === b.bars &&
+    accents(a) === accents(b)
+  );
+}
+
 /** A named, saved metronome configuration. */
 export interface MetronomeBlock {
   id: string;

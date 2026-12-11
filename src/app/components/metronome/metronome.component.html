@@ -44,19 +44,6 @@
 
   <div class="tempo-row">
     <button type="button" class="kit-pill tap-btn" (click)="tapTempo()">{{ t.tapTempo }}</button>
-    <span class="divider" aria-hidden="true"></span>
-    <div class="presets" role="group" [attr.aria-label]="t.presets">
-      @for (preset of bpmPresets; track preset) {
-        <button
-          type="button"
-          class="preset"
-          [class.selected]="bpm === preset"
-          [attr.aria-pressed]="bpm === preset"
-          [attr.aria-label]="t.setBpm(preset)"
-          (click)="onBpmChange(preset)"
-        >{{ preset }}</button>
-      }
-    </div>
   </div>
 
   <hr />
@@ -91,23 +78,24 @@
         }
       </div>
     </div>
-
-    <!-- Bars to play (optional) -->
-    <div class="option">
-      <label class="kit-label" for="bars-to-play">{{ t.playForBars }}</label>
-      <input
-        id="bars-to-play"
-        class="kit-input bars-input"
-        type="number"
-        min="1"
-        step="1"
-        [placeholder]="t.nonstopPlaceholder"
-        name="barsToPlay"
-        [(ngModel)]="barsToPlay"
-        [disabled]="isPlaying"
-      />
-    </div>
   </div>
+
+  <!-- Play for X bars (empty = nonstop) -->
+  <label class="bars-row">
+    {{ t.playFor }}
+    <input
+      class="kit-input bars-input"
+      type="number"
+      min="1"
+      step="1"
+      [placeholder]="t.nonstopPlaceholder"
+      [attr.aria-label]="t.barsAria"
+      name="barsToPlay"
+      [(ngModel)]="barsToPlay"
+      [disabled]="isPlaying"
+    />
+    {{ t.barsUnit }}
+  </label>
 
   <!-- Bar progress -->
   @if (isPlaying && barsTarget) {
@@ -128,4 +116,7 @@
     </button>
     <span class="hint shortcuts">{{ t.shortcuts }}</span>
   </div>
+
+  <!-- Extra panels, e.g. Save as block -->
+  <ng-content />
 </section>

@@ -50,23 +50,8 @@
 .bpm-row { display: flex; align-items: center; gap: 14px; }
 .step-btn { font-size: 24px; line-height: 1; }
 
-.tempo-row, .presets { display: flex; align-items: center; justify-content: center; gap: 8px; flex-wrap: wrap; }
+.tempo-row { display: flex; justify-content: center; }
 .tap-btn { padding: 0 22px; font-size: 15px; }
-.divider { width: 1px; height: 28px; background: #d8c28f; margin: 0 6px; }
-
-.preset {
-  min-width: 44px;
-  height: 44px;
-  padding: 0 14px;
-  border-radius: 999px;
-  border: 1.5px solid var(--gold-deep);
-  background: transparent;
-  font: inherit;
-  font-size: 14px;
-  color: var(--ink-soft);
-
-  &.selected { border-color: var(--ink); background: var(--gold); color: var(--ink); font-weight: 700; }
-}
 
 hr { width: 100%; margin: 0; border: 0; border-top: 1px solid var(--line); }
 
@@ -91,7 +76,8 @@ hr { width: 100%; margin: 0; border: 0; border-top: 1px solid var(--line); }
 .subdivision-btn { width: 52px; border-color: #b58a43; background: var(--chip); }
 .subdivision-btn.selected { border-color: var(--ink); background: var(--gold); }
 
-.bars-input { width: 150px; }
+.bars-row { display: flex; align-items: center; gap: 8px; font-size: 15px; }
+.bars-input { width: 72px; text-align: center; }
 
 .timer-status { display: flex; align-items: center; gap: 10px; }
 .timer-label { font-size: 13px; font-weight: 700; color: var(--ink-soft); white-space: nowrap; }
@@ -104,9 +90,8 @@ hr { width: 100%; margin: 0; border: 0; border-top: 1px solid var(--line); }
   .metronome-card { padding: 20px; gap: 20px; border-radius: 20px; }
   .bpm-number { font-size: 84px; }
   .bpm-row { gap: 10px; }
-  .divider { display: none; }
   .options { flex-direction: column; align-items: stretch; }
   .subdivisions { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); }
-  .subdivision-btn, .bars-input { width: 100%; }
+  .subdivision-btn { width: 100%; }
   .play-btn { height: 64px; font-size: 24px; }
 }

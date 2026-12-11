@@ -33,8 +33,6 @@ export class MetronomeComponent implements OnDestroy {
   bpm = 100;
   readonly minBpm = 30;
   readonly maxBpm = 260;
-  /** One-tap tempos shown under the slider. */
-  readonly bpmPresets = [60, 80, 100, 120, 140];
 
   // --- Bars / beats per bar ---
   beatsPerBar = 4;

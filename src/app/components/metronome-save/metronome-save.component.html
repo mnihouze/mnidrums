@@ -1,0 +1,36 @@
+@let t = i18n.t().blockSave;
+<hr />
+<div class="save" role="group" aria-labelledby="save-title">
+  <span id="save-title" class="kit-label">{{ t.title }}</span>
+
+  @if (loadedBlock; as block) {
+    <p class="loaded">
+      <span>{{ t.loaded }} <b>{{ block.name }}</b></span>
+      @if (modified) {
+        <span class="changed">{{ t.changed }}</span>
+      }
+    </p>
+  }
+
+  <form class="save-row" #saveForm="ngForm" (ngSubmit)="saveNew(saveForm)">
+    <input
+      class="kit-input"
+      name="newBlockName"
+      [(ngModel)]="newName"
+      maxlength="60"
+      [placeholder]="t.nameLabel"
+      [attr.aria-label]="t.nameLabel"
+    />
+    <button type="submit" class="kit-ink save-new">{{ t.saveNew }}</button>
+  </form>
+
+  @if (loadedBlock; as block) {
+    <button type="button" class="kit-pill replace" [disabled]="!modified" (click)="replaceLoaded()">
+      {{ t.replace(block.name) }}
+    </button>
+  }
+
+  @if (messageText; as text) {
+    <span class="message" role="status">{{ text }}</span>
+  }
+</div>

@@ -1,10 +1,12 @@
-import { Component, ElementRef, Input, ViewChild, inject, ChangeDetectionStrategy } from '@angular/core';
+import { Component, ElementRef, Input, ViewChild, inject, ChangeDetectionStrategy, model } from '@angular/core';
 
-import { FormsModule, NgForm } from '@angular/forms';
+import { FormsModule } from '@angular/forms';
 
 import { MetronomeComponent } from '../metronome/metronome.component';
 import { MetronomeBlock, MetronomeSettings } from '../../models/metronome-settings';
 import { MetronomeBlocksService } from '../../services/metronome-blocks.service';
+import { MetronomeChainsService } from '../../services/metronome-chains.service';
+import { BlockDeleteDialogComponent, ChainUse } from '../block-delete-dialog/block-delete-dialog.component';
 import { en, Translations } from '../../i18n/en';
 import { I18nService } from '../../i18n/i18n.service';
 
@@ -24,13 +26,14 @@ export function describeSettings(settings: MetronomeSettings, texts: SummaryText
 }
 
 /**
- * Saved metronome setups ("blocks"): save the current settings of `metronome`,
- * play them back, replace, rename, reorder and delete. Shared by the
+ * Saved metronome setups ("blocks"): play them back in `metronome` (which
+ * loads them), rename, reorder and delete. Saving lives in the metronome card
+ * (app-metronome-save). Shared by the
  * Metronome and Metronome Plus pages, which see the same list.
  */
 @Component({
     selector: 'app-metronome-blocks',
-    imports: [FormsModule],
+    imports: [FormsModule, BlockDeleteDialogComponent],
     templateUrl: './metronome-blocks.component.html',
     changeDetection: ChangeDetectionStrategy.Eager,
     styleUrl: './metronome-blocks.component.scss'
@@ -40,6 +43,8 @@ export class MetronomeBlocksComponent {
   @Input({ required: true }) metronome!: MetronomeComponent;
   /** Block currently playing in a chain; it gets a "now playing" highlight. */
   @Input() playingBlockId: string | null = null;
+  /** Block last played or saved in the metronome; shared with the save panel. */
+  readonly loadedBlockId = model<string | null>(null);
 
   /** Focuses and selects the rename field as soon as it appears. */
   @ViewChild('renameInput') set renameInput(ref: ElementRef<HTMLInputElement> | undefined) {
@@ -53,11 +58,11 @@ export class MetronomeBlocksComponent {
   }
 
   private readonly store = inject(MetronomeBlocksService);
+  private readonly chainStore = inject(MetronomeChainsService);
   protected readonly i18n = inject(I18nService);
 
-  newBlockName = '';
-  /** Block whose settings were last saved or played in the metronome. */
-  activeBlockId: string | null = null;
+  /** Block waiting for the delete confirmation. */
+  deleting: MetronomeBlock | null = null;
   /** Block currently being renamed, and the draft name. */
   editingBlockId: string | null = null;
   editingName = '';
@@ -70,27 +75,12 @@ export class MetronomeBlocksComponent {
     return describeSettings(settings, this.i18n.t().summary);
   }
 
-  /** What "Replace with current" would save, e.g. "100 BPM · 4/4 · ♩ · nonstop". */
-  get currentSummary(): string {
-    return this.summary(this.metronome.getSettings());
-  }
 
   /** Whether the block is sounding now, in a chain or on its own. */
   isPlaying(block: MetronomeBlock): boolean {
-    return block.id === this.playingBlockId || (this.metronome.isPlaying && block.id === this.activeBlockId);
+    return block.id === this.playingBlockId || (this.metronome.isPlaying && block.id === this.loadedBlockId());
   }
 
-  saveCurrent(form?: NgForm): void {
-    const block = this.store.add(this.newBlockName, this.metronome.getSettings());
-    this.activeBlockId = block.id;
-    // Reset through the form so the input is cleared even when typing and
-    // submitting land in the same (coalesced) change-detection pass.
-    if (form) {
-      form.resetForm({ newBlockName: '' });
-    } else {
-      this.newBlockName = '';
-    }
-  }
 
   /**
    * Plays the block from its first bar, or stops it if it is the one
@@ -101,19 +91,36 @@ export class MetronomeBlocksComponent {
     this.metronome.stop();
     if (wasPlaying) return;
     this.metronome.applySettings(block.settings);
-    this.activeBlockId = block.id;
+    this.loadedBlockId.set(block.id);
     this.metronome.start();
   }
 
-  overwriteBlock(block: MetronomeBlock): void {
-    this.store.updateSettings(block.id, this.metronome.getSettings());
-    this.activeBlockId = block.id;
+
+  askDelete(block: MetronomeBlock): void {
+    this.deleting = block;
   }
 
-  deleteBlock(block: MetronomeBlock): void {
-    if (!window.confirm(this.i18n.t().blocks.confirmDelete(block.name))) return;
+  /** Saved chains that use the block, with their length before and after removing it. */
+  chainsUsing(block: MetronomeBlock): ChainUse[] {
+    return this.chainStore.chains
+      .filter((c) => c.blockIds.includes(block.id))
+      .map((c) => ({
+        name: c.name,
+        before: c.blockIds.length,
+        after: c.blockIds.filter((id) => id !== block.id).length,
+      }));
+  }
+
+  /** Deletes the block waiting for confirmation and takes it out of every chain. */
+  confirmDelete(): void {
+    const block = this.deleting;
+    this.deleting = null;
+    if (!block) return;
+    for (const chain of this.chainStore.chains.filter((c) => c.blockIds.includes(block.id))) {
+      this.chainStore.updateSteps(chain.id, chain.blockIds.filter((id) => id !== block.id));
+    }
     this.store.remove(block.id);
-    if (this.activeBlockId === block.id) this.activeBlockId = null;
+    if (this.loadedBlockId() === block.id) this.loadedBlockId.set(null);
     if (this.editingBlockId === block.id) this.cancelRename();
   }
 

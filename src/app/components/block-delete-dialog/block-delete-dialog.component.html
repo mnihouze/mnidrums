@@ -1,0 +1,27 @@
+@let t = i18n.t().blocks;
+<dialog #dialog role="alertdialog" aria-labelledby="delete-title" (cancel)="onCancel($event)" (click)="onBackdrop($event)">
+  <div class="box">
+    <h2 id="delete-title">{{ t.deleteTitle(name()) }}</h2>
+
+    @if (chains().length) {
+      <div class="used">
+        <strong>{{ t.usedIn(chains().length) }}</strong>
+        <ul>
+          @for (chain of chains(); track $index) {
+            <li>{{ t.usedChain(chain.name, chain.before, chain.after) }}</li>
+          }
+        </ul>
+        <span>{{ t.removedFromChains }}</span>
+      </div>
+    } @else {
+      <p class="unused">{{ t.notUsed }}</p>
+    }
+
+    <div class="buttons">
+      <button type="button" class="kit-pill cancel" (click)="onCancel()">{{ t.cancel }}</button>
+      <button type="button" class="kit-pill confirm" (click)="confirmed.emit()">
+        {{ chains().length ? t.deleteAndRemove : t.delete }}
+      </button>
+    </div>
+  </div>
+</dialog>

@@ -27,8 +27,8 @@
 .empty-steps { margin: 0; padding: 18px 14px; border-radius: 14px; border: 2px dashed #b58a43; font-size: 14px; color: var(--ink-soft); text-align: center; }
 
 .add-row { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
-.add-row select { flex: 1 1 260px; width: auto; padding: 0 12px; font-size: 15px; }
-.add-btn { height: 48px; border-radius: 999px; padding: 0 20px 0 16px; }
+.add-row select { flex: 1 1 260px; width: auto; }
+.add-btn { min-height: 36px; border-radius: 999px; padding: 0 20px 0 16px; }
 
 .total { padding: 14px 16px; border-radius: 14px; background: #fff3d6; border: 1px solid var(--gold-deep); }
 .total-text { display: flex; flex-direction: column; gap: 2px; font-size: 16px; font-weight: 500; }

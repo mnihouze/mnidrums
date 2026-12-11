@@ -9,9 +9,11 @@
   </div>
 
   <div class="kit-columns">
-    <app-metronome #metronome (stopped)="saveSettings()"></app-metronome>
+    <app-metronome #metronome (stopped)="saveSettings()">
+      <app-metronome-save [metronome]="metronome" [(loadedBlockId)]="loadedBlockId" />
+    </app-metronome>
     <div class="kit-side">
-      <app-metronome-blocks [metronome]="metronome"></app-metronome-blocks>
+      <app-metronome-blocks [metronome]="metronome" [(loadedBlockId)]="loadedBlockId"></app-metronome-blocks>
     </div>
   </div>
 </section>

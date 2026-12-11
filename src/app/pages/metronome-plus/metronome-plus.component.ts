@@ -3,6 +3,7 @@ import { Component, ViewChild, inject, ChangeDetectionStrategy } from '@angular/
 import { MetronomeComponent, MetronomeStopReason } from '../../components/metronome/metronome.component';
 import { MetronomeBlocksComponent } from '../../components/metronome-blocks/metronome-blocks.component';
 import { MetronomeChainsComponent } from '../../components/metronome-chains/metronome-chains.component';
+import { MetronomeSaveComponent } from '../../components/metronome-save/metronome-save.component';
 import { SyncStatusComponent } from '../../components/sync-status/sync-status.component';
 import { MetronomeBlock, MetronomeChain } from '../../models/metronome-settings';
 import { resolveSteps } from '../../models/chain-utils';
@@ -22,6 +23,7 @@ import { I18nService } from '../../i18n/i18n.service';
     MetronomeComponent,
     MetronomeBlocksComponent,
     MetronomeChainsComponent,
+    MetronomeSaveComponent,
     SyncStatusComponent
 ],
     templateUrl: './metronome-plus.component.html',
@@ -35,6 +37,8 @@ export class MetronomePlusComponent {
   private readonly chainStore = inject(MetronomeChainsService);
   protected readonly i18n = inject(I18nService);
 
+  /** Block last played or saved in the metronome (shared by the save panel and the blocks list). */
+  loadedBlockId: string | null = null;
   /** Chain being played or paused, or null when none is. */
   activeChainId: string | null = null;
   /** True while a chain is paused (the metronome is stopped, the position kept). */
@@ -188,6 +192,7 @@ export class MetronomePlusComponent {
     }
     this.currentStep = index;
     this.currentBlockId = block.id;
+    this.loadedBlockId = block.id;
     this.haltMetronome();
     this.metronome.applySettings(block.settings);
     this.metronome.start();
