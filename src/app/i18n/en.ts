@@ -54,13 +54,13 @@ export const en = {
       `Welcome to ${site}. By using our platform, tools and study materials, you agree to the terms described below.`,
     sourceCode: {
       title: '1. Source Code and Tools (Metronome and Features)',
-      body: 'The source code behind the tools on this site (including the metronome) was developed in the open. It is licensed under the MIT License. You are free to use, copy and modify the code, as long as you keep the original credits.',
+      body: 'The source code behind the tools on this site (including the metronome) was developed in the open and is licensed under the Apache License 2.0. You are free to use, copy and modify the code, including for commercial purposes, as long as you keep the original credits and the license notice. This license covers the source code only: it does not apply to the exercises, teaching materials, texts and images on this site, nor to the site’s name and brand.',
     },
     materials: {
       title: '2. Teaching Materials and Partner Content',
       partnerTitle: 'Partner School Materials',
       partnerBody: (school: string) =>
-        `Exercises and methods identified as authored by ${school} are the exclusive property of that institution and are used with its express permission.`,
+        `Exercises and methods identified as authored by ${school} are the exclusive property of that institution, with all rights reserved, and are used on this site with its express permission. Copying, redistributing or using these materials for commercial purposes without permission from ${school} is prohibited.`,
       methodsTitle: 'Technical Exercises and Established Methods',
       methodsBody:
         'Rhythmic and sticking patterns (such as variations based on traditional methods like Stick Control) and standalone technical exercises are presented purely for teaching and demonstration. This site does not distribute full copies of books protected by copyright.',

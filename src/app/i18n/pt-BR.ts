@@ -51,13 +51,13 @@ export const ptBR: Translations = {
       `Bem-vindo ao ${site}. Ao utilizar nossa plataforma, ferramentas e materiais de estudo, você concorda com os termos descritos abaixo.`,
     sourceCode: {
       title: '1. Código-Fonte e Ferramentas (Metrônomo e Recursos)',
-      body: 'O código-fonte que move as ferramentas deste site (incluindo o metrônomo) foi desenvolvido de forma aberta. Ele é licenciado sob a Licença MIT. Você é livre para usar, copiar e modificar o código, desde que mantenha os créditos originais.',
+      body: 'O código-fonte que move as ferramentas deste site (incluindo o metrônomo) foi desenvolvido de forma aberta e é licenciado sob a Licença Apache 2.0. Você é livre para usar, copiar e modificar o código, inclusive para fins comerciais, desde que mantenha os créditos originais e o aviso da licença. Essa licença vale apenas para o código-fonte: não se aplica aos exercícios, materiais didáticos, textos e imagens do site, nem ao nome e à marca do site.',
     },
     materials: {
       title: '2. Materiais Didáticos e Conteúdo Parceiro',
       partnerTitle: 'Materiais da Escola Parceira',
       partnerBody: (school: string) =>
-        `Os exercícios e métodos identificados como de autoria da ${school} são de propriedade exclusiva da referida instituição e utilizados sob autorização expressa.`,
+        `Os exercícios e métodos identificados como de autoria da ${school} são de propriedade exclusiva da referida instituição, com todos os direitos reservados, e utilizados neste site sob autorização expressa. É proibido copiar, redistribuir ou usar esses materiais para fins comerciais sem autorização da ${school}.`,
       methodsTitle: 'Exercícios Técnicos e Métodos Consagrados',
       methodsBody:
         'Padrões rítmicos, de manulação (como variações baseadas em métodos tradicionais como Stick Control) e exercícios técnicos avulsos são apresentados de forma puramente didática e demonstrativa. Este site não distribui cópias integrais de livros protegidos por direitos autorais vigentes.',
