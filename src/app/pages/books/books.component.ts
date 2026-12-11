@@ -6,15 +6,18 @@ import { AccountService } from '../../account/account.service';
 import { ContentService } from '../../content/content.service';
 import { Book } from '../../content/content.types';
 import { PdfCoverService } from '../../services/pdf-cover.service';
+import { BookViewerComponent } from './book-viewer.component';
 
 /**
  * Books: PDFs open to everyone, plus a "Teacher library" that only teachers
  * see. The list comes from Firestore (`books`); PDFs in Storage `teachers/`
- * can't be downloaded by anyone else, even with the link.
+ * can't be downloaded by anyone else, even with the link. "View" opens the
+ * book window. A book open to everyone may be a sample with a full edition
+ * for teachers (`teacherPdf`): teachers then read and download the full one.
  */
 @Component({
   selector: 'app-books',
-  imports: [NgTemplateOutlet],
+  imports: [NgTemplateOutlet, BookViewerComponent],
   templateUrl: './books.component.html',
   changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './books.component.scss',
@@ -27,7 +30,10 @@ export class BooksComponent {
 
   query = '';
 
-  /** Download link of each book, by id: a URL, or 'error' when Storage refused or lacks the file. */
+  /** The book open in the book window. */
+  readonly viewing = signal<Book | null>(null);
+
+  /** Link of each book's PDF for this person, by id: a URL, or 'error' when Storage refused or lacks the file. */
   readonly links = signal<Record<string, string>>({});
   /** First page of each book's PDF, by id, for books without a cover image ('' while drawing). */
   readonly covers = signal<Record<string, string>>({});
@@ -37,10 +43,11 @@ export class BooksComponent {
     // away and isn't taken for a popup.
     effect(() => {
       const books = this.content.books();
+      const teacher = this.account.isTeacher();
       this.links.set({});
       for (const book of books) {
         this.content
-          .fileUrl(book.pdfPath)
+          .fileUrl(this.path(book, teacher))
           .catch(() => 'error')
           .then((url) => {
             if (this.content.books() === books) this.links.update((links) => ({ ...links, [book.id]: url }));
@@ -55,7 +62,7 @@ export class BooksComponent {
         const url = this.link(book);
         if (book.coverPath || !url || book.id in known) continue;
         this.covers.update((covers) => ({ ...covers, [book.id]: '' }));
-        this.pdfCovers.cover(book.pdfPath, url).then((image) => {
+        this.pdfCovers.cover(this.path(book), url).then((image) => {
           if (image) this.covers.update((covers) => ({ ...covers, [book.id]: image }));
         });
       }
@@ -71,7 +78,17 @@ export class BooksComponent {
     return this.account.isTeacher() ? this.matching('teacher') : [];
   }
 
-  /** Where "Download PDF" points; null while the link is loading or failed. */
+  /** Whether this person gets the whole book: teachers when there is a teacher edition, else everyone unless it's a sample. */
+  isFull(book: Book): boolean {
+    return (this.account.isTeacher() && !!book.teacherPdfPath) || !book.sample;
+  }
+
+  /** The PDF this person reads: the teacher edition for teachers, if any. */
+  private path(book: Book, teacher = this.account.isTeacher()): string {
+    return (teacher && book.teacherPdfPath) || book.pdfPath;
+  }
+
+  /** Link to the PDF this person reads; null while the link is loading or failed. */
   link(book: Book): string | null {
     const url = this.links()[book.id];
     return url && url !== 'error' ? url : null;

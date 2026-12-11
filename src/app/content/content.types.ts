@@ -24,11 +24,14 @@ import { LocalizedText } from '../i18n/i18n.service';
  *   order        number
  *   access       string   "everyone" or "teacher"
  *   title        string
+ *   author       string   optional
  *   description  map      { pt, en }
  *   pdf          string   file path, e.g. "teachers/book.pdf" or "public/book.pdf"
+ *   teacherPdf   string   optional: the full book for teachers ("teachers/book.pdf"),
+ *                         when `pdf` is a sample open to everyone
  *   cover        string   optional image path; without it the PDF's first page is used
  *   sample       boolean  optional: the PDF is only a sample (shows "Buy the book")
- *   buyUrl       string   optional
+ *   buyUrl       string   optional: link to buy the book (printed or complete)
  *
  * Storage folders: "public/" for files everyone may open, "teachers/" for
  * teacher files (the Storage rules only serve them to teachers).
@@ -93,8 +96,11 @@ export interface Book {
   order: number;
   access: Access;
   title: string;
+  author?: string;
   description: LocalizedText;
   pdfPath: FilePath;
+  /** The full book, for teachers, when `pdfPath` is a sample (Storage `teachers/`). */
+  teacherPdfPath?: FilePath;
   /** Cover image; without it, the PDF's first page is used. */
   coverPath?: FilePath;
   /** The PDF is only a sample of the book ("Sample" label + "Buy the book"). */

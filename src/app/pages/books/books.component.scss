@@ -35,7 +35,10 @@
 
 .book-body { min-width: 0; flex: 1; align-self: stretch; display: flex; flex-direction: column; gap: 10px; }
 .card-tags { display: flex; flex-wrap: wrap; gap: 8px; }
-.tag-sample { padding: 2.5px 12px; border-radius: 999px; background: #fff1cf; border: 1.5px solid var(--gold-deep); color: var(--ink-soft); font-size: 13px; font-weight: 700; }
+.tag-sample, .tag-full { padding: 4px 12px; border-radius: 999px; font-size: 13px; font-weight: 700; }
+.tag-sample { padding: 2.5px 12px; background: #fff1cf; border: 1.5px solid var(--gold-deep); color: var(--ink-soft); }
+.tag-full { background: var(--ink); color: var(--gold); }
+button.open-btn { border: 0; font-family: inherit; cursor: pointer; }
 h3 { margin: 0; font-family: var(--font-heading); font-weight: 600; font-size: 26px; line-height: 1.2; }
 .desc { margin: 0; font-size: 16px; line-height: 1.45; color: var(--ink-soft); }
 .actions { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-top: auto; padding-top: 6px; }

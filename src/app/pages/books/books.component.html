@@ -64,10 +64,13 @@
   }
 </section>
 
+@if (viewing(); as book) {
+  <app-book-viewer [book]="book" [full]="isFull(book)" [url]="link(book)" [failed]="failed(book)" (closed)="viewing.set(null)" />
+}
+
 <ng-template #card let-book>
   @let l10n = i18n.t().library.books;
   @let shared = i18n.t().library.lessons;
-  @let href = link(book);
   <article class="book-card">
     @let coverImage = cover(book);
     @if (coverImage) {
@@ -91,7 +94,9 @@
         } @else {
           <span class="tag-everyone">{{ shared.everyone }}</span>
         }
-        @if (book.sample) {
+        @if (isFull(book)) {
+          <span class="tag-full">{{ l10n.fullBook }}</span>
+        } @else {
           <span class="tag-sample">{{ l10n.sample }}</span>
         }
       </div>
@@ -101,17 +106,10 @@
         <p class="kit-hint" role="alert">{{ shared.fileError }}</p>
       }
       <div class="actions">
-        @if (href) {
-          <a class="open-btn" [href]="href" target="_blank" rel="noopener" download [attr.aria-label]="l10n.downloadNamed(book.title)">
-            <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11"/><path d="M7 11l5 5 5-5"/><path d="M5 20h14"/></svg>
-            {{ l10n.downloadPdf }}
-          </a>
-        } @else if (!failed(book)) {
-          <span class="kit-hint" role="status">{{ shared.fileLoading }}</span>
-        }
-        @if (book.sample && book.buyUrl) {
-          <a class="outline-btn dark" [href]="book.buyUrl" target="_blank" rel="noopener">{{ shared.buyBook }}</a>
-        }
+        <button type="button" class="open-btn" [attr.aria-label]="l10n.viewNamed(book.title)" (click)="viewing.set(book)">
+          <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>
+          {{ l10n.view }}
+        </button>
       </div>
     </div>
   </article>

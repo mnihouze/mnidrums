@@ -16,6 +16,8 @@ const BOOKS: Record<string, Record<string, unknown>> = {
     pdf: 'assets/books/open.pdf',
     sample: true,
     buyUrl: 'https://shop.example.test/open',
+    author: 'A. Author',
+    teacherPdf: 'teachers/open-full.pdf',
   },
   guide: {
     order: 2,
@@ -37,7 +39,8 @@ describe('BooksComponent', () => {
   let fixture: ComponentFixture<BooksComponent>;
   let el: HTMLElement;
   let client: FakeFirebaseClient;
-  let covers: { cover: ReturnType<typeof vi.fn> };
+  let covers: { cover: ReturnType<typeof vi.fn>; open: ReturnType<typeof vi.fn> };
+  let render: ReturnType<typeof vi.fn>;
 
   const settle = async () => {
     for (let i = 0; i < 4; i++) {
@@ -53,9 +56,14 @@ describe('BooksComponent', () => {
   beforeEach(async () => {
     localStorage.clear();
     client = new FakeFirebaseClient();
-    covers = { cover: vi.fn((path: string) => Promise.resolve(path === 'teachers/missing.pdf' ? null : `data:image/jpeg;cover-of-${path}`)) };
+    render = vi.fn(() => Promise.resolve());
+    covers = {
+      open: vi.fn(() => Promise.resolve({ pages: 3, render, destroy: () => Promise.resolve() })),
+      cover: vi.fn((path: string) => Promise.resolve(path === 'teachers/missing.pdf' ? null : `data:image/jpeg;cover-of-${path}`)),
+    };
     for (const [id, data] of Object.entries(BOOKS)) client.content.books.set(id, data);
     client.files.add('teachers/guide.pdf');
+    client.files.add('teachers/open-full.pdf');
     TestBed.configureTestingModule({
       imports: [BooksComponent],
       providers: [
@@ -71,13 +79,34 @@ describe('BooksComponent', () => {
 
   afterEach(() => localStorage.clear());
 
-  it('shows open books to everyone, with download and buy links, and no teacher library', () => {
+  const view = async (title: string) => {
+    card(title).querySelector<HTMLButtonElement>('.open-btn')!.click();
+    await settle();
+    return el.querySelector<HTMLElement>('dialog.viewer')!;
+  };
+
+  it('shows open books to everyone, a sample with "Buy the book" in its window, and no teacher library', async () => {
     expect(titles('books-title')).toEqual(['Open Method']);
     const open = card('Open Method');
-    expect(open.querySelector('.open-btn')?.getAttribute('href')).toBe('assets/books/open.pdf');
     expect(open.querySelector('.tag-sample')?.textContent?.trim()).toBe('Sample');
-    expect(open.querySelector('.outline-btn')?.getAttribute('href')).toBe('https://shop.example.test/open');
 
+    const dialog = await view('Open Method');
+    expect(dialog.querySelector('h2')?.textContent?.trim()).toBe('Open Method');
+    expect(covers.open).toHaveBeenCalledWith('assets/books/open.pdf');
+    expect(dialog.textContent).toContain('Page 1 of 3');
+    expect(dialog.textContent).toContain('A. Author');
+    expect(dialog.textContent).toContain('This is a sample only.');
+    expect(dialog.querySelector('.buy')?.getAttribute('href')).toBe('https://shop.example.test/open');
+    expect(dialog.querySelector('.download')).toBeNull();
+
+    dialog.querySelector<HTMLButtonElement>('[aria-label="Next page"]')!.click();
+    await settle();
+    expect(dialog.textContent).toContain('Page 2 of 3');
+    expect(render).toHaveBeenLastCalledWith(2, expect.any(HTMLCanvasElement), expect.any(Number));
+
+    [...dialog.querySelectorAll('button')].find((b) => b.textContent?.trim() === 'Close')!.click();
+    await settle();
+    expect(el.querySelector('dialog.viewer')).toBeNull();
     expect(el.querySelector('[aria-labelledby="library-title"]')).toBeNull();
     expect(el.textContent).not.toContain('Teaching Guide');
   });
@@ -96,16 +125,37 @@ describe('BooksComponent', () => {
 
     expect(el.querySelector('.teacher-banner')).not.toBeNull();
     expect(titles('library-title')).toEqual(['Teaching Guide', 'Missing Guide']);
-    expect(card('Teaching Guide').querySelector('.open-btn')?.getAttribute('href')).toBe(
-      'https://storage.example.test/teachers/guide.pdf',
-    );
+    const guide = await view('Teaching Guide');
+    expect(guide.querySelector('.tag-full')?.textContent?.trim()).toBe('Full book');
+    expect(guide.querySelector('.download')?.getAttribute('href')).toBe('https://storage.example.test/teachers/guide.pdf');
+    expect(guide.querySelector('.buy')).toBeNull();
+    guide.querySelector<HTMLButtonElement>('[aria-label="Close"]')!.click();
+    await settle();
+
     // A file missing from Storage shows an error instead of a broken link.
-    expect(card('Missing Guide').querySelector('.open-btn')).toBeNull();
     expect(card('Missing Guide').querySelector('[role="alert"]')).not.toBeNull();
+    const missing = await view('Missing Guide');
+    expect(missing.querySelector('.download')).toBeNull();
+    expect(missing.querySelector('.sheet [role="alert"]')).not.toBeNull();
+    missing.querySelector<HTMLButtonElement>('[aria-label="Close"]')!.click();
+    await settle();
 
     await account.signOut();
     await settle();
     expect(el.querySelector('[aria-labelledby="library-title"]')).toBeNull();
+  });
+
+  it('gives teachers the full edition of a sample book, with "Buy the printed book"', async () => {
+    client.teachers.add(TEST_USER.email);
+    await TestBed.inject(AccountService).signIn();
+    await settle();
+
+    expect(card('Open Method').querySelector('.tag-full')?.textContent?.trim()).toBe('Full book');
+    const dialog = await view('Open Method');
+    expect(covers.open).toHaveBeenCalledWith('https://storage.example.test/teachers/open-full.pdf');
+    expect(dialog.querySelector('.download')?.getAttribute('href')).toBe('https://storage.example.test/teachers/open-full.pdf');
+    expect(dialog.querySelector('.buy')?.textContent?.trim()).toBe('Buy the printed book');
+    expect(dialog.textContent).not.toContain('This is a sample only.');
   });
 
   it('searches titles and descriptions', async () => {
