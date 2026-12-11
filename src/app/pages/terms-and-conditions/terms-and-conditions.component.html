@@ -35,7 +35,7 @@
   <article class="terms-section card">
     <h2>{{ t.takedown.title }}</h2>
     <p>{{ t.takedown.body }}</p>
-    <p>{{ t.takedown.emailLabel }} <span class="placeholder">{{ t.takedown.emailPlaceholder }}</span></p>
+    <p>{{ t.takedown.emailLabel }} <a [href]="'mailto:' + CONTACT_EMAIL">{{ CONTACT_EMAIL }}</a></p>
     <p>{{ t.takedown.response }}</p>
   </article>
 

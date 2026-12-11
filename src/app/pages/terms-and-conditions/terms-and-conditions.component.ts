@@ -1,5 +1,5 @@
 import { Component, ChangeDetectionStrategy, inject } from '@angular/core';
-import { SCHOOL_NAME, SITE_NAME } from '../../site-config';
+import { CONTACT_EMAIL, SCHOOL_NAME, SITE_NAME } from '../../site-config';
 import { I18nService } from '../../i18n/i18n.service';
 
 @Component({
@@ -14,4 +14,5 @@ export class TermsAndConditionsComponent {
 
   SCHOOL_NAME = SCHOOL_NAME;
   SITE_NAME = SITE_NAME;
+  CONTACT_EMAIL = CONTACT_EMAIL;
 }

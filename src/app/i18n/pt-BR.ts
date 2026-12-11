@@ -73,15 +73,14 @@ export const ptBR: Translations = {
       title: '4. Notificação de Violação de Direitos Autorais (Take-Down)',
       body: 'Nós respeitamos os direitos de propriedade intelectual de terceiros. Se você for o detentor dos direitos autorais de qualquer material (partitura, exercício ou imagem) presente neste site e não deseja que ele seja compartilhado aqui, por favor, entre em contato conosco imediatamente.',
       emailLabel: 'E-mail para remoção de conteúdo:',
-      emailPlaceholder: '[e-mail de contato]',
       response: 'O conteúdo sinalizado será analisado e removido em até 48 horas úteis após a confirmação de propriedade.',
     },
     account: {
       title: '5. Conta e Dados',
-      body: 'Entrar com o Google é opcional. Se você entrar, guardamos seu nome, e-mail e foto de perfil, junto com seus blocos, sequências, última configuração do metrônomo e idioma escolhido, no Google Firebase, para que fiquem disponíveis em qualquer aparelho. Sem login, esses dados ficam apenas no seu navegador.',
+      body: 'Entrar na sua conta é opcional. Se você entrar, guardamos seu nome, e-mail e foto de perfil, junto com seus blocos, sequências, última configuração do metrônomo e idioma escolhido, em um serviço seguro de armazenamento em nuvem, para que fiquem disponíveis em qualquer aparelho. Sem login, esses dados ficam apenas no seu navegador.',
       deletion: 'Para excluir os dados da sua conta, envie um pedido para o e-mail da seção 4.',
     },
-    updated: 'Última atualização: 09 de dezembro de 2026',
+    updated: 'Última atualização: 11 de dezembro de 2026',
   },
 
 
