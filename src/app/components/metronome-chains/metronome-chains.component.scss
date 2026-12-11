@@ -2,6 +2,8 @@
 
 .chains-header { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
 
+.chain-list { display: flex; flex-direction: column; gap: 14px; }
+
 .chain-item {
   display: flex;
   flex-direction: column;
@@ -40,9 +42,24 @@
 .stroke { fill: none; stroke: var(--ink); stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
 .stroke.danger { stroke: var(--danger); }
 
+// Drag handle: phones only, where it replaces the up/down arrows.
+.drag-handle { display: none; flex: none; width: 36px; height: 44px; padding: 0; border: 0; background: transparent; align-items: center; justify-content: center; cursor: grab; touch-action: none; svg { fill: #8a5f14; } }
+.cdk-drag-preview { box-shadow: 0 8px 24px rgba(42, 26, 18, 0.25); }
+.cdk-drag-placeholder { opacity: 0.35; }
+.cdk-drag-animating, .cdk-drop-list-dragging .cdk-drag:not(.cdk-drag-placeholder) { transition: transform 0.2s ease; }
+
 @media (max-width: 720px) {
-  .chain-row { flex-wrap: wrap; }
-  .chain-main { flex-basis: calc(100% - 56px); }
-  .chain-actions { margin-left: auto; }
-  .chain-steps, .now-playing { padding-left: 0; }
+  .chain-list { gap: 8px; }
+  .chain-item { gap: 8px; padding: 10px 10px 10px 4px; }
+  .chain-row { gap: 6px; }
+  .drag-handle { display: inline-flex; }
+  .chain-main { margin-left: 4px; }
+  .chain-name { font-size: 16px; }
+  .chain-actions .kit-icon { width: 36px; }
+  .up-btn, .down-btn { display: none; }
+  .chain-steps, .now-playing { padding-left: 6px; }
+  // The chain's blocks as chips.
+  .chain-steps { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; }
+  .chain-steps > span:not(.arrow) { padding: 4px 10px; border-radius: 999px; background: var(--chip); }
+  .chain-steps .arrow { white-space: normal; }
 }

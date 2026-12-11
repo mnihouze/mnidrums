@@ -12,11 +12,23 @@
     </p>
   }
 
+  <div class="chain-list" cdkDropList (cdkDropListDropped)="onDrop($event)">
   @for (chain of chains; track trackById(i, chain); let i = $index; let first = $first; let last = $last) {
     @let steps = stepsOf(chain);
     @let active = isActive(chain);
-    <article class="chain-item" [class.playing]="active" [attr.aria-label]="chain.name">
+    <article class="chain-item" [class.playing]="active" [attr.aria-label]="chain.name" cdkDrag cdkDragLockAxis="y">
       <div class="chain-row">
+        <button
+          type="button"
+          class="drag-handle"
+          cdkDragHandle
+          [attr.aria-label]="t.dragNamed(chain.name)"
+          [title]="t.dragNamed(chain.name)"
+          (keydown.arrowup)="moveChain(i, -1); $event.preventDefault()"
+          (keydown.arrowdown)="moveChain(i, 1); $event.preventDefault()"
+        >
+          <svg width="16" height="22" viewBox="0 0 16 22" aria-hidden="true"><circle cx="4.5" cy="4" r="1.8"/><circle cx="11.5" cy="4" r="1.8"/><circle cx="4.5" cy="11" r="1.8"/><circle cx="11.5" cy="11" r="1.8"/><circle cx="4.5" cy="18" r="1.8"/><circle cx="11.5" cy="18" r="1.8"/></svg>
+        </button>
         <button
           type="button"
           class="kit-round play-chain-btn"
@@ -84,4 +96,5 @@
       }
     </article>
   }
+  </div>
 </section>

@@ -1,5 +1,6 @@
 import { Component, EventEmitter, Input, Output, inject, ChangeDetectionStrategy } from '@angular/core';
 import { Dialog } from '@angular/cdk/dialog';
+import { CdkDragDrop, DragDropModule } from '@angular/cdk/drag-drop';
 
 import { MetronomeBlock, MetronomeChain } from '../../models/metronome-settings';
 import { describeSequence, resolveSteps } from '../../models/chain-utils';
@@ -15,7 +16,7 @@ import { ChainEditorComponent, ChainEditorData } from '../chain-editor/chain-edi
  */
 @Component({
     selector: 'app-metronome-chains',
-    imports: [],
+    imports: [DragDropModule],
     templateUrl: './metronome-chains.component.html',
     changeDetection: ChangeDetectionStrategy.Eager,
     styleUrl: './metronome-chains.component.scss'
@@ -85,6 +86,11 @@ export class MetronomeChainsComponent {
 
   moveChain(index: number, delta: number): void {
     this.chainStore.move(index, index + delta);
+  }
+
+  /** Drop from the drag handle (phones). */
+  onDrop(event: CdkDragDrop<unknown>): void {
+    this.chainStore.move(event.previousIndex, event.currentIndex);
   }
 
   deleteChain(chain: MetronomeChain): void {

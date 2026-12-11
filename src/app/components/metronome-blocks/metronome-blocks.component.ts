@@ -1,6 +1,7 @@
 import { Component, ElementRef, Input, ViewChild, inject, ChangeDetectionStrategy, model } from '@angular/core';
 
 import { FormsModule } from '@angular/forms';
+import { CdkDragDrop, DragDropModule } from '@angular/cdk/drag-drop';
 
 import { MetronomeComponent } from '../metronome/metronome.component';
 import { MetronomeBlock, MetronomeSettings } from '../../models/metronome-settings';
@@ -33,7 +34,7 @@ export function describeSettings(settings: MetronomeSettings, texts: SummaryText
  */
 @Component({
     selector: 'app-metronome-blocks',
-    imports: [FormsModule, BlockDeleteDialogComponent],
+    imports: [FormsModule, DragDropModule, BlockDeleteDialogComponent],
     templateUrl: './metronome-blocks.component.html',
     changeDetection: ChangeDetectionStrategy.Eager,
     styleUrl: './metronome-blocks.component.scss'
@@ -127,6 +128,11 @@ export class MetronomeBlocksComponent {
   /** Moves the block at `index` one place up (-1) or down (+1). */
   moveBlock(index: number, delta: -1 | 1): void {
     this.store.move(index, index + delta);
+  }
+
+  /** Drop from the drag handle (phones). */
+  onDrop(event: CdkDragDrop<unknown>): void {
+    this.store.move(event.previousIndex, event.currentIndex);
   }
 
   startRename(block: MetronomeBlock): void {

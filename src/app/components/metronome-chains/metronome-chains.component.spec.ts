@@ -166,4 +166,21 @@ describe('MetronomeChainsComponent', () => {
     render();
     expect(chains.chains.map((c) => c.name)).toEqual(['A']);
   });
+
+  it('reorders chains with the drag handle (phones), by dragging or with the arrow keys', () => {
+    addBlocks();
+    ['A', 'B', 'C'].forEach((n) => chains.add(n, [ids['Groove']]));
+    render();
+
+    const handle = byLabel('Drag to reorder A');
+    expect(handle.classList).toContain('cdk-drag-handle');
+
+    component.onDrop({ previousIndex: 0, currentIndex: 2 } as never);
+    render();
+    expect(chains.chains.map((c) => c.name)).toEqual(['B', 'C', 'A']);
+
+    byLabel('Drag to reorder A').dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowUp' }));
+    render();
+    expect(chains.chains.map((c) => c.name)).toEqual(['B', 'A', 'C']);
+  });
 });
