@@ -173,7 +173,7 @@ export const en = {
       format: 'Format',
       includes: 'Includes',
       access: 'Access',
-      fullNote: 'Complete book. Read it here or download the PDF.',
+      fullNote: 'Complete book. Free to read and download.',
       sampleNote: 'This is a sample only. The complete book is sold separately.',
       buyPrinted: 'Buy the printed book',
       close: 'Close',

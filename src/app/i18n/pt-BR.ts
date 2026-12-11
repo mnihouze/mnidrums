@@ -170,7 +170,7 @@ export const ptBR: Translations = {
       format: 'Formato',
       includes: 'Inclui',
       access: 'Acesso',
-      fullNote: 'Livro completo. Leia aqui ou baixe o PDF.',
+      fullNote: 'Livro completo. Livre para ler e baixar.',
       sampleNote: 'Esta é só uma amostra. O livro completo é vendido separadamente.',
       buyPrinted: 'Comprar o livro impresso',
       close: 'Fechar',

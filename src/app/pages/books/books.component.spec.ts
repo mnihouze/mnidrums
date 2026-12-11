@@ -17,7 +17,14 @@ const BOOKS: Record<string, Record<string, unknown>> = {
     sample: true,
     buyUrl: 'https://shop.example.test/open',
     author: 'A. Author',
-    teacherPdf: 'teachers/open-full.pdf',
+  },
+  openFull: {
+    order: 4,
+    access: 'teacher',
+    title: 'Open Method (full)',
+    description: { en: 'The full book, for teachers.', pt: 'O livro completo, para professores.' },
+    pdf: 'teachers/open-full.pdf',
+    buyUrl: 'https://shop.example.test/open',
   },
   guide: {
     order: 2,
@@ -124,7 +131,7 @@ describe('BooksComponent', () => {
     await settle();
 
     expect(el.querySelector('.teacher-banner')).not.toBeNull();
-    expect(titles('library-title')).toEqual(['Teaching Guide', 'Missing Guide']);
+    expect(titles('library-title')).toEqual(['Teaching Guide', 'Missing Guide', 'Open Method (full)']);
     const guide = await view('Teaching Guide');
     expect(guide.querySelector('.tag-full')?.textContent?.trim()).toBe('Full book');
     expect(guide.querySelector('.download')?.getAttribute('href')).toBe('https://storage.example.test/teachers/guide.pdf');
@@ -145,17 +152,18 @@ describe('BooksComponent', () => {
     expect(el.querySelector('[aria-labelledby="library-title"]')).toBeNull();
   });
 
-  it('gives teachers the full edition of a sample book, with "Buy the printed book"', async () => {
+  it('shows teachers the same sample in Books, and the full edition in their library', async () => {
     client.teachers.add(TEST_USER.email);
     await TestBed.inject(AccountService).signIn();
     await settle();
 
-    expect(card('Open Method').querySelector('.tag-full')?.textContent?.trim()).toBe('Full book');
-    const dialog = await view('Open Method');
-    expect(covers.open).toHaveBeenCalledWith('https://storage.example.test/teachers/open-full.pdf');
+    expect(card('Open Method').querySelector('.tag-sample')?.textContent?.trim()).toBe('Sample');
+    expect(titles('library-title')).toContain('Open Method (full)');
+    const dialog = await view('Open Method (full)');
+    expect(dialog.querySelector('.tag-full')?.textContent?.trim()).toBe('Full book');
     expect(dialog.querySelector('.download')?.getAttribute('href')).toBe('https://storage.example.test/teachers/open-full.pdf');
     expect(dialog.querySelector('.buy')?.textContent?.trim()).toBe('Buy the printed book');
-    expect(dialog.textContent).not.toContain('This is a sample only.');
+    expect(dialog.textContent).toContain('Complete book. Free to read and download.');
   });
 
   it('searches titles and descriptions', async () => {

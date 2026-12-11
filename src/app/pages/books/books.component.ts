@@ -12,8 +12,8 @@ import { BookViewerComponent } from './book-viewer.component';
  * Books: PDFs open to everyone, plus a "Teacher library" that only teachers
  * see. The list comes from Firestore (`books`); PDFs in Storage `teachers/`
  * can't be downloaded by anyone else, even with the link. "View" opens the
- * book window. A book open to everyone may be a sample with a full edition
- * for teachers (`teacherPdf`): teachers then read and download the full one.
+ * book window. Everyone, teachers included, sees the same "Books" section;
+ * full teacher editions are separate items in the Teacher library.
  */
 @Component({
   selector: 'app-books',
@@ -43,11 +43,10 @@ export class BooksComponent {
     // away and isn't taken for a popup.
     effect(() => {
       const books = this.content.books();
-      const teacher = this.account.isTeacher();
       this.links.set({});
       for (const book of books) {
         this.content
-          .fileUrl(this.path(book, teacher))
+          .fileUrl(book.pdfPath)
           .catch(() => 'error')
           .then((url) => {
             if (this.content.books() === books) this.links.update((links) => ({ ...links, [book.id]: url }));
@@ -62,7 +61,7 @@ export class BooksComponent {
         const url = this.link(book);
         if (book.coverPath || !url || book.id in known) continue;
         this.covers.update((covers) => ({ ...covers, [book.id]: '' }));
-        this.pdfCovers.cover(this.path(book), url).then((image) => {
+        this.pdfCovers.cover(book.pdfPath, url).then((image) => {
           if (image) this.covers.update((covers) => ({ ...covers, [book.id]: image }));
         });
       }
@@ -78,17 +77,12 @@ export class BooksComponent {
     return this.account.isTeacher() ? this.matching('teacher') : [];
   }
 
-  /** Whether this person gets the whole book: teachers when there is a teacher edition, else everyone unless it's a sample. */
+  /** A whole book (not a sample). */
   isFull(book: Book): boolean {
-    return (this.account.isTeacher() && !!book.teacherPdfPath) || !book.sample;
+    return !book.sample;
   }
 
-  /** The PDF this person reads: the teacher edition for teachers, if any. */
-  private path(book: Book, teacher = this.account.isTeacher()): string {
-    return (teacher && book.teacherPdfPath) || book.pdfPath;
-  }
-
-  /** Link to the PDF this person reads; null while the link is loading or failed. */
+  /** Link to the book's PDF; null while the link is loading or failed. */
   link(book: Book): string | null {
     const url = this.links()[book.id];
     return url && url !== 'error' ? url : null;

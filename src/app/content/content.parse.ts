@@ -78,7 +78,6 @@ export function parseBook({ id, data }: ContentDoc): Book | null {
     author: text(data['author']),
     description: localized(data['description']) ?? '',
     pdfPath,
-    teacherPdfPath: text(data['teacherPdf']),
     coverPath: text(data['cover']),
     sample: data['sample'] === true || undefined,
     buyUrl: text(data['buyUrl']),
