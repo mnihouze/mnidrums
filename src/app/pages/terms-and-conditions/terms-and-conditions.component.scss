@@ -27,9 +27,10 @@
   }
 }
 
-.placeholder {
-  font-style: italic;
-  color: var(--text-muted);
+a {
+  color: inherit;
+  font-weight: 700;
+  overflow-wrap: anywhere;
 }
 
 .terms-updated {
