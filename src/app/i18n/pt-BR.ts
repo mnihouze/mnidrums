@@ -189,6 +189,7 @@ export const ptBR: Translations = {
     accentBeat: (beat: number) => `Acentuar o tempo ${beat}`,
     removeAccent: (beat: number) => `Remover o acento do tempo ${beat}`,
     accentHint: 'Toque em uma bolinha para acentuar aquele tempo',
+    beatIndicator: 'Indicador de tempos',
     tempo: 'Andamento (BPM)',
     decreaseBpm: 'Diminuir BPM',
     increaseBpm: 'Aumentar BPM',

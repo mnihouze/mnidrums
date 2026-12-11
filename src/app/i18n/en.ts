@@ -192,6 +192,7 @@ export const en = {
     accentBeat: (beat: number) => `Accent beat ${beat}`,
     removeAccent: (beat: number) => `Remove accent from beat ${beat}`,
     accentHint: 'Tap a dot to accent that beat',
+    beatIndicator: 'Beat indicator',
     tempo: 'Tempo (BPM)',
     decreaseBpm: 'Decrease BPM',
     increaseBpm: 'Increase BPM',

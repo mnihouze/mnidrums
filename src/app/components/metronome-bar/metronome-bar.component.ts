@@ -5,7 +5,9 @@ import { MetronomeComponent } from '../metronome/metronome.component';
 /**
  * Compact metronome shown as a bar under the header on a lesson page. Same
  * engine as the metronome card (sound, tap tempo, Space and ↑/↓ shortcuts);
- * only the layout differs. It sticks right below the header while scrolling.
+ * only the layout differs. It sticks right below the header while scrolling;
+ * on phones it is a smaller dark bar fixed to the bottom of the screen
+ * (tempo, play/stop and a beat strip).
  */
 @Component({
   selector: 'app-metronome-bar',

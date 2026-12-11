@@ -37,4 +37,16 @@ describe('MetronomeBarComponent', () => {
     expect(dots().length).toBe(5);
     expect(el.querySelector('.dots')?.getAttribute('title')).toBe('Tap a dot to accent that beat');
   });
+  it('has a compact phone bar: label, tempo, -/+ and play, with one beat segment per beat', () => {
+    const compact = el.querySelector<HTMLElement>('.compact')!;
+    expect(compact.querySelector('.compact-label')?.textContent).toBe('Metronome · 4/4');
+    expect(compact.querySelector('.compact-bpm')?.textContent).toBe('100 BPM');
+    expect(compact.querySelectorAll('.seg').length).toBe(4);
+    expect(compact.querySelector('.slider, .tap, .beats')).toBeNull();
+
+    compact.querySelector<HTMLButtonElement>('[aria-label="Increase BPM"]')!.click();
+    fixture.detectChanges();
+    expect(compact.querySelector('.compact-bpm')?.textContent).toBe('101 BPM');
+    expect(compact.querySelector('.compact-play')?.getAttribute('aria-label')).toBe('Start');
+  });
 });

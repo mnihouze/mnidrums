@@ -438,3 +438,9 @@ button {
   &:focus-visible { outline: 3px solid var(--gold); outline-offset: 3px; }
   svg { fill: none; stroke: var(--ink); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 }
+
+// Room at the end of the page for the lesson metronome, fixed to the bottom on phones.
+@media (max-width: 720px) {
+  // The footer is dark like the bar, so its extra bottom room blends in.
+  body:has(app-metronome-bar) .site-footer { padding-bottom: 100px; }
+}

@@ -80,10 +80,32 @@ svg { fill: none; stroke: var(--ink); stroke-width: 2.4; stroke-linecap: round; 
 
 button:focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; }
 
+// Phones: only the compact bar, fixed to the bottom (like the Metronome Plus chain player).
+.compact { display: none; }
+
 @media (max-width: 720px) {
-  .bar-inner { padding: 10px 16px; gap: 6px 12px; }
-  .slider { order: 5; flex-basis: 100%; }
-  .beats { order: 6; }
-  .dots { order: 7; margin-left: auto; }
-  .bpm-number { font-size: 34px; }
+  :host {
+    position: fixed;
+    top: auto !important;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: var(--ink);
+    border-bottom: 0;
+    border-top: 3px solid var(--gold-deep);
+    box-shadow: 0 -6px 16px rgba(42, 26, 18, 0.2);
+  }
+  .bar-inner { display: none; }
+  .compact { display: flex; flex-direction: column; gap: 8px; padding: 10px 16px calc(12px + env(safe-area-inset-bottom)); }
 }
+
+.segs { display: flex; gap: 4px; height: 4px; }
+.seg { flex: 1 1 0; border-radius: 2px; background: #5a3b26; &.on { background: var(--gold); } }
+.compact-row { display: flex; align-items: center; gap: 8px; }
+.compact-text { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.compact-label { font-size: 12px; letter-spacing: 1.2px; font-weight: 700; color: var(--gold); text-transform: uppercase; }
+.compact-bpm { font-size: 16px; font-weight: 500; color: #f5ecd9; }
+.compact-step, .compact-play { flex: none; padding: 0; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; }
+.compact-step { width: 44px; height: 44px; border: 2px solid var(--gold-deep); background: transparent; svg { stroke: #f5ecd9; } }
+.compact-play { width: 48px; height: 48px; border: 2px solid var(--ink); background: var(--gold); svg { fill: var(--ink); stroke-width: 2; } }
+.compact button:focus-visible { outline-color: var(--gold); }
