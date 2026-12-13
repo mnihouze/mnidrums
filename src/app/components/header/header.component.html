@@ -42,6 +42,12 @@
           {{ t.nav[item.key] }}
         </a>
       }
+      @if (account.isTeacher()) {
+        <a routerLink="/teacher" routerLinkActive="active" ariaCurrentWhenActive="page" (click)="menuOpen = false" class="nav-link teacher-link" [attr.title]="t.nav.teacher">
+          <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>
+          <span class="teacher-label">{{ t.nav.teacher }}</span>
+        </a>
+      }
     </nav>
 
     <div class="header-tools">

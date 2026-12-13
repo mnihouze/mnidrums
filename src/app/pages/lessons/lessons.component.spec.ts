@@ -101,23 +101,15 @@ describe('LessonsComponent', () => {
     expect(el.querySelector('.teacher-banner')).toBeNull();
   });
 
-  it('shows the class materials and the teacher mode notice to a teacher, until sign-out', async () => {
+  it('lists only the study materials for a teacher too (class materials are in the Teacher area)', async () => {
     client.teachers.add(TEST_USER.email);
     const account = TestBed.inject(AccountService);
     await account.signIn();
     await settle();
 
-    expect(titles('materials-title')).toEqual([
-      'Class plan 1 — Basic Rock Beat',
-      'Class plan 2 — Paradiddles',
-      'Class plan 3 — Groove Variations',
-    ]);
-    expect(el.querySelectorAll('[aria-labelledby="materials-title"] .tag-teacher').length).toBe(1);
+    expect(TestBed.inject(ContentService).lessons().some((l) => l.access === 'teacher')).toBe(true);
     expect(titles('exercises-title').length).toBe(3);
-
-    await account.signOut();
-    await settle();
-    expect(el.querySelector('[aria-labelledby="materials-title"]')).toBeNull();
+    expect(el.textContent).not.toContain('Class plan');
   });
 
   it('searches titles and descriptions', async () => {

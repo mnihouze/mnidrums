@@ -1,7 +1,14 @@
 import { Provider } from '@angular/core';
 
 import { FIREBASE_CLIENT_LOADER } from '../app/account/account.service';
-import { AccountUser, ContentCollection, ContentDoc, FirebaseClient, UserDoc } from '../app/account/account.types';
+import {
+  AccountUser,
+  ContentCollection,
+  ContentDoc,
+  FirebaseClient,
+  TeacherCollection,
+  UserDoc,
+} from '../app/account/account.types';
 import { CONTENT_FIXTURE } from './content-fixture';
 
 export const TEST_USER: AccountUser = {
@@ -89,6 +96,33 @@ export class FakeFirebaseClient implements FirebaseClient {
   async fileUrl(path: string): Promise<string> {
     if (!this.files.has(path)) throw new Error('storage/unauthorized');
     return `https://storage.example.test/${path}`;
+  }
+
+  /** Fake teacher-only collections (graduations, students), by name then id. */
+  teacherDocs: Record<TeacherCollection, Map<string, Record<string, unknown>>> = { grades: new Map(), students: new Map() };
+  private nextId = 1;
+
+  private teacherOnly(): void {
+    if (!this.currentUser || !this.teachers.has(this.currentUser.email)) {
+      throw Object.assign(new Error('denied'), { code: 'permission-denied' });
+    }
+  }
+
+  async listTeacherDocs(name: TeacherCollection): Promise<ContentDoc[]> {
+    this.teacherOnly();
+    return [...this.teacherDocs[name]].map(([id, data]) => ({ id, data: structuredClone(data) }));
+  }
+
+  async createDoc(name: TeacherCollection, data: Record<string, unknown>): Promise<string> {
+    this.teacherOnly();
+    const id = `${name}-${this.nextId++}`;
+    this.teacherDocs[name].set(id, structuredClone(data));
+    return id;
+  }
+
+  async mergeDoc(name: TeacherCollection, id: string, data: Record<string, unknown>): Promise<void> {
+    this.teacherOnly();
+    this.teacherDocs[name].set(id, { ...this.teacherDocs[name].get(id), ...structuredClone(data) });
   }
 
   async writeUserDoc(uid: string, data: UserDoc): Promise<void> {

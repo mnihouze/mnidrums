@@ -37,7 +37,16 @@ export interface FirebaseClient {
   readDoc(collection: ContentCollection, id: string): Promise<ContentDoc | 'missing' | 'denied'>;
   /** A short-lived download link for a file in Firebase Storage (e.g. `teachers/plan-1.pdf`). */
   fileUrl(path: string): Promise<string>;
+  /** All documents of a teacher-only collection (`grades`, `students`); the rules deny everyone else. */
+  listTeacherDocs(collection: TeacherCollection): Promise<ContentDoc[]>;
+  /** Creates a document with a generated id and returns the id. */
+  createDoc(collection: TeacherCollection, data: Record<string, unknown>): Promise<string>;
+  /** Merges `data` into a document. */
+  mergeDoc(collection: TeacherCollection, id: string, data: Record<string, unknown>): Promise<void>;
 }
+
+/** Firestore collections only teachers can read: graduations and student progress. */
+export type TeacherCollection = 'grades' | 'students';
 
 /** Firestore collections with site content, typed by hand in the Firebase console. */
 export type ContentCollection = 'lessons' | 'books' | 'teacherNotes';

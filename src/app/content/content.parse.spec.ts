@@ -20,9 +20,12 @@ describe('content parsing', () => {
         suggestedBpm: 72,
         file: { kind: 'image', path: 'teachers/a.png' },
         level: 'Intermediate',
-        category: 'fills',
+        category: 'classplans',
         home: true,
         tip: 'Slowly',
+        minutes: 50,
+        goal: { pt: 'Objetivo', en: 'Goal' },
+        uses: ['b', 3, ''],
       },
     });
     expect(lesson).toEqual({
@@ -36,10 +39,14 @@ describe('content parsing', () => {
       file: { kind: 'image', path: 'teachers/a.png', previewPath: undefined, excerpt: undefined },
       book: undefined,
       level: 'intermediate',
-      category: 'fills',
+      category: 'classPlans',
       home: true,
       tip: 'Slowly',
+      minutes: 50,
+      goal: { 'pt-BR': 'Objetivo', en: 'Goal' },
+      uses: ['b'],
     });
+    expect(parseLesson({ id: 'c', data: { access: 'everyone', title: 'C', category: 'classPlans' } })?.category).toBeUndefined();
     expect(parseLesson({ id: 'b', data: { access: 'everyone', title: 'B', level: 'expert', category: 'x', home: 'yes' } })).toMatchObject({
       level: undefined,
       category: undefined,

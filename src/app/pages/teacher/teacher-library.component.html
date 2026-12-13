@@ -1,0 +1,135 @@
+@let t = i18n.t();
+@let tt = t.teacher;
+@let s = t.library.lessons.study;
+@if (account.settling()) {
+  <p class="kit-page kit-hint" role="status">{{ t.library.loading }}</p>
+} @else if (!account.isTeacher()) {
+  <div class="kit-page"><app-lesson-locked /></div>
+} @else {
+  <section class="teacher-page">
+    <app-teacher-tabs />
+
+    <div class="page-head">
+      <div class="title-row">
+        <h1>{{ tt.libraryTitle }}</h1>
+        <span class="tag-teacher">
+          <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>
+          {{ tt.teachersOnly }}
+        </span>
+      </div>
+      <div class="head-tools">
+        <label class="search">
+          <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6"/><path d="M20 20l-4.5-4.5"/></svg>
+          <input type="search" [value]="query" (input)="query = $any($event.target).value" [placeholder]="tt.search" [attr.aria-label]="tt.search" />
+        </label>
+        <a class="outline-btn dark" routerLink="/lessons">{{ tt.previewStudent }}</a>
+      </div>
+    </div>
+
+    <div class="library-grid">
+      <aside class="card filters" [attr.aria-label]="tt.categoriesLabel">
+        <button type="button" class="cat" [class.on]="category === null" [attr.aria-pressed]="category === null" (click)="pickCategory(null)">
+          <span>{{ tt.allMaterials }}</span><span class="n">{{ count(null) }}</span>
+        </button>
+        <div class="group-label">
+          <svg width="12" height="12" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>
+          {{ tt.teacherGroup }}
+        </div>
+        @for (c of teacherCategories; track c) {
+          <button type="button" class="cat" [class.on]="category === c" [attr.aria-pressed]="category === c" (click)="pickCategory(c)">
+            <span>{{ tt.categories[c] }}</span><span class="n">{{ count(c) }}</span>
+          </button>
+        }
+        <div class="group-label">{{ tt.studentGroup }}</div>
+        @for (c of studentCategories; track c) {
+          <button type="button" class="cat" [class.on]="category === c" [attr.aria-pressed]="category === c" (click)="pickCategory(c)">
+            <span>{{ s.categories[c].name }}</span><span class="n">{{ count(c) }}</span>
+          </button>
+        }
+        <div class="group-label">{{ tt.level }}</div>
+        <div class="levels" role="group" [attr.aria-label]="tt.level">
+          @for (lv of levels; track lv) {
+            <button type="button" class="level" [class.on]="level === lv" [attr.aria-pressed]="level === lv" (click)="level = lv">
+              {{ lv ? s.levels[lv] : s.allLevels }}
+            </button>
+          }
+        </div>
+      </aside>
+
+      <section class="card materials" [attr.aria-label]="tt.materialsLabel">
+        <div class="cols">
+          <span>{{ s.count(items.length) }}</span><span>{{ tt.level }}</span><span>{{ tt.type }}</span>
+        </div>
+        @for (m of items; track m.id) {
+          <button type="button" class="item" [class.on]="selected?.id === m.id" [attr.aria-pressed]="selected?.id === m.id" (click)="selectedId = m.id">
+            <span class="item-main">
+              <span class="item-title">
+                {{ i18n.text(m.title) }}
+                @if (m.access === 'teacher') {
+                  <svg width="14" height="14" viewBox="0 0 24 24" [attr.aria-label]="tt.teachersOnly" role="img"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>
+                }
+              </span>
+              <span class="sub">{{ categoryName(m.category) }}</span>
+            </span>
+            <span class="sub">
+              @if (m.level) { <span class="dots" aria-hidden="true">{{ dots[m.level] }}</span><br />{{ s.levels[m.level] }} }
+            </span>
+            <span class="sub">{{ formatLabel(m) }}</span>
+          </button>
+        } @empty {
+          <p class="kit-hint empty">{{ content.status() === 'loading' ? t.library.loading : tt.noMatch }}</p>
+        }
+      </section>
+
+      @if (selected; as d) {
+        <aside class="card details" [attr.aria-label]="tt.detailsLabel">
+          <div class="meta">
+            @if (d.level) { <span class="dots" aria-hidden="true">{{ dots[d.level] }}</span> {{ s.levels[d.level] }} · }
+            @if (d.category) { {{ categoryName(d.category) }} · }
+            {{ formatLabel(d) }}
+          </div>
+          <h2>{{ i18n.text(d.title) }}</h2>
+          <p class="desc">{{ i18n.text(d.description) }}</p>
+
+          @if (d.access === 'teacher') {
+            @if (d.goal || d.minutes || uses(d).length) {
+              <div class="teaching">
+                <div class="box-title">{{ tt.teachingDetails }}</div>
+                @if (d.goal) { <div><b>{{ tt.goal }}</b> {{ i18n.text(d.goal) }}</div> }
+                @if (d.minutes) { <div><b>{{ tt.classTime }}</b> {{ tt.minutes(d.minutes) }}</div> }
+                @if (uses(d).length) {
+                  <div class="uses">
+                    <b>{{ tt.studentMaterials }}</b>
+                    @for (u of uses(d); track u.id) {
+                      <a [routerLink]="['/lessons', u.id]">{{ i18n.text(u.title) }}</a>
+                    }
+                  </div>
+                }
+              </div>
+            }
+          } @else if (d.suggestedBpm || d.minutes || d.steps?.length) {
+            <div class="home">
+              <div class="box-title">{{ tt.studentSees }}</div>
+              @if (d.suggestedBpm || d.minutes) {
+                <div class="home-line">
+                  @if (d.suggestedBpm) { {{ tt.startAt }} <b>{{ d.suggestedBpm }} BPM</b> }
+                  @if (d.suggestedBpm && d.minutes) { · }
+                  @if (d.minutes) { {{ tt.aboutMinutes(d.minutes) }} }
+                </div>
+              }
+              @if (d.steps?.length) {
+                <ol>
+                  @for (step of d.steps; track $index) {
+                    <li><span class="num">{{ $index + 1 }}</span><span>{{ i18n.text(step) }}</span></li>
+                  }
+                </ol>
+              }
+            </div>
+          }
+
+          <a class="open-btn" [routerLink]="['/lessons', d.id]">{{ tt.openMaterial }}</a>
+        </aside>
+      }
+    </div>
+  </section>
+}

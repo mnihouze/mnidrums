@@ -10,6 +10,8 @@ import {
   LessonCategory,
   LessonFile,
   LessonLevel,
+  TEACHER_CATEGORIES,
+  TeacherCategory,
   TeacherNotes,
 } from './content.types';
 
@@ -39,7 +41,7 @@ export function localized(v: unknown): LocalizedText | undefined {
 
 const oneOf = <T extends string>(list: readonly T[], v: unknown): T | undefined => {
   const value = typeof v === 'string' ? v.trim().toLowerCase() : '';
-  return list.find((x) => x === value);
+  return list.find((x) => x.toLowerCase() === value);
 };
 
 const access = (v: unknown): Access | undefined => (v === 'everyone' || v === 'teacher' ? v : undefined);
@@ -79,9 +81,15 @@ export function parseLesson({ id, data }: ContentDoc): Lesson | null {
     file: file(data['file']),
     book: book(data['book']),
     level: oneOf<LessonLevel>(LESSON_LEVELS, data['level']),
-    category: oneOf<LessonCategory>(LESSON_CATEGORIES, data['category']),
+    category:
+      kind === 'teacher'
+        ? oneOf<TeacherCategory>(TEACHER_CATEGORIES, data['category'])
+        : oneOf<LessonCategory>(LESSON_CATEGORIES, data['category']),
     home: data['home'] === true || undefined,
     tip: localized(data['tip']),
+    minutes: num(data['minutes']),
+    goal: localized(data['goal']),
+    uses: Array.isArray(data['uses']) ? data['uses'].filter((u): u is string => !!text(u)) : undefined,
   };
 }
 

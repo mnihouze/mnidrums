@@ -5,7 +5,7 @@
  */
 import { initializeApp } from 'firebase/app';
 import { GoogleAuthProvider, getAuth, onAuthStateChanged, signInWithPopup, signOut } from 'firebase/auth';
-import { collection, doc, getDoc, getDocs, getFirestore, query, setDoc, where } from 'firebase/firestore/lite';
+import { addDoc, collection, doc, getDoc, getDocs, getFirestore, query, setDoc, where } from 'firebase/firestore/lite';
 
 import { AccountUser, ContentDoc, FirebaseClient, UserDoc } from './account.types';
 import { FIREBASE_CONFIG } from './firebase.config';
@@ -81,5 +81,16 @@ export function createFirebaseClient(): FirebaseClient {
       const { getDownloadURL, getStorage, ref } = await import('firebase/storage');
       return getDownloadURL(ref(getStorage(app), path));
     },
+
+    async listTeacherDocs(name) {
+      const snapshot = await getDocs(collection(db, name));
+      return snapshot.docs.map((d): ContentDoc => ({ id: d.id, data: d.data() }));
+    },
+
+    async createDoc(name, data) {
+      return (await addDoc(collection(db, name), data)).id;
+    },
+
+    mergeDoc: (name, id, data) => setDoc(doc(db, name, id), data, { merge: true }),
   };
 }

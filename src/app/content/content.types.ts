@@ -19,6 +19,12 @@ import { LocalizedText } from '../i18n/i18n.service';
  *                         "coordination", "fills" or "technique"
  *   home         boolean  optional: can be practiced at home ("Practice at home")
  *   tip          map      { pt, en }  optional short "Try this" hint
+ *   minutes      number   optional: minutes a day at home, or class time for teacher material
+ *
+ *   Teacher material (access "teacher") uses instead:
+ *   category     string   "classPlans", "assessments", "repertoire" or "teachingNotes"
+ *   goal         map      { pt, en }  optional: goal of the class
+ *   uses         array    optional: ids of student lessons to use in the class
  *   file         map      { kind: "pdf" | "image", path: "public/x.pdf", preview: "public/x.png" }
  *
  * teacherNotes/{lessonId}  (teachers only; same id as the lesson)
@@ -64,6 +70,10 @@ export type LessonLevel = (typeof LESSON_LEVELS)[number];
 export const LESSON_CATEGORIES = ['rudiments', 'reading', 'grooves', 'coordination', 'fills', 'technique'] as const;
 export type LessonCategory = (typeof LESSON_CATEGORIES)[number];
 
+/** Types of material only teachers see (Teacher area → Library). */
+export const TEACHER_CATEGORIES = ['classPlans', 'assessments', 'repertoire', 'teachingNotes'] as const;
+export type TeacherCategory = (typeof TEACHER_CATEGORIES)[number];
+
 export interface LessonFile {
   kind: 'pdf' | 'image';
   path: FilePath;
@@ -97,11 +107,18 @@ export interface Lesson {
   /** When the material is an excerpt of a book on sale. */
   book?: LessonBook;
   level?: LessonLevel;
-  category?: LessonCategory;
+  /** A study category, or a teacher category for teacher material. */
+  category?: LessonCategory | TeacherCategory;
   /** The student can practice it alone at home ("Practice at home"). */
   home?: boolean;
   /** Short "Try this" hint for practicing at home. */
   tip?: LocalizedText;
+  /** Minutes a day at home, or class time for teacher material. */
+  minutes?: number;
+  /** Teacher material: goal of the class. */
+  goal?: LocalizedText;
+  /** Teacher material: ids of student lessons to use in the class. */
+  uses?: string[];
 }
 
 /** Notes on a lesson, shown only to teachers (collection `teacherNotes`, same id as the lesson). */

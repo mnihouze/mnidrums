@@ -138,6 +138,18 @@ describe('HeaderComponent account', () => {
   beforeEach(() => localStorage.clear());
   afterEach(() => localStorage.clear());
 
+  it('shows the Teacher area link only to teachers', async () => {
+    await create();
+    const teacherLink = () => el.querySelector('a.teacher-link');
+    expect(teacherLink()).toBeNull();
+
+    client.teachers.add(TEST_USER.email);
+    signInButton()!.click();
+    for (let i = 0; i < 3; i++) await settle();
+    expect(teacherLink()?.getAttribute('href')).toBe('/teacher');
+    expect(teacherLink()?.textContent?.trim()).toBe('Área do professor');
+  });
+
   it('hides login while Firebase is not configured', async () => {
     await create(false);
     expect(el.querySelector('.account')).toBeNull();

@@ -1,0 +1,23 @@
+// Shared by the two Teacher area screens.
+:host { display: block; }
+
+.teacher-page { max-width: 1280px; box-sizing: border-box; margin: 0 auto; padding: 28px 32px 48px; }
+
+.card {
+  background: var(--paper); border: 2px solid var(--gold-deep); border-radius: 22px;
+  box-shadow: 0 8px 24px rgba(42, 26, 18, 0.1);
+}
+
+h1 { margin: 0; font-family: var(--font-heading); font-weight: 700; font-size: 40px; line-height: 1.1; }
+h2 { margin: 0; font-family: var(--font-heading); font-weight: 600; font-size: 24px; }
+
+.group-label {
+  display: flex; align-items: center; gap: 6px; margin: 12px 4px 2px;
+  font-size: 12px; letter-spacing: 1.5px; font-weight: 700; text-transform: uppercase; color: #6b4a2a;
+  svg { fill: none; stroke: #6b4a2a; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+}
+
+@media (max-width: 720px) {
+  .teacher-page { padding: 20px 16px 32px; }
+  h1 { font-size: 32px; }
+}

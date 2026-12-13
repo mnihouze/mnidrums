@@ -90,3 +90,20 @@
   .wordmark { display: none; }
   .brand-icon { width: 48px; height: 43px; }
 }
+
+// Teacher area link, only shown to teachers.
+.teacher-link {
+  gap: 8px;
+  border: 2px solid var(--gold-deep);
+  svg { fill: none; stroke: var(--gold); stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+}
+
+// With the teacher link the menu gets one item longer: on medium screens the
+// link shows only its padlock (the name stays for screen readers and as a tooltip).
+@media (min-width: 1101px) and (max-width: 1439px) {
+  .main-nav:has(.teacher-link) .nav-link { padding: 0 10px; }
+  .teacher-link { padding: 0 12px; }
+  .teacher-label {
+    position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap;
+  }
+}

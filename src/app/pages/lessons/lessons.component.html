@@ -58,7 +58,7 @@
                       <span class="dots" aria-hidden="true">{{ dots[lesson.level] }}</span><span>{{ s.levels[lesson.level] }}</span>
                     }
                     @if (lesson.level && lesson.category) { <span aria-hidden="true">·</span> }
-                    @if (lesson.category) { <span>{{ s.categories[lesson.category].name }}</span> }
+                    @if (lesson.category) { <span>{{ categoryName(lesson) }}</span> }
                   </div>
                 }
                 <h3>{{ title }}</h3>
@@ -91,28 +91,4 @@
     </section>
   }
 
-  @if (materials.length) {
-    <section class="group teacher-group" aria-labelledby="materials-title">
-      <div class="group-head">
-        <h2 id="materials-title">{{ l10n.classMaterials }}</h2>
-        <span class="count">{{ materials.length }}</span>
-        <span class="tag-teacher">
-          <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>
-          {{ l10n.teachersOnly }} · {{ l10n.hiddenFromStudents }}
-        </span>
-      </div>
-      <ul class="rows">
-        @for (lesson of materials; track lesson.id) {
-          @let title = i18n.text(lesson.title);
-          <li class="row teacher-row">
-            <div class="row-main">
-              <h3>{{ title }}</h3>
-              <p class="desc">{{ i18n.text(lesson.description) }}</p>
-            </div>
-            <a class="open-btn" [routerLink]="['/lessons', lesson.id]" [attr.aria-label]="l10n.openLessonNamed(title)">{{ s.open }}</a>
-          </li>
-        }
-      </ul>
-    </section>
-  }
 </section>

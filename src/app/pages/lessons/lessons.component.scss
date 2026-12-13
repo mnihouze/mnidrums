@@ -31,7 +31,6 @@
 .home-toggle { border-color: var(--ink); font-weight: 700; &.on { background: var(--ink); color: #f5ecd9; } }
 
 .library-page .group { margin-top: 16px; }
-.library-page .teacher-group { margin-top: 44px; }
 .library-page h2.total { margin-bottom: 14px; font-size: 26px; }
 
 .rows { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 12px; }
@@ -39,7 +38,6 @@
   display: flex; flex-wrap: wrap; align-items: center; gap: 16px; padding: 16px 20px;
   background: var(--paper); border: 2px solid var(--gold-deep); border-radius: 18px;
 }
-.teacher-row { background: var(--chip); }
 .row-main { flex: 1 1 320px; min-width: 0; display: flex; flex-direction: column; gap: 4px; }
 .row-meta { display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 700; color: var(--ink-soft); }
 .dots { letter-spacing: 2px; color: #8a5f14; }

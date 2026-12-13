@@ -2,7 +2,6 @@ import { Component, ChangeDetectionStrategy, inject } from '@angular/core';
 import { RouterLink } from '@angular/router';
 
 import { I18nService } from '../../i18n/i18n.service';
-import { AccountService } from '../../account/account.service';
 import { ContentService } from '../../content/content.service';
 import { LESSON_CATEGORIES, LESSON_LEVELS, Lesson, LessonCategory, LessonLevel } from '../../content/content.types';
 
@@ -21,8 +20,7 @@ const LEVEL_DOTS: Record<LessonLevel, string> = { beginner: '●○○', interme
 /**
  * Study materials (Lessons): category blocks with the number of materials,
  * level tabs, a "Practice at home only" switch and the list in rows. Only
- * lessons open to everyone are listed; teachers also get their own section
- * below.
+ * lessons open to everyone are listed: teacher material is in the Teacher area.
  */
 @Component({
   selector: 'app-lessons',
@@ -33,7 +31,6 @@ const LEVEL_DOTS: Record<LessonLevel, string> = { beginner: '●○○', interme
 })
 export class LessonsComponent {
   protected readonly i18n = inject(I18nService);
-  protected readonly account = inject(AccountService);
   protected readonly content = inject(ContentService);
 
   protected readonly categories = LESSON_CATEGORIES;
@@ -51,11 +48,6 @@ export class LessonsComponent {
     return this.base().filter((l) => this.levelOk(l) && this.categoryOk(l));
   }
 
-  /** Teacher-only lessons; empty for anyone who isn't a teacher. */
-  get materials(): Lesson[] {
-    return this.account.isTeacher() ? this.content.lessons().filter((l) => l.access === 'teacher') : [];
-  }
-
   /** Materials in a category, with the other filters applied. */
   categoryCount(category: LessonCategory): number {
     return this.base().filter((l) => this.levelOk(l) && l.category === category).length;
@@ -68,6 +60,11 @@ export class LessonsComponent {
 
   toggleCategory(category: LessonCategory): void {
     this.category = this.category === category ? null : category;
+  }
+
+  categoryName(lesson: Lesson): string {
+    const category = lesson.category as LessonCategory;
+    return this.i18n.t().library.lessons.study.categories[category]?.name ?? '';
   }
 
   formatLabel(lesson: Lesson): string {

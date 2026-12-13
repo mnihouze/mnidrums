@@ -1,0 +1,197 @@
+@let t = i18n.t();
+@let tt = t.teacher;
+@if (account.settling()) {
+  <p class="kit-page kit-hint" role="status">{{ t.library.loading }}</p>
+} @else if (!account.isTeacher()) {
+  <div class="kit-page"><app-lesson-locked /></div>
+} @else {
+  <section class="teacher-page">
+    <app-teacher-tabs />
+
+    @if (progress.status() === 'loading' || progress.status() === 'idle') {
+      <p class="kit-hint" role="status">{{ tt.loading }}</p>
+    } @else if (progress.status() === 'error') {
+      <p class="kit-hint" role="alert">{{ tt.loadError }}</p>
+    } @else {
+      @if (progress.saveError()) {
+        <p class="save-error" role="alert">{{ tt.saveError }}</p>
+      }
+      <div class="progress-grid">
+        <aside class="card students" [attr.aria-label]="tt.students">
+          <div class="students-head">
+            <h2>{{ tt.students }}</h2>
+            @if (progress.grades().length && !adding) {
+              <button type="button" class="small-btn" (click)="openAdd()">{{ tt.add }}</button>
+            }
+          </div>
+
+          @if (adding) {
+            <form class="add-form" (ngSubmit)="addStudent()">
+              <h3>{{ tt.addTitle }}</h3>
+              <label>{{ tt.name }}<input class="kit-input" name="name" [(ngModel)]="newName" required autocomplete="off" /></label>
+              <label>{{ tt.startGrade }}
+                <select class="kit-input" name="grade" [(ngModel)]="newGradeId">
+                  @for (g of progress.grades(); track g.id) { <option [value]="g.id">{{ i18n.text(g.name) }}</option> }
+                </select>
+              </label>
+              <label>{{ tt.startDate }}<input class="kit-input" type="date" name="since" [(ngModel)]="newSince" /></label>
+              <div class="form-actions">
+                <button type="submit" class="small-btn dark" [disabled]="!newName.trim()">{{ tt.create }}</button>
+                <button type="button" class="small-btn" (click)="adding = false">{{ tt.cancel }}</button>
+              </div>
+            </form>
+          }
+
+          @if (!progress.grades().length) {
+            <p class="kit-hint">{{ tt.noGrades }}</p>
+          }
+          @for (s of progress.students(); track s.id) {
+            <button type="button" class="student" [class.on]="student?.id === s.id" [attr.aria-pressed]="student?.id === s.id" (click)="pick(s)">
+              <span class="student-row">
+                <span class="avatar" aria-hidden="true">{{ s.name[0] }}</span>
+                <span class="student-text">
+                  <span class="student-name">{{ s.name }}</span>
+                  <span class="sub">
+                    {{ gradeName(s) }} ·
+                    {{ achievementTotal(s) ? tt.progressShort(achievedCount(s), achievementTotal(s)) : tt.topGrade }}
+                  </span>
+                </span>
+              </span>
+              <span class="bar small" aria-hidden="true"><span [style.width.%]="percent(s)"></span></span>
+            </button>
+          } @empty {
+            @if (progress.grades().length && !adding) { <p class="kit-hint">{{ tt.noStudents }}</p> }
+          }
+        </aside>
+
+        @if (student; as st) {
+          @let g = grade(st);
+          @let next = progress.nextGrade(st.gradeId);
+          @let total = achievementTotal(st);
+          <div class="main">
+            <section class="card student-head">
+              <span class="avatar big" aria-hidden="true">{{ st.name[0] }}</span>
+              <div class="head-text">
+                <h1>{{ st.name }}</h1>
+                <div class="head-tags">
+                  <span class="grade-tag">{{ tt.currentGrade(gradeName(st)) }}</span>
+                  @if (st.since) { <span class="sub">{{ tt.since(formatMonth(st.since)) }}</span> }
+                  <span class="tag-teacher">
+                    <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>
+                    {{ tt.teachersOnly }}
+                  </span>
+                </div>
+              </div>
+              @if (next) {
+                <button type="button" class="gold-btn promote" [attr.aria-disabled]="!canPromote(st)" [class.off]="!canPromote(st)" (click)="promote(st)">
+                  {{ canPromote(st) ? tt.promote(i18n.text(next.name)) : tt.completeAll }}
+                </button>
+              } @else {
+                <span class="grade-tag top">{{ tt.topGrade }}</span>
+              }
+            </section>
+
+            @if (message) {
+              <p class="message" role="status">{{ message }}</p>
+            }
+
+            <div class="two-cols">
+              <section class="card panel">
+                <div class="panel-head">
+                  <h2>{{ tt.achievements }}</h2>
+                  @if (total) { <span class="count-label">{{ tt.achievementCount(achievedCount(st), total) }}</span> }
+                </div>
+                @if (next && total) {
+                  <p class="hint">{{ tt.moveUpStart }} <b>{{ i18n.text(next.name) }}</b>, {{ tt.moveUpEnd }}</p>
+                }
+                @if (total) {
+                  <div class="bar" aria-hidden="true"><span [style.width.%]="percent(st)"></span></div>
+                  <div class="achievements">
+                    @for (a of g!.achievements; track $index) {
+                      @let on = st.achieved.includes($index);
+                      <button type="button" class="achievement" [class.on]="on" [attr.aria-pressed]="on" (click)="toggle(st, $index)">
+                        <span class="box" aria-hidden="true">
+                          @if (on) { <svg width="16" height="16" viewBox="0 0 24 24"><path d="M5 12l5 5 9-10"/></svg> }
+                        </span>
+                        <span>{{ i18n.text(a) }}</span>
+                      </button>
+                    }
+                  </div>
+                } @else {
+                  <p class="hint">{{ tt.noAchievements }}</p>
+                }
+              </section>
+
+              <section class="card panel log">
+                <h2>{{ tt.logLesson }}</h2>
+                <label class="field">{{ tt.lessonDate }}<input class="kit-input date" type="date" [(ngModel)]="date" /></label>
+                <div class="add-box">
+                  <span class="group-label">{{ tt.addExercise }}</span>
+                  <label class="field">{{ tt.exercise }}
+                    <select class="kit-input" [ngModel]="exerciseId || exercises[0]?.id" (ngModelChange)="exerciseId = $event">
+                      @for (l of exercises; track l.id) { <option [value]="l.id">{{ i18n.text(l.title) }}</option> }
+                    </select>
+                  </label>
+                  <div class="bpm-row">
+                    <label class="field">{{ tt.playedAt }}<input class="kit-input bpm" type="number" min="20" max="300" placeholder="80" [(ngModel)]="bpm" /></label>
+                    <button type="button" class="status-toggle" [class.on]="done" [attr.aria-pressed]="done" (click)="done = !done">
+                      {{ done ? tt.completed : tt.notCompleted }}
+                    </button>
+                  </div>
+                  <label class="field">{{ tt.notes }}<textarea class="kit-input notes" rows="2" [placeholder]="tt.notesPlaceholder" [(ngModel)]="note"></textarea></label>
+                  <button type="button" class="small-btn" (click)="addExercise()" [disabled]="!exercises.length">{{ tt.addToLesson }}</button>
+                </div>
+                @if (draft.length) {
+                  <div class="draft">
+                    <span class="group-label">{{ tt.inThisLesson }}</span>
+                    @for (d of draft; track $index) {
+                      <div class="draft-item">
+                        <span class="draft-text">
+                          <b>{{ i18n.text(d.title) }}</b> · {{ tt.bpm(d.bpm) }} · {{ d.done ? tt.completed : tt.notCompleted }}
+                          @if (d.note) { <br /><span class="sub">{{ d.note }}</span> }
+                        </span>
+                        <button type="button" class="remove" [attr.aria-label]="tt.remove(i18n.text(d.title))" (click)="removeExercise($index)">
+                          <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+                        </button>
+                      </div>
+                    }
+                  </div>
+                }
+                <button type="button" class="gold-btn" [class.off]="!draft.length" [attr.aria-disabled]="!draft.length" (click)="saveLesson(st)">{{ tt.saveLesson }}</button>
+              </section>
+            </div>
+
+            <section class="card panel">
+              <h2>{{ tt.history }}</h2>
+              @for (l of history(st); track l.date + $index) {
+                <div class="lesson">
+                  <div class="lesson-head">
+                    <span class="lesson-date">{{ formatDate(l.date) }}</span>
+                    <span class="sub">{{ tt.lessonSummary(l.items.length, doneCount(l.items)) }}</span>
+                  </div>
+                  @for (it of l.items; track $index) {
+                    <div class="lesson-item">
+                      <div class="item-text">
+                        <span class="item-name">{{ i18n.text(it.title) }}</span>
+                        @if (it.note) { <span class="sub">{{ it.note }}</span> }
+                      </div>
+                      <div class="item-stats">
+                        <span class="item-bpm">{{ tt.bpm(it.bpm) }}</span>
+                        @if (it.delta) { <span class="delta" [class.down]="it.delta < 0">{{ tt.delta(it.delta) }}</span> }
+                        <span class="status" [class.done]="it.done">{{ it.done ? tt.completed : tt.notCompleted }}</span>
+                      </div>
+                    </div>
+                  }
+                </div>
+              } @empty {
+                <p class="hint">{{ tt.noHistory }}</p>
+              }
+            </section>
+          </div>
+        } @else if (progress.students().length === 0 && progress.grades().length) {
+          <p class="kit-hint">{{ tt.pickStudent }}</p>
+        }
+      </div>
+    }
+  </section>
+}

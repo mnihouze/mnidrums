@@ -5,6 +5,7 @@ import { SITE_NAME } from '../../site-config';
 import { I18nService, LANGUAGES } from '../../i18n/i18n.service';
 import { PageKey } from '../../i18n/translated-title.strategy';
 import { AccountMenuComponent } from '../../account/account-menu/account-menu.component';
+import { AccountService } from '../../account/account.service';
 
 @Component({
     selector: 'app-header',
@@ -16,6 +17,7 @@ import { AccountMenuComponent } from '../../account/account-menu/account-menu.co
 export class HeaderComponent {
   protected readonly i18n = inject(I18nService);
   protected readonly languages = LANGUAGES;
+  protected readonly account = inject(AccountService);
 
   siteName = SITE_NAME;
   menuOpen = false;

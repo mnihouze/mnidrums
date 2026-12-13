@@ -45,6 +45,16 @@ export const routes: Routes = [
     title: page('books'),
   },
   {
+    path: 'teacher',
+    loadComponent: () => import('./pages/teacher/teacher-library.component').then((m) => m.TeacherLibraryComponent),
+    title: page('teacher'),
+  },
+  {
+    path: 'teacher/progress',
+    loadComponent: () => import('./pages/teacher/student-progress.component').then((m) => m.StudentProgressComponent),
+    title: page('teacher'),
+  },
+  {
     path: 'terms-and-conditions',
     loadComponent: () =>
       import('./pages/terms-and-conditions/terms-and-conditions.component').then((m) => m.TermsAndConditionsComponent),
