@@ -3,7 +3,7 @@ import { RouterLink, RouterLinkActive } from '@angular/router';
 
 import { I18nService } from '../../i18n/i18n.service';
 
-/** The two tabs of the Teacher area: Library and Student progress. */
+/** The tabs of the Teacher area: Library, Books and Student progress. */
 @Component({
   selector: 'app-teacher-tabs',
   imports: [RouterLink, RouterLinkActive],
@@ -11,6 +11,7 @@ import { I18nService } from '../../i18n/i18n.service';
     @let t = i18n.t().teacher;
     <nav class="tabs" [attr.aria-label]="t.area">
       <a routerLink="/teacher" routerLinkActive="on" [routerLinkActiveOptions]="{ exact: true }" ariaCurrentWhenActive="page">{{ t.library }}</a>
+      <a routerLink="/teacher/books" routerLinkActive="on" ariaCurrentWhenActive="page">{{ t.books }}</a>
       <a routerLink="/teacher/progress" routerLinkActive="on" ariaCurrentWhenActive="page">{{ t.progress }}</a>
     </nav>
   `,

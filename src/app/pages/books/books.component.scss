@@ -52,3 +52,9 @@ h3 { margin: 0; font-family: var(--font-heading); font-weight: 600; font-size: 2
   .cover { width: 84px; height: 116px; }
   h3 { font-size: 22px; }
 }
+
+// Teacher area tab: same width as the other Teacher area screens.
+.teacher-page { max-width: 1280px; box-sizing: border-box; margin: 0 auto; padding: 28px 32px 48px; }
+@media (max-width: 720px) {
+  .teacher-page { padding: 20px 16px 32px; }
+}

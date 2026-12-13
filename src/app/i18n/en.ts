@@ -92,6 +92,10 @@ export const en = {
     area: 'Teacher area',
     library: 'Library',
     progress: 'Student progress',
+    books: 'Books',
+    booksTitle: 'Teacher books',
+    booksSubtitle: 'Books and guides for teachers. Students and visitors never see them.',
+    booksEmpty: 'No teacher books added yet.',
     teachersOnly: 'Teachers only',
     // Library
     libraryTitle: 'Teacher library',
@@ -193,8 +197,6 @@ export const en = {
       classMaterialsHint: 'Lesson plans and teaching notes. Students and visitors never see this section.',
       teachersOnly: 'Teachers only',
       hiddenFromStudents: 'Hidden from students and visitors',
-      teacherMode: 'Teacher mode.',
-      teacherModeText: 'Items marked “Teachers only” are hidden from students and visitors.',
       formats: { pdf: 'PDF', image: 'Image' },
       study: {
         title: 'Study materials',
@@ -257,8 +259,6 @@ export const en = {
       empty: 'No books added yet.',
       search: 'Search books',
       noResults: 'No books match your search.',
-      teacherLibrary: 'Teacher library',
-      teacherLibraryHint: 'Books and guides for teachers. Students and visitors never see this section.',
       sample: 'Sample',
       downloadPdf: 'Download PDF',
       downloadNamed: (title: string) => `Download the PDF of ${title}`,

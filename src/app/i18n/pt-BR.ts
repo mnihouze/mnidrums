@@ -89,6 +89,10 @@ export const ptBR: Translations = {
     area: 'Área do professor',
     library: 'Biblioteca',
     progress: 'Progresso dos alunos',
+    books: 'Livros',
+    booksTitle: 'Livros do professor',
+    booksSubtitle: 'Livros e guias para professores. Alunos e visitantes não veem estes livros.',
+    booksEmpty: 'Nenhum livro do professor adicionado ainda.',
     teachersOnly: 'Só professores',
     // Library
     libraryTitle: 'Biblioteca do professor',
@@ -191,8 +195,6 @@ export const ptBR: Translations = {
       classMaterialsHint: 'Planos de aula e anotações para o professor. Alunos e visitantes não veem esta seção.',
       teachersOnly: 'Só professores',
       hiddenFromStudents: 'Oculto para alunos e visitantes',
-      teacherMode: 'Modo professor.',
-      teacherModeText: 'Os itens marcados “Só professores” ficam ocultos para alunos e visitantes.',
       formats: { pdf: 'PDF', image: 'Imagem' },
       study: {
         title: 'Materiais de estudo',
@@ -255,8 +257,6 @@ export const ptBR: Translations = {
       empty: 'Nenhum livro adicionado ainda.',
       search: 'Buscar livros',
       noResults: 'Nenhum livro encontrado.',
-      teacherLibrary: 'Biblioteca do professor',
-      teacherLibraryHint: 'Livros e guias para professores. Alunos e visitantes não veem esta seção.',
       sample: 'Amostra',
       downloadPdf: 'Baixar PDF',
       downloadNamed: (title: string) => `Baixar o PDF de ${title}`,

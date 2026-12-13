@@ -50,6 +50,12 @@ export const routes: Routes = [
     title: page('teacher'),
   },
   {
+    path: 'teacher/books',
+    loadComponent: () => import('./pages/books/books.component').then((m) => m.BooksComponent),
+    data: { teacher: true },
+    title: page('teacher'),
+  },
+  {
     path: 'teacher/progress',
     loadComponent: () => import('./pages/teacher/student-progress.component').then((m) => m.StudentProgressComponent),
     title: page('teacher'),

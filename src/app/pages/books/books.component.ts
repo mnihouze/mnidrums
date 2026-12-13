@@ -1,5 +1,6 @@
 import { ChangeDetectionStrategy, Component, effect, inject, signal } from '@angular/core';
 import { NgTemplateOutlet } from '@angular/common';
+import { ActivatedRoute } from '@angular/router';
 
 import { I18nService } from '../../i18n/i18n.service';
 import { AccountService } from '../../account/account.service';
@@ -7,17 +8,20 @@ import { ContentService } from '../../content/content.service';
 import { Book } from '../../content/content.types';
 import { PdfCoverService } from '../../services/pdf-cover.service';
 import { BookViewerComponent } from './book-viewer.component';
+import { LessonLockedComponent } from '../lesson/lesson-locked.component';
+import { TeacherTabsComponent } from '../teacher/teacher-tabs.component';
 
 /**
- * Books: PDFs open to everyone, plus a "Teacher library" that only teachers
- * see. The list comes from Firestore (`books`); PDFs in Storage `teachers/`
- * can't be downloaded by anyone else, even with the link. "View" opens the
- * book window. Everyone, teachers included, sees the same "Books" section;
- * full teacher editions are separate items in the Teacher library.
+ * Books, in two places:
+ * - `/books`: the PDFs open to everyone, the same for teachers and students.
+ * - `/teacher/books` (route data `teacher: true`): a Teacher area tab with the
+ *   teacher-only books; anyone else sees the locked message.
+ * The list comes from Firestore (`books`); PDFs in Storage `teachers/` can't
+ * be downloaded by anyone else, even with the link. "View" opens the book window.
  */
 @Component({
   selector: 'app-books',
-  imports: [NgTemplateOutlet, BookViewerComponent],
+  imports: [NgTemplateOutlet, BookViewerComponent, LessonLockedComponent, TeacherTabsComponent],
   templateUrl: './books.component.html',
   changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './books.component.scss',
@@ -27,6 +31,9 @@ export class BooksComponent {
   protected readonly account = inject(AccountService);
   protected readonly content = inject(ContentService);
   private readonly pdfCovers = inject(PdfCoverService);
+
+  /** True on the Teacher area tab: lists the teacher-only books instead of the open ones. */
+  protected readonly teacherTab = inject(ActivatedRoute, { optional: true })?.snapshot.data['teacher'] === true;
 
   query = '';
 
@@ -44,7 +51,7 @@ export class BooksComponent {
     effect(() => {
       const books = this.content.books();
       this.links.set({});
-      for (const book of books) {
+      for (const book of books.filter((b) => b.access === this.access)) {
         this.content
           .fileUrl(book.pdfPath)
           .catch(() => 'error')
@@ -57,7 +64,7 @@ export class BooksComponent {
     // Draw covers once the PDF link is known.
     effect(() => {
       const known = this.covers();
-      for (const book of this.content.books()) {
+      for (const book of this.content.books().filter((b) => b.access === this.access)) {
         const url = this.link(book);
         if (book.coverPath || !url || book.id in known) continue;
         this.covers.update((covers) => ({ ...covers, [book.id]: '' }));
@@ -68,13 +75,14 @@ export class BooksComponent {
     });
   }
 
-  get books(): Book[] {
-    return this.matching('everyone');
+  /** Which books this page lists. */
+  private get access(): Book['access'] {
+    return this.teacherTab ? 'teacher' : 'everyone';
   }
 
-  /** Teacher-only books; the list only has them for teachers. */
-  get library(): Book[] {
-    return this.account.isTeacher() ? this.matching('teacher') : [];
+  /** The books of this page that match the search (teacher books only for teachers). */
+  get books(): Book[] {
+    return this.teacherTab && !this.account.isTeacher() ? [] : this.matching(this.access);
   }
 
   /** A whole book (not a sample). */

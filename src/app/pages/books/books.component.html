@@ -1,68 +1,60 @@
 @let t = i18n.t();
 @let l10n = t.library.books;
 @let shared = t.library.lessons;
-<section class="kit-page library-page">
-  @if (account.isTeacher()) {
-    <p class="teacher-banner">
-      <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 7.5-2"/></svg>
-      <span><b>{{ shared.teacherMode }}</b> {{ shared.teacherModeText }}</span>
-    </p>
-  }
+@let tt = t.teacher;
+@if (teacherTab && account.settling()) {
+  <p class="kit-page kit-hint" role="status">{{ t.library.loading }}</p>
+} @else if (teacherTab && !account.isTeacher()) {
+  <div class="kit-page"><app-lesson-locked /></div>
+} @else {
+  <section class="library-page" [class.kit-page]="!teacherTab" [class.teacher-page]="teacherTab">
+    @if (teacherTab) {
+      <app-teacher-tabs />
+    }
 
-  <div class="library-head">
-    <div>
-      <h1>{{ t.nav.books }}</h1>
-      <div class="title-bar" aria-hidden="true"></div>
-      <p class="subtitle">{{ l10n.subtitle }}</p>
+    <div class="library-head">
+      <div>
+        <h1>{{ teacherTab ? tt.booksTitle : t.nav.books }}</h1>
+        <div class="title-bar" aria-hidden="true"></div>
+        <p class="subtitle">{{ teacherTab ? tt.booksSubtitle : l10n.subtitle }}</p>
+      </div>
+      <label class="search">
+        <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6"/><path d="M20 20l-4.5-4.5"/></svg>
+        <input type="search" [value]="query" (input)="query = $any($event.target).value" [placeholder]="l10n.search" [attr.aria-label]="l10n.search" />
+      </label>
     </div>
-    <label class="search">
-      <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6"/><path d="M20 20l-4.5-4.5"/></svg>
-      <input type="search" [value]="query" (input)="query = $any($event.target).value" [placeholder]="l10n.search" [attr.aria-label]="l10n.search" />
-    </label>
-  </div>
 
-  @if (books.length) {
-    <section class="group" aria-labelledby="books-title">
-      <div class="group-head">
-        <h2 id="books-title">{{ t.nav.books }}</h2>
-        <span class="count">{{ books.length }}</span>
-        <span class="tag-everyone">{{ shared.openToEveryone }}</span>
-      </div>
-      <div class="book-grid">
-        @for (book of books; track book.id) {
-          <ng-container *ngTemplateOutlet="card; context: { $implicit: book }" />
-        }
-      </div>
-    </section>
-  }
+    @if (books.length) {
+      <section class="group" aria-labelledby="books-title">
+        <div class="group-head">
+          <h2 id="books-title">{{ teacherTab ? tt.books : t.nav.books }}</h2>
+          <span class="count">{{ books.length }}</span>
+          @if (teacherTab) {
+            <span class="tag-teacher">
+              <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>
+              {{ shared.teachersOnly }} · {{ shared.hiddenFromStudents }}
+            </span>
+          } @else {
+            <span class="tag-everyone">{{ shared.openToEveryone }}</span>
+          }
+        </div>
+        <div class="book-grid">
+          @for (book of books; track book.id) {
+            <ng-container *ngTemplateOutlet="card; context: { $implicit: book }" />
+          }
+        </div>
+      </section>
+    }
 
-  @if (library.length) {
-    <section class="group" aria-labelledby="library-title">
-      <div class="group-head">
-        <h2 id="library-title">{{ l10n.teacherLibrary }}</h2>
-        <span class="count">{{ library.length }}</span>
-        <span class="tag-teacher">
-          <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>
-          {{ shared.teachersOnly }} · {{ shared.hiddenFromStudents }}
-        </span>
-      </div>
-      <p class="group-hint">{{ l10n.teacherLibraryHint }}</p>
-      <div class="book-grid">
-        @for (book of library; track book.id) {
-          <ng-container *ngTemplateOutlet="card; context: { $implicit: book }" />
-        }
-      </div>
-    </section>
-  }
-
-  @if (content.status() === 'loading') {
-    <p class="kit-hint no-results" role="status">{{ t.library.loading }}</p>
-  } @else if (content.status() === 'error') {
-    <p class="kit-hint no-results" role="alert">{{ t.library.loadError }}</p>
-  } @else if (!books.length && !library.length) {
-    <p class="kit-hint no-results">{{ query.trim() ? l10n.noResults : l10n.empty }}</p>
-  }
-</section>
+    @if (content.status() === 'loading') {
+      <p class="kit-hint no-results" role="status">{{ t.library.loading }}</p>
+    } @else if (content.status() === 'error') {
+      <p class="kit-hint no-results" role="alert">{{ t.library.loadError }}</p>
+    } @else if (!books.length) {
+      <p class="kit-hint no-results">{{ query.trim() ? l10n.noResults : teacherTab ? tt.booksEmpty : l10n.empty }}</p>
+    }
+  </section>
+}
 
 @if (viewing(); as book) {
   <app-book-viewer [book]="book" [full]="isFull(book)" [url]="link(book)" [failed]="failed(book)" (closed)="viewing.set(null)" />
