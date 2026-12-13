@@ -19,6 +19,10 @@ describe('content parsing', () => {
         steps: [{ pt: 'Um', en: 'One' }, 7, { pt: 'Dois' }],
         suggestedBpm: 72,
         file: { kind: 'image', path: 'teachers/a.png' },
+        level: 'Intermediate',
+        category: 'fills',
+        home: true,
+        tip: 'Slowly',
       },
     });
     expect(lesson).toEqual({
@@ -31,6 +35,15 @@ describe('content parsing', () => {
       suggestedBpm: 72,
       file: { kind: 'image', path: 'teachers/a.png', previewPath: undefined, excerpt: undefined },
       book: undefined,
+      level: 'intermediate',
+      category: 'fills',
+      home: true,
+      tip: 'Slowly',
+    });
+    expect(parseLesson({ id: 'b', data: { access: 'everyone', title: 'B', level: 'expert', category: 'x', home: 'yes' } })).toMatchObject({
+      level: undefined,
+      category: undefined,
+      home: undefined,
     });
   });
 

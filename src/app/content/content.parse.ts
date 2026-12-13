@@ -1,6 +1,17 @@
 import { LocalizedText } from '../i18n/i18n.service';
 import { ContentDoc } from '../account/account.types';
-import { Access, Book, Lesson, LessonBook, LessonFile, TeacherNotes } from './content.types';
+import {
+  Access,
+  Book,
+  LESSON_CATEGORIES,
+  LESSON_LEVELS,
+  Lesson,
+  LessonBook,
+  LessonCategory,
+  LessonFile,
+  LessonLevel,
+  TeacherNotes,
+} from './content.types';
 
 /*
  * Turns Firestore documents (typed by hand in the console) into content.
@@ -25,6 +36,11 @@ export function localized(v: unknown): LocalizedText | undefined {
   if (!pt && !en) return undefined;
   return { en: en ?? pt!, 'pt-BR': pt ?? en! };
 }
+
+const oneOf = <T extends string>(list: readonly T[], v: unknown): T | undefined => {
+  const value = typeof v === 'string' ? v.trim().toLowerCase() : '';
+  return list.find((x) => x === value);
+};
 
 const access = (v: unknown): Access | undefined => (v === 'everyone' || v === 'teacher' ? v : undefined);
 
@@ -62,6 +78,10 @@ export function parseLesson({ id, data }: ContentDoc): Lesson | null {
     suggestedBpm: num(data['suggestedBpm']),
     file: file(data['file']),
     book: book(data['book']),
+    level: oneOf<LessonLevel>(LESSON_LEVELS, data['level']),
+    category: oneOf<LessonCategory>(LESSON_CATEGORIES, data['category']),
+    home: data['home'] === true || undefined,
+    tip: localized(data['tip']),
   };
 }
 

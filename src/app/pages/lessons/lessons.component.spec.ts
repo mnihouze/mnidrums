@@ -43,6 +43,12 @@ describe('LessonsComponent', () => {
 
   afterEach(() => localStorage.clear());
 
+  const click = async (selector: string, text: string) => {
+    const button = Array.from(el.querySelectorAll<HTMLButtonElement>(selector)).find((b) => b.textContent?.includes(text))!;
+    button.click();
+    await settle();
+  };
+
   it('shows the exercises to everyone, without the class materials', () => {
     expect(titles('exercises-title')).toEqual([
       'Lesson 1 — Basic Rock Beat',
@@ -56,6 +62,35 @@ describe('LessonsComponent', () => {
     const open = el.querySelector<HTMLAnchorElement>('.open-btn')!;
     expect(open.getAttribute('href')).toBe('/lessons/basic-rock-beat');
     expect(el.querySelector('.tag-format')?.textContent?.trim()).toBe('PDF');
+    expect(el.querySelector('#exercises-title')?.textContent?.trim()).toBe('3 materials');
+    expect(el.querySelector('.row-meta')?.textContent?.replace(/\s+/g, ' ').trim()).toBe('●○○Beginner·Grooves');
+    expect(el.querySelector('.tip')?.textContent?.trim()).toBe('Try this: Loop 8 bars without stopping.');
+  });
+
+  it('filters by category, level and practice at home, with the counts', async () => {
+    const tileCount = (name: string) =>
+      Array.from(el.querySelectorAll('.tile')).find((t) => t.textContent?.includes(name))!.querySelector('.tile-count')!.textContent;
+    expect(tileCount('Grooves')).toBe('2');
+    expect(tileCount('Rudiments')).toBe('1');
+    expect(tileCount('Fills')).toBe('0');
+
+    await click('.tile', 'Grooves');
+    expect(titles('exercises-title')).toEqual(['Lesson 1 — Basic Rock Beat', 'Lesson 3 — Groove Variations']);
+    expect(el.querySelector('.tile.on')?.getAttribute('aria-pressed')).toBe('true');
+
+    await click('.level', 'Intermediate');
+    expect(titles('exercises-title')).toEqual(['Lesson 3 — Groove Variations']);
+    expect(tileCount('Grooves')).toBe('1');
+
+    await click('.level', 'All levels');
+    await click('.home-toggle', 'Practice at home only');
+    expect(titles('exercises-title')).toEqual(['Lesson 1 — Basic Rock Beat']);
+
+    await click('.tile', 'Grooves');
+    expect(titles('exercises-title')).toEqual(['Lesson 1 — Basic Rock Beat', 'Lesson 2 — Paradiddles']);
+
+    await click('.tile', 'Fills');
+    expect(el.querySelector('.no-results')?.textContent?.trim()).toBe('No materials match these filters.');
   });
 
   it('keeps the class materials hidden from a student who signed in', async () => {
@@ -72,13 +107,13 @@ describe('LessonsComponent', () => {
     await account.signIn();
     await settle();
 
-    expect(el.querySelector('.teacher-banner')?.textContent).toContain('Teacher mode.');
     expect(titles('materials-title')).toEqual([
       'Class plan 1 — Basic Rock Beat',
       'Class plan 2 — Paradiddles',
       'Class plan 3 — Groove Variations',
     ]);
-    expect(el.querySelectorAll('[aria-labelledby="materials-title"] .tag-teacher').length).toBe(4);
+    expect(el.querySelectorAll('[aria-labelledby="materials-title"] .tag-teacher').length).toBe(1);
+    expect(titles('exercises-title').length).toBe(3);
 
     await account.signOut();
     await settle();
@@ -90,14 +125,15 @@ describe('LessonsComponent', () => {
     expect(titles('exercises-title')).toEqual(['Lesson 2 — Paradiddles']);
 
     await search('xyz');
-    expect(el.querySelector('.no-results')?.textContent?.trim()).toBe('No lessons match your search.');
+    expect(el.querySelector('.no-results')?.textContent?.trim()).toBe('No materials match these filters.');
   });
 
   it('shows the page in Portuguese', async () => {
     TestBed.inject(I18nService).setLanguage('pt-BR');
     await settle();
     expect(titles('exercises-title')[0]).toBe('Aula 1 — Levada básica de rock');
-    expect(el.querySelector('.open-btn')?.textContent?.trim()).toBe('Abrir aula');
+    expect(el.querySelector('.open-btn')?.textContent?.trim()).toBe('Abrir');
+    expect(el.querySelector('h1')?.textContent?.trim()).toBe('Materiais de estudo');
   });
 
   it('follows the order field and picks up changes made in Firestore', async () => {

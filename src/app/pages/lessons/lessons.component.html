@@ -1,42 +1,98 @@
 @let t = i18n.t();
 @let l10n = t.library.lessons;
+@let s = l10n.study;
 <section class="kit-page library-page">
-  @if (account.isTeacher()) {
-    <p class="teacher-banner">
-      <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 7.5-2"/></svg>
-      <span><b>{{ l10n.teacherMode }}</b> {{ l10n.teacherModeText }}</span>
-    </p>
-  }
-
   <div class="library-head">
     <div>
-      <h1>{{ t.nav.lessons }}</h1>
+      <h1>{{ s.title }}</h1>
       <div class="title-bar" aria-hidden="true"></div>
-      <p class="subtitle">{{ l10n.subtitle }}</p>
+      <p class="subtitle">{{ s.subtitleStart }} <b>{{ s.practiceAtHome }}</b> {{ s.subtitleEnd }}</p>
     </div>
     <label class="search">
       <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6"/><path d="M20 20l-4.5-4.5"/></svg>
-      <input type="search" [value]="query" (input)="query = $any($event.target).value" [placeholder]="l10n.search" [attr.aria-label]="l10n.search" />
+      <input type="search" [value]="query" (input)="query = $any($event.target).value" [placeholder]="s.search" [attr.aria-label]="s.search" />
     </label>
   </div>
 
-  @if (exercises.length) {
+  <div class="tiles" role="group" [attr.aria-label]="s.categoriesLabel">
+    @for (c of categories; track c) {
+      <button type="button" class="tile" [class.on]="category === c" [attr.aria-pressed]="category === c" (click)="toggleCategory(c)">
+        <span class="tile-top">
+          <span class="tile-icon"><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path [attr.d]="icons[c]"/></svg></span>
+          <span class="tile-count">{{ categoryCount(c) }}</span>
+        </span>
+        <span class="tile-name">{{ s.categories[c].name }}</span>
+        <span class="tile-blurb">{{ s.categories[c].blurb }}</span>
+      </button>
+    }
+  </div>
+
+  <div class="filters">
+    <div class="levels" role="group" [attr.aria-label]="s.levelLabel">
+      @for (lv of levels; track lv) {
+        <button type="button" class="kit-chip level" [class.on]="level === lv" [attr.aria-pressed]="level === lv" (click)="level = lv">
+          <span>{{ lv ? s.levels[lv] : s.allLevels }}</span>
+          <span class="n">{{ levelCount(lv) }}</span>
+        </button>
+      }
+    </div>
+    <button type="button" class="home-toggle" [class.on]="homeOnly" [attr.aria-pressed]="homeOnly" (click)="homeOnly = !homeOnly">{{ s.homeOnly }}</button>
+  </div>
+
+  @if (content.status() === 'loading') {
+    <p class="kit-hint no-results" role="status">{{ t.library.loading }}</p>
+  } @else if (content.status() === 'error') {
+    <p class="kit-hint no-results" role="alert">{{ t.library.loadError }}</p>
+  } @else {
     <section class="group" aria-labelledby="exercises-title">
-      <div class="group-head">
-        <h2 id="exercises-title">{{ l10n.exercises }}</h2>
-        <span class="count">{{ exercises.length }}</span>
-        <span class="tag-everyone">{{ l10n.openToEveryone }}</span>
-      </div>
-      <div class="lesson-grid">
-        @for (lesson of exercises; track lesson.id) {
-          <ng-container *ngTemplateOutlet="card; context: { $implicit: lesson }" />
-        }
-      </div>
+      <h2 id="exercises-title" class="total">{{ s.count(items.length) }}</h2>
+      @if (items.length) {
+        <ul class="rows">
+          @for (lesson of items; track lesson.id) {
+            @let title = i18n.text(lesson.title);
+            <li class="row">
+              <div class="row-main">
+                @if (lesson.level || lesson.category) {
+                  <div class="row-meta">
+                    @if (lesson.level) {
+                      <span class="dots" aria-hidden="true">{{ dots[lesson.level] }}</span><span>{{ s.levels[lesson.level] }}</span>
+                    }
+                    @if (lesson.level && lesson.category) { <span aria-hidden="true">·</span> }
+                    @if (lesson.category) { <span>{{ s.categories[lesson.category].name }}</span> }
+                  </div>
+                }
+                <h3>{{ title }}</h3>
+                <p class="desc">{{ i18n.text(lesson.description) }}</p>
+                @if (lesson.tip) {
+                  <p class="tip"><b>{{ s.tryThis }}</b> {{ i18n.text(lesson.tip) }}</p>
+                }
+              </div>
+              <div class="row-tags">
+                @if (lesson.file) {
+                  <span class="tag-format">
+                    <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/></svg>
+                    {{ formatLabel(lesson) }}
+                  </span>
+                }
+                @if (lesson.home) {
+                  <span class="tag-home">
+                    <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/></svg>
+                    {{ s.practiceAtHome }}
+                  </span>
+                }
+              </div>
+              <a class="open-btn" [routerLink]="['/lessons', lesson.id]" [attr.aria-label]="l10n.openLessonNamed(title)">{{ s.open }}</a>
+            </li>
+          }
+        </ul>
+      } @else {
+        <p class="kit-hint no-results">{{ content.lessons().length ? s.noMatch : l10n.empty }}</p>
+      }
     </section>
   }
 
   @if (materials.length) {
-    <section class="group" aria-labelledby="materials-title">
+    <section class="group teacher-group" aria-labelledby="materials-title">
       <div class="group-head">
         <h2 id="materials-title">{{ l10n.classMaterials }}</h2>
         <span class="count">{{ materials.length }}</span>
@@ -45,46 +101,18 @@
           {{ l10n.teachersOnly }} · {{ l10n.hiddenFromStudents }}
         </span>
       </div>
-      <p class="group-hint">{{ l10n.classMaterialsHint }}</p>
-      <div class="lesson-grid">
+      <ul class="rows">
         @for (lesson of materials; track lesson.id) {
-          <ng-container *ngTemplateOutlet="card; context: { $implicit: lesson }" />
+          @let title = i18n.text(lesson.title);
+          <li class="row teacher-row">
+            <div class="row-main">
+              <h3>{{ title }}</h3>
+              <p class="desc">{{ i18n.text(lesson.description) }}</p>
+            </div>
+            <a class="open-btn" [routerLink]="['/lessons', lesson.id]" [attr.aria-label]="l10n.openLessonNamed(title)">{{ s.open }}</a>
+          </li>
         }
-      </div>
+      </ul>
     </section>
   }
-
-  @if (content.status() === 'loading') {
-    <p class="kit-hint no-results" role="status">{{ t.library.loading }}</p>
-  } @else if (content.status() === 'error') {
-    <p class="kit-hint no-results" role="alert">{{ t.library.loadError }}</p>
-  } @else if (!exercises.length && !materials.length) {
-    <p class="kit-hint no-results">{{ query.trim() ? l10n.noResults : l10n.empty }}</p>
-  }
 </section>
-
-<ng-template #card let-lesson>
-  @let l10n = i18n.t().library.lessons;
-  @let title = i18n.text(lesson.title);
-  <article class="lesson-card">
-    <div class="card-tags">
-      @if (lesson.file) {
-        <span class="tag-format">
-          <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/></svg>
-          {{ formatLabel(lesson) }}
-        </span>
-      }
-      @if (lesson.access === 'teacher') {
-        <span class="tag-teacher">
-          <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>
-          {{ l10n.teachersOnly }}
-        </span>
-      } @else {
-        <span class="tag-everyone">{{ l10n.everyone }}</span>
-      }
-    </div>
-    <h3>{{ title }}</h3>
-    <p class="desc">{{ i18n.text(lesson.description) }}</p>
-    <a class="open-btn" [routerLink]="['/lessons', lesson.id]" [attr.aria-label]="l10n.openLessonNamed(title)">{{ l10n.openLesson }}</a>
-  </article>
-</ng-template>

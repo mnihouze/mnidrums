@@ -14,6 +14,11 @@ import { LocalizedText } from '../i18n/i18n.service';
  *   description  map      { pt, en }
  *   steps        array    of maps { pt, en }  ("How to play it"), optional
  *   suggestedBpm number   optional
+ *   level        string   optional: "beginner", "intermediate" or "advanced"
+ *   category     string   optional: "rudiments", "reading", "grooves",
+ *                         "coordination", "fills" or "technique"
+ *   home         boolean  optional: can be practiced at home ("Practice at home")
+ *   tip          map      { pt, en }  optional short "Try this" hint
  *   file         map      { kind: "pdf" | "image", path: "public/x.pdf", preview: "public/x.png" }
  *
  * teacherNotes/{lessonId}  (teachers only; same id as the lesson)
@@ -53,6 +58,12 @@ export type Access = 'everyone' | 'teacher';
  */
 export type FilePath = string;
 
+export const LESSON_LEVELS = ['beginner', 'intermediate', 'advanced'] as const;
+export type LessonLevel = (typeof LESSON_LEVELS)[number];
+
+export const LESSON_CATEGORIES = ['rudiments', 'reading', 'grooves', 'coordination', 'fills', 'technique'] as const;
+export type LessonCategory = (typeof LESSON_CATEGORIES)[number];
+
 export interface LessonFile {
   kind: 'pdf' | 'image';
   path: FilePath;
@@ -85,6 +96,12 @@ export interface Lesson {
   file?: LessonFile;
   /** When the material is an excerpt of a book on sale. */
   book?: LessonBook;
+  level?: LessonLevel;
+  category?: LessonCategory;
+  /** The student can practice it alone at home ("Practice at home"). */
+  home?: boolean;
+  /** Short "Try this" hint for practicing at home. */
+  tip?: LocalizedText;
 }
 
 /** Notes on a lesson, shown only to teachers (collection `teacherNotes`, same id as the lesson). */
