@@ -29,7 +29,6 @@ export const ptBR: Translations = {
 
   nav: {
     metronome: 'Metrônomo',
-    metronomePlus: 'Metrônomo Plus',
     sheets: 'Partituras',
     musics: 'Músicas',
     lessons: 'Aulas',
@@ -285,8 +284,25 @@ export const ptBR: Translations = {
   },
 
   metronomePage: {
-    subtitle:
-      'Defina o andamento, ajuste a levada e deixe tocar pelo tempo que precisar. Salve como blocos as configurações que você usa com frequência.',
+    subtitle: 'Defina o andamento e deixe tocar. Salve configurações como blocos e combine-os em rotinas de estudo.',
+    howItWorks: 'Como funciona',
+    help: {
+      title: 'Como o metrônomo funciona',
+      steps: [
+        { title: 'Ajuste o metrônomo', text: 'Escolha o andamento, os tempos por compasso, a subdivisão e quantos compassos tocar.' },
+        {
+          title: 'Salve como bloco',
+          text: 'Em “Salvar como bloco”, dê um nome às configurações e salve. Use o play de um bloco para carregá-lo de novo, altere e salve como novo ou substitua.',
+        },
+        {
+          title: 'Monte sequências de blocos',
+          text: 'Em “Sequências salvas”, coloque os blocos em ordem. Cada um toca pelos seus compassos no seu andamento, e então começa o próximo.',
+        },
+        { title: 'Toque a sequência', text: 'Aperte play numa sequência. Pule entre os blocos, pause ou ligue “Repetir sequência” para tocar em loop.' },
+      ],
+      note: 'Excluir um bloco também o remove das sequências que o usam. Blocos e sequências ficam salvos neste navegador até você entrar na conta.',
+      close: 'Entendi',
+    },
   },
 
   metronome: {
@@ -411,7 +427,6 @@ export const ptBR: Translations = {
   },
 
   player: {
-    subtitle: 'Monte rotinas de estudo com seus blocos e toque um depois do outro.',
     playerBar: 'Player da sequência',
     previous: 'Bloco anterior',
     next: 'Próximo bloco',

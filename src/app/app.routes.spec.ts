@@ -1,6 +1,6 @@
 import { routes } from './app.routes';
 import { en } from './i18n/en';
-import { MetronomePageComponent } from './pages/metronome/metronome-page.component';
+import { MetronomePlusComponent } from './pages/metronome-plus/metronome-plus.component';
 
 describe('app routes', () => {
   it('redirects the empty path to the metronome', () => {
@@ -12,15 +12,18 @@ describe('app routes', () => {
     expect(routes.find((r) => r.path === '**')?.redirectTo).toBe('metronome');
   });
 
-  it('loads MetronomePageComponent on demand for /metronome', async () => {
+  it('loads the metronome (with blocks and chains) on demand for /metronome', async () => {
     const route = routes.find((r) => r.path === 'metronome');
     expect(route?.component).toBeUndefined();
-    expect(await route?.loadComponent?.()).toBe(MetronomePageComponent);
+    expect(await route?.loadComponent?.()).toBe(MetronomePlusComponent);
+  });
+
+  it('sends the old /metronome-plus link to /metronome', () => {
+    expect(routes.find((r) => r.path === 'metronome-plus')?.redirectTo).toBe('metronome');
   });
 
   it.each([
     ['metronome', 'metronome'],
-    ['metronome-plus', 'metronomePlus'],
     ['sheets', 'sheets'],
     ['musics', 'musics'],
     ['lessons', 'lessons'],

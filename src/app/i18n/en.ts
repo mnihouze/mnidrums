@@ -32,7 +32,6 @@ export const en = {
   /** Menu labels; also used for the browser tab titles. */
   nav: {
     metronome: 'Metronome',
-    metronomePlus: 'Metronome Plus',
     sheets: 'Sheets',
     musics: 'Musics',
     lessons: 'Lessons',
@@ -287,8 +286,25 @@ export const en = {
   },
 
   metronomePage: {
-    subtitle:
-      'Set your tempo, shape the feel, and let it click for as long as you need. Save setups you use often as blocks.',
+    subtitle: 'Set your tempo and let it click. Save setups as blocks, then chain them into practice routines.',
+    howItWorks: 'How it works',
+    help: {
+      title: 'How the metronome works',
+      steps: [
+        { title: 'Set the metronome', text: 'Choose the tempo, beats per bar, subdivision and how many bars to play.' },
+        {
+          title: 'Save it as a block',
+          text: 'In “Save as block”, name the settings and save. Use a block’s play button to load it again, change it, then save as new or replace it.',
+        },
+        {
+          title: 'Chain blocks together',
+          text: 'In “Saved chains”, put blocks in order. Each one plays for its bars at its own tempo, then the next starts.',
+        },
+        { title: 'Play the chain', text: 'Press play on a chain. Skip between blocks, pause, or turn on “Repeat chain” to loop it.' },
+      ],
+      note: 'Deleting a block also removes it from any chain that uses it. Blocks and chains are saved in this browser until you sign in.',
+      close: 'Got it',
+    },
   },
 
   metronome: {
@@ -414,7 +430,6 @@ export const en = {
   },
 
   player: {
-    subtitle: 'Build practice routines from your blocks, then play them one after another.',
     playerBar: 'Chain player',
     previous: 'Previous block',
     next: 'Next block',

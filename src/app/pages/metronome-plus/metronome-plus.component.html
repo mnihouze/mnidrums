@@ -1,10 +1,17 @@
 @let t = i18n.t().player;
 @let nav = i18n.t().nav;
+@let page = i18n.t().metronomePage;
 <section class="kit-page metronome-plus-page" [class.with-bar]="!!activeChainId">
   <div class="kit-page-head">
     <div>
-      <h1>{{ nav.metronomePlus }}</h1>
-      <p>{{ t.subtitle }}</p>
+      <h1>{{ nav.metronome }}</h1>
+      <p>
+        {{ page.subtitle }}
+        <button type="button" class="help-link" aria-haspopup="dialog" (click)="helpOpen = true">
+          <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5"/><circle class="dot" cx="12" cy="7.8" r="0.6"/></svg>
+          {{ page.howItWorks }}
+        </button>
+      </p>
     </div>
     <app-sync-status />
   </div>
@@ -55,4 +62,8 @@
       </button>
     </div>
   </div>
+}
+
+@if (helpOpen) {
+  <app-how-it-works-dialog (closed)="helpOpen = false" />
 }

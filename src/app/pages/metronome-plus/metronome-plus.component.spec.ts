@@ -5,6 +5,7 @@ import { MetronomeBlocksService } from '../../services/metronome-blocks.service'
 import { MetronomeChainsService } from '../../services/metronome-chains.service';
 import { MetronomeChain, MetronomeSettings } from '../../models/metronome-settings';
 import { stubAudioContext } from '../../../testing/fake-audio-context';
+import { LAST_SETTINGS_STORAGE_KEY, LastSettingsService } from '../../services/last-settings.service';
 
 const settings = (bpm: number, bars: number, beatsPerBar = 4): MetronomeSettings => ({
   bpm,
@@ -63,6 +64,45 @@ describe('MetronomePlusComponent', () => {
     render();
     return chain;
   }
+
+  it('is the Metronome page, with a "How it works" dialog', () => {
+    expect(text('h1')).toBe('Metronome');
+    expect(el.querySelector('dialog')).toBeNull();
+
+    el.querySelector<HTMLButtonElement>('.help-link')!.click();
+    render();
+    const dialog = el.querySelector('app-how-it-works-dialog dialog')!;
+    expect(dialog.querySelector('h2')?.textContent?.trim()).toBe('How the metronome works');
+    expect(Array.from(dialog.querySelectorAll('li b')).map((b) => b.textContent?.trim())).toEqual([
+      'Set the metronome',
+      'Save it as a block',
+      'Chain blocks together',
+      'Play the chain',
+    ]);
+
+    Array.from(dialog.querySelectorAll('button')).find((b) => b.textContent?.trim() === 'Got it')!.click();
+    render();
+    expect(el.querySelector('app-how-it-works-dialog')).toBeNull();
+  });
+
+  describe('last settings', () => {
+    const saved: MetronomeSettings = { bpm: 137, beatsPerBar: 3, subdivision: 2, accents: [0, 2], bars: 8 };
+
+    it('opens with the settings last used', () => {
+      TestBed.inject(LastSettingsService).save(saved);
+      const again = TestBed.createComponent(MetronomePlusComponent);
+      again.detectChanges();
+      expect(again.componentInstance.metronome.getSettings()).toEqual(saved);
+      again.destroy();
+    });
+
+    it('remembers the settings when leaving the page', () => {
+      component.metronome.applySettings(saved);
+      fixture.destroy();
+      expect(TestBed.inject(LastSettingsService).settings).toEqual(saved);
+      expect(JSON.parse(localStorage.getItem(LAST_SETTINGS_STORAGE_KEY)!)).toEqual(saved);
+    });
+  });
 
   it('puts the metronome beside the blocks and the saved chains', () => {
     const metronome = el.querySelector('.kit-columns > app-metronome');

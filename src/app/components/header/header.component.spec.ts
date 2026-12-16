@@ -38,6 +38,11 @@ describe('HeaderComponent', () => {
     expect(paths).not.toContain('/terms-and-conditions');
   });
 
+  it('shows one Metronome link and leaves Sheets and Musics out for now', () => {
+    const paths = Array.from(el.querySelectorAll('a.nav-link')).map((a) => a.getAttribute('href'));
+    expect(paths).toEqual(['/metronome', '/lessons', '/books']);
+  });
+
   it('renders a link for every nav item', () => {
     const links = Array.from(el.querySelectorAll<HTMLAnchorElement>('a.nav-link'));
     expect(links.map((a) => a.getAttribute('href'))).toEqual(
@@ -93,9 +98,6 @@ describe('HeaderComponent', () => {
       expect(TestBed.inject(I18nService).lang()).toBe('pt-BR');
       expect(navLabels()).toEqual([
         'Metrônomo',
-        'Metrônomo Plus',
-        'Partituras',
-        'Músicas',
         'Aulas',
         'Livros',
       ]);

@@ -1,18 +1,24 @@
-import { Component, ViewChild, inject, ChangeDetectionStrategy } from '@angular/core';
+import { Component, DOCUMENT, OnDestroy, OnInit, ViewChild, inject, ChangeDetectionStrategy } from '@angular/core';
 
 import { MetronomeComponent, MetronomeStopReason } from '../../components/metronome/metronome.component';
 import { MetronomeBlocksComponent } from '../../components/metronome-blocks/metronome-blocks.component';
 import { MetronomeChainsComponent } from '../../components/metronome-chains/metronome-chains.component';
 import { MetronomeSaveComponent } from '../../components/metronome-save/metronome-save.component';
 import { SyncStatusComponent } from '../../components/sync-status/sync-status.component';
+import { HowItWorksDialogComponent } from '../../components/how-it-works-dialog/how-it-works-dialog.component';
 import { MetronomeBlock, MetronomeChain } from '../../models/metronome-settings';
 import { resolveSteps } from '../../models/chain-utils';
 import { MetronomeBlocksService } from '../../services/metronome-blocks.service';
 import { MetronomeChainsService } from '../../services/metronome-chains.service';
 import { I18nService } from '../../i18n/i18n.service';
+import { LastSettingsService } from '../../services/last-settings.service';
 
 /**
- * Plays a saved chain of blocks one after another: each block runs for its
+ * The metronome page (`/metronome`): the metronome with "Save as block", the
+ * saved blocks, and saved chains. It opens with the settings last used (in
+ * this browser or, once signed in, the account).
+ *
+ * A chain plays its blocks one after another: each block runs for its
  * saved "play for X bars", then the next one starts automatically. A chain
  * can be paused (and resumed from the start of its current block), skipped
  * through, and set to repeat.
@@ -24,18 +30,30 @@ import { I18nService } from '../../i18n/i18n.service';
     MetronomeBlocksComponent,
     MetronomeChainsComponent,
     MetronomeSaveComponent,
-    SyncStatusComponent
+    SyncStatusComponent,
+    HowItWorksDialogComponent,
 ],
     templateUrl: './metronome-plus.component.html',
     changeDetection: ChangeDetectionStrategy.Eager,
     styleUrl: './metronome-plus.component.scss'
 })
-export class MetronomePlusComponent {
+export class MetronomePlusComponent implements OnInit, OnDestroy {
   @ViewChild(MetronomeComponent, { static: true }) metronome!: MetronomeComponent;
 
   private readonly blockStore = inject(MetronomeBlocksService);
   private readonly chainStore = inject(MetronomeChainsService);
   protected readonly i18n = inject(I18nService);
+  private readonly lastSettings = inject(LastSettingsService);
+  private readonly document = inject(DOCUMENT);
+
+  /** True while the "How it works" dialog is open. */
+  helpOpen = false;
+
+  private stopRestoring: () => void = () => undefined;
+  private readonly saveWhenHidden = () => {
+    if (this.document.visibilityState === 'hidden') this.saveSettings();
+  };
+  private readonly saveNow = () => this.saveSettings();
 
   /** Block last played or saved in the metronome (shared by the save panel and the blocks list). */
   loadedBlockId: string | null = null;
@@ -49,6 +67,30 @@ export class MetronomePlusComponent {
   private currentStep = 0;
   /** True while the player itself stops the metronome to switch blocks or pause. */
   private switching = false;
+
+  /** Opens with the settings last used, and follows them when the account restores newer ones. */
+  ngOnInit(): void {
+    const saved = this.lastSettings.settings;
+    if (saved) this.metronome.applySettings(saved);
+
+    this.stopRestoring = this.lastSettings.onRestore((settings) => {
+      if (!this.metronome.isPlaying) this.metronome.applySettings(settings);
+    });
+    this.document.addEventListener('visibilitychange', this.saveWhenHidden);
+    this.document.defaultView?.addEventListener('pagehide', this.saveNow);
+  }
+
+  ngOnDestroy(): void {
+    this.saveSettings();
+    this.stopRestoring();
+    this.document.removeEventListener('visibilitychange', this.saveWhenHidden);
+    this.document.defaultView?.removeEventListener('pagehide', this.saveNow);
+  }
+
+  /** Remembers the metronome's current settings. */
+  private saveSettings(): void {
+    this.lastSettings.save(this.metronome.getSettings());
+  }
 
   get blocks(): readonly MetronomeBlock[] {
     return this.blockStore.blocks;
@@ -162,7 +204,11 @@ export class MetronomePlusComponent {
 
   /** Called whenever the embedded metronome stops. */
   onMetronomeStopped(reason: MetronomeStopReason): void {
-    if (!this.chainRunning || this.switching) return;
+    if (this.switching) return;
+    if (!this.chainRunning) {
+      this.saveSettings();
+      return;
+    }
     if (reason === 'completed') {
       this.advance();
     } else {

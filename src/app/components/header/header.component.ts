@@ -23,10 +23,8 @@ export class HeaderComponent {
   menuOpen = false;
 
   readonly navItems: readonly { key: PageKey; path: string }[] = [
+    // Sheets and Musics are hidden until those pages come back.
     { key: 'metronome', path: '/metronome' },
-    { key: 'metronomePlus', path: '/metronome-plus' },
-    { key: 'sheets', path: '/sheets' },
-    { key: 'musics', path: '/musics' },
     { key: 'lessons', path: '/lessons' },
     { key: 'books', path: '/books' },
   ];

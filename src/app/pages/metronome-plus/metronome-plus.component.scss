@@ -1,3 +1,12 @@
+// "How it works", at the end of the line under the title.
+.help-link {
+  display: inline-flex; align-items: center; gap: 6px; min-height: 32px; padding: 0 2px; border: 0; background: transparent;
+  color: #8a5f14; font: 700 14px Roboto, system-ui, sans-serif; text-decoration: underline; cursor: pointer; vertical-align: middle;
+  svg { fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; .dot { fill: currentColor; } }
+  &:hover { color: var(--ink); }
+  &:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; border-radius: 4px; }
+}
+
 // The bottom player bar is for phones; on wider screens the chain card shows the same.
 .player-bar {
   display: none;

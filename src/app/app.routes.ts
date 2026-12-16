@@ -11,14 +11,12 @@ export const routes: Routes = [
   { path: '', redirectTo: 'metronome', pathMatch: 'full' },
   {
     path: 'metronome',
-    loadComponent: () => import('./pages/metronome/metronome-page.component').then((m) => m.MetronomePageComponent),
+    loadComponent: () => import('./pages/metronome-plus/metronome-plus.component').then((m) => m.MetronomePlusComponent),
     title: page('metronome'),
   },
-  {
-    path: 'metronome-plus',
-    loadComponent: () => import('./pages/metronome-plus/metronome-plus.component').then((m) => m.MetronomePlusComponent),
-    title: page('metronomePlus'),
-  },
+  // Metronome Plus became the metronome page; old links keep working.
+  { path: 'metronome-plus', redirectTo: 'metronome' },
+  // Sheets and Musics are out of the menu for now, but stay reachable by link.
   {
     path: 'sheets',
     loadComponent: () => import('./pages/sheets/sheets.component').then((m) => m.SheetsComponent),
