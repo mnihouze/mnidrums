@@ -64,5 +64,10 @@ export const routes: Routes = [
       import('./pages/terms-and-conditions/terms-and-conditions.component').then((m) => m.TermsAndConditionsComponent),
     title: page('terms'),
   },
+  {
+    path: 'settings',
+    loadComponent: () => import('./pages/settings/settings.component').then((m) => m.SettingsComponent),
+    title: page('settings'),
+  },
   { path: '**', redirectTo: 'metronome' },
 ];

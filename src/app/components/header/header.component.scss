@@ -2,8 +2,8 @@
   position: sticky;
   top: 0;
   z-index: 50;
-  background: #2a1a12;
-  border-bottom: 4px solid #c9973f;
+  background: var(--t-text);
+  border-bottom: 4px solid var(--t-acc);
 }
 
 .header-inner {
@@ -20,8 +20,8 @@
 .brand { display: flex; align-items: center; gap: 14px; min-height: 48px; text-decoration: none; flex: none; }
 .brand-icon { display: block; flex: none; }
 .wordmark { font-family: Oswald, Impact, sans-serif; font-weight: 700; font-size: 30px; letter-spacing: 0.1em; line-height: 1; white-space: nowrap; }
-.mni { color: #f5ecd9; }
-.drums { color: #e0b45a; }
+.mni { color: var(--t-on-dk); }
+.drums { color: var(--t-acc-lt); }
 
 .main-nav { display: flex; flex-wrap: wrap; gap: 6px; flex: 1 1 auto; }
 
@@ -32,7 +32,7 @@
   align-items: center;
   padding: 0 13px;
   border-radius: 999px;
-  color: #f5ecd9;
+  color: var(--t-on-dk);
   white-space: nowrap;
   text-decoration: none;
   // Roboto with a fixed line height keeps the label centred in the pill.
@@ -40,40 +40,40 @@
   transition: background 0.15s ease;
 
   &:hover { background: rgba(224, 180, 90, 0.16); }
-  &.active { background: #c9973f; color: #2a1a12; font-weight: 700; }
-  &:focus-visible { outline: 3px solid #e0b45a; outline-offset: 2px; }
+  &.active { background: var(--t-acc); color: var(--t-text); font-weight: 700; }
+  &:focus-visible { outline: 3px solid var(--t-acc-lt); outline-offset: 2px; }
 }
 
 .header-tools { display: flex; align-items: center; gap: 12px; flex: none; }
 
-.lang-switch { display: flex; border: 2px solid #c9973f; border-radius: 999px; overflow: hidden; }
+.lang-switch { display: flex; border: 2px solid var(--t-acc); border-radius: 999px; overflow: hidden; }
 
 .lang-btn {
   min-height: 40px;
   min-width: 44px;
   border: 0;
   background: transparent;
-  color: #f5ecd9;
+  color: var(--t-on-dk);
   font: 500 14px Roboto, system-ui, sans-serif;
   cursor: pointer;
 
   &:hover { background: rgba(224, 180, 90, 0.16); }
-  &.active { background: #c9973f; color: #2a1a12; font-weight: 700; }
-  &:focus-visible { outline: 3px solid #e0b45a; outline-offset: -3px; }
+  &.active { background: var(--t-acc); color: var(--t-text); font-weight: 700; }
+  &:focus-visible { outline: 3px solid var(--t-acc-lt); outline-offset: -3px; }
 }
 
 .menu-toggle {
   display: none;
   width: 48px;
   height: 48px;
-  border: 2px solid #e0b45a;
+  border: 2px solid var(--t-acc-lt);
   border-radius: 50%;
   background: transparent;
   align-items: center;
   justify-content: center;
   cursor: pointer;
 
-  svg { fill: none; stroke: #f5ecd9; stroke-width: 2.2; stroke-linecap: round; }
+  svg { fill: none; stroke: var(--t-on-dk); stroke-width: 2.2; stroke-linecap: round; }
 }
 
 // Below this width the six links no longer fit on one line: they move into the ☰ menu.

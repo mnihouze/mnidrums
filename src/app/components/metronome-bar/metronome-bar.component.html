@@ -51,7 +51,7 @@
         type="button"
         class="dot"
         [class.accent]="isAccented(i)"
-        [class.active]="isPlaying && currentSub === 0 && currentBeat === i"
+        [class.active]="showBeat && currentSub === 0 && currentBeat === i"
         [attr.aria-pressed]="isAccented(i)"
         [attr.aria-label]="t.accentBeat(i + 1)"
         [title]="isAccented(i) ? t.removeAccent(i + 1) : t.accentBeat(i + 1)"
@@ -65,7 +65,7 @@
 <div class="compact">
   <div class="segs" role="img" [attr.aria-label]="t.beatIndicator">
     @for (b of beatDots; track b; let i = $index) {
-      <span class="seg" [class.on]="isPlaying && currentBeat === i"></span>
+      <span class="seg" [class.on]="showBeat && currentBeat === i"></span>
     }
   </div>
   <div class="compact-row">

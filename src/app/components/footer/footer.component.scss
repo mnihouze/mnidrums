@@ -1,7 +1,7 @@
 .site-footer {
-  background: #2a1a12;
-  border-top: 4px solid #c9973f;
-  color: #e5d2a6;
+  background: var(--t-text);
+  border-top: 4px solid var(--t-acc);
+  color: var(--t-on-dk-sub);
 }
 
 .footer-inner {
@@ -13,8 +13,8 @@
   line-height: 1.6;
 
   p { margin: 0; }
-  a { display: inline-block; min-height: 44px; line-height: 44px; color: #e0b45a; }
-  a:hover { color: #f5ecd9; }
+  a { display: inline-block; min-height: 44px; line-height: 44px; color: var(--t-acc-lt); }
+  a:hover { color: var(--t-on-dk); }
 }
 
 @media (max-width: 720px) {

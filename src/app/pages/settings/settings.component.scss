@@ -1,0 +1,76 @@
+:host { display: block; }
+
+.kit-page { gap: 24px; }
+.kit-page-head h1 { font-size: 44px; }
+
+.card-head { display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: 8px; }
+.current { font-size: 14px; color: var(--t-soft); }
+.theme-card .kit-hint { margin-top: -6px; }
+
+.themes { display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; }
+
+// A kit card shows the kit from above; on hover (or keyboard focus) it turns to the front view.
+.theme {
+  display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 10px 6px;
+  border-radius: 14px; border: 2px solid var(--t-line); font: inherit; cursor: pointer;
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+
+  &.on { border: 3px solid var(--t-text); }
+  &:hover { transform: translateY(-2px); box-shadow: 0 6px 16px rgba(42, 26, 18, 0.16); }
+  &:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
+
+  .kit { display: grid; }
+  .kit > * { grid-area: 1 / 1; transition: opacity 0.2s ease; }
+  .front { opacity: 0; }
+  &:hover, &:focus-visible {
+    .top { opacity: 0; }
+    .front { opacity: 1; }
+  }
+}
+.name { font: 600 14px/1.15 var(--font-heading); text-align: center; }
+.dots { display: flex; gap: 6px; }
+.dots span { width: 12px; height: 12px; border-radius: 50%; }
+
+.row {
+  display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 12px 0;
+  border-top: 1px solid var(--t-line);
+  &.first { padding-top: 14px; flex-wrap: wrap; }
+}
+.row-text { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.row-title { font-weight: 500; font-size: 16px; }
+.row-hint { font-size: 13px; color: var(--t-soft); }
+.options { display: flex; gap: 6px; flex: none; flex-wrap: wrap; }
+.size { min-height: 44px; min-width: 92px; border-radius: 12px; }
+
+.preview {
+  margin: 0; padding: 14px 16px; border-radius: 14px; font-size: 16px; line-height: 1.5;
+  background: var(--t-tint); border: 1.5px solid var(--t-line);
+}
+
+.sound { width: 170px; flex: none; }
+.volume { display: flex; align-items: center; gap: 10px; flex: none; }
+.volume input { width: 140px; accent-color: var(--t-acc-dk); }
+.volume-value { font-size: 14px; font-weight: 700; min-width: 40px; text-align: right; }
+
+.columns { display: grid; grid-template-columns: 1.15fr 1fr; gap: 24px; align-items: start; }
+.columns .kit-card { gap: 6px; }
+.columns h2 { margin-bottom: 8px; }
+.side { display: flex; flex-direction: column; gap: 24px; }
+
+@media (max-width: 960px) {
+  .themes { grid-template-columns: repeat(4, 1fr); }
+  .columns { grid-template-columns: 1fr; }
+}
+
+@media (max-width: 720px) {
+  .kit-page-head h1 { font-size: 34px; }
+  .themes { grid-template-columns: repeat(2, 1fr); }
+  .row { flex-wrap: wrap; }
+  .size { min-width: 0; flex: 1; }
+  .options { flex: 1 1 100%; }
+}
+
+// Touch screens cannot hover, so the hint about the front view is left out.
+@media (hover: none) {
+  .theme-card .kit-hint { display: none; }
+}

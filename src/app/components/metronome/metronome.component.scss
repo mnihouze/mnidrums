@@ -33,8 +33,8 @@
     position: absolute;
     inset: 9px;
     border-radius: 50%;
-    background: #e9d6ae;
-    border: 2px solid #b58a43;
+    background: var(--t-line);
+    border: 2px solid var(--t-acc-dk);
     transition: transform 0.08s ease, background 0.08s ease;
   }
   &.accent::before { inset: 4px; background: var(--ink); border: 3px solid var(--gold-deep); }
@@ -44,7 +44,7 @@
 
 .bpm-value { display: flex; flex-direction: column; align-items: center; gap: 2px; }
 .bpm-number { font-family: var(--font-heading); font-weight: 700; font-size: 96px; line-height: 1; transition: color 0.05s; }
-.bpm-number.pulse { color: #8a5f14; }
+.bpm-number.pulse { color: var(--t-link); }
 .bpm-unit { font-size: 14px; letter-spacing: 2px; color: var(--ink-muted); font-weight: 500; text-transform: uppercase; }
 
 .bpm-row { display: flex; align-items: center; gap: 14px; }
@@ -73,7 +73,7 @@ hr { width: 100%; margin: 0; border: 0; border-top: 1px solid var(--line); }
 
 .subdivisions { display: flex; gap: 8px; }
 .subdivision { display: flex; flex-direction: column; align-items: center; gap: 4px; font-size: 11.5px; color: var(--ink-soft); }
-.subdivision-btn { width: 52px; border-color: #b58a43; background: var(--chip); }
+.subdivision-btn { width: 52px; border-color: var(--t-acc-dk); background: var(--chip); }
 .subdivision-btn.selected { border-color: var(--ink); background: var(--gold); }
 
 .bars-row { display: flex; align-items: center; gap: 8px; font-size: 15px; }

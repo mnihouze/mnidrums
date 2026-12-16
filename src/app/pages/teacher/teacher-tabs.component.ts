@@ -21,7 +21,7 @@ import { I18nService } from '../../i18n/i18n.service';
       min-height: 44px; box-sizing: border-box; display: inline-flex; align-items: center; padding: 0 20px;
       border-radius: 999px; border: 2px solid var(--gold-deep); background: var(--paper); color: var(--ink);
       text-decoration: none; font-weight: 700; font-size: 15px;
-      &.on { border-color: var(--ink); background: var(--ink); color: #f5ecd9; }
+      &.on { border-color: var(--ink); background: var(--ink); color: var(--t-on-dk); }
       &:focus-visible { outline: 3px solid var(--gold); outline-offset: 3px; }
     }
   `,

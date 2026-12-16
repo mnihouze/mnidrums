@@ -15,7 +15,7 @@
 .cat {
   width: 100%; min-height: 44px; box-sizing: border-box; display: flex; align-items: center; justify-content: space-between; gap: 8px;
   padding: 0 12px; border-radius: 12px; border: 2px solid transparent; background: transparent; font-size: 15px; text-align: left;
-  &.on { border-color: var(--gold-deep); background: #fff1cf; font-weight: 700; }
+  &.on { border-color: var(--gold-deep); background: var(--t-tint); font-weight: 700; }
 }
 .n { font-size: 13px; font-weight: 500; color: var(--ink-soft); }
 .levels { display: flex; flex-wrap: wrap; gap: 6px; }
@@ -25,19 +25,19 @@
 }
 
 .cols, .item { display: grid; grid-template-columns: minmax(0, 1fr) 110px 56px; gap: 10px; }
-.cols { padding: 4px 14px 6px; font-size: 12px; letter-spacing: 1.5px; font-weight: 700; text-transform: uppercase; color: #6b4a2a; }
+.cols { padding: 4px 14px 6px; font-size: 12px; letter-spacing: 1.5px; font-weight: 700; text-transform: uppercase; color: var(--ink-soft); }
 .item {
   width: 100%; text-align: left; align-items: center; padding: 10px 14px; border-radius: 14px;
-  border: 1.5px solid #e2cf9f; background: var(--paper);
-  &.on { border: 2px solid var(--gold-deep); background: #fff1cf; }
+  border: 1.5px solid var(--t-line); background: var(--paper);
+  &.on { border: 2px solid var(--gold-deep); background: var(--t-tint); }
 }
 .item-main { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
 .item-title {
   display: flex; align-items: center; gap: 8px; font-weight: 500; font-size: 16px;
-  svg { flex: none; fill: none; stroke: #8a5f14; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+  svg { flex: none; fill: none; stroke: var(--t-link); stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
 }
 .sub { font-size: 13px; color: var(--ink-soft); }
-.dots { letter-spacing: 2px; color: #8a5f14; }
+.dots { letter-spacing: 2px; color: var(--t-link); }
 .empty { margin: 16px 14px; }
 
 .details { position: sticky; top: 96px; padding: 22px; display: flex; flex-direction: column; gap: 14px; }
@@ -47,23 +47,23 @@
 .box-title { font-weight: 700; font-size: 15px; }
 .teaching {
   display: flex; flex-direction: column; gap: 8px; padding: 14px 16px; border-radius: 16px;
-  background: var(--ink); color: #f5ecd9; font-size: 14px; line-height: 1.45;
+  background: var(--ink); color: var(--t-on-dk); font-size: 14px; line-height: 1.45;
   b { color: var(--gold); }
 }
 .uses {
   display: flex; flex-direction: column; gap: 6px;
-  a { width: fit-content; padding: 6px 12px; border-radius: 999px; background: #5a3b26; color: #f5ecd9; font-size: 13px; text-decoration: none; }
-  a:hover { background: #6b4a2a; }
+  a { width: fit-content; padding: 6px 12px; border-radius: 999px; background: var(--ink-soft); color: var(--t-on-dk); font-size: 13px; text-decoration: none; }
+  a:hover { background: var(--t-mid); }
 }
 .home {
   display: flex; flex-direction: column; gap: 8px; padding: 14px 16px; border-radius: 16px;
-  background: #fff1cf; border: 2px solid var(--gold-deep);
+  background: var(--t-tint); border: 2px solid var(--gold-deep);
 }
 .home-line { font-size: 14px; color: var(--ink-soft); }
 ol { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 6px; }
 li { display: flex; gap: 10px; font-size: 14px; line-height: 1.4; }
 .num {
-  flex: none; width: 22px; height: 22px; border-radius: 50%; background: var(--ink); color: #f5ecd9;
+  flex: none; width: 22px; height: 22px; border-radius: 50%; background: var(--ink); color: var(--t-on-dk);
   font-weight: 700; font-size: 12px; display: inline-flex; align-items: center; justify-content: center;
 }
 

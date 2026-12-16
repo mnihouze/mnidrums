@@ -26,18 +26,18 @@ svg { fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round
 }
 
 .viewer-body { display: flex; flex-wrap: wrap; align-items: stretch; }
-.reader { flex: 999 1 520px; min-width: 0; padding: 16px 20px 20px; background: #3a2318; display: flex; flex-direction: column; gap: 14px; }
-.reader-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; color: #f5ecd9; font-size: 14px; font-weight: 700; }
+.reader { flex: 999 1 520px; min-width: 0; padding: 16px 20px 20px; background: var(--t-mid); display: flex; flex-direction: column; gap: 14px; }
+.reader-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; color: var(--t-on-dk); font-size: 14px; font-weight: 700; }
 .pager { display: flex; align-items: center; gap: 8px; }
 .sheet { display: flex; justify-content: center; }
 canvas { width: 100%; max-width: 560px; height: auto; border-radius: 6px; background: #fff; }
-.sheet-note { margin: 0; width: 100%; max-width: 440px; aspect-ratio: 3 / 4; box-sizing: border-box; padding: 16px; border: 2px dashed var(--gold-deep); border-radius: 6px; background: #f5ecd9; display: flex; align-items: center; justify-content: center; text-align: center; color: var(--ink-soft); line-height: 1.4; }
+.sheet-note { margin: 0; width: 100%; max-width: 440px; aspect-ratio: 3 / 4; box-sizing: border-box; padding: 16px; border: 2px dashed var(--gold-deep); border-radius: 6px; background: var(--t-on-dk); display: flex; align-items: center; justify-content: center; text-align: center; color: var(--ink-soft); line-height: 1.4; }
 
 .details { flex: 1 1 300px; min-width: 0; box-sizing: border-box; padding: 20px; display: flex; flex-direction: column; gap: 14px; }
 .details .primary-btn, .details .outline-btn { min-height: 48px; }
 .card-tags { display: flex; flex-wrap: wrap; gap: 8px; }
 .tag-sample, .tag-full { padding: 4px 12px; border-radius: 999px; font-size: 13px; font-weight: 700; }
-.tag-sample { padding: 2.5px 12px; background: #fff1cf; border: 1.5px solid var(--gold-deep); color: var(--ink-soft); }
+.tag-sample { padding: 2.5px 12px; background: var(--t-tint); border: 1.5px solid var(--gold-deep); color: var(--ink-soft); }
 .tag-full { background: var(--ink); color: var(--gold); }
 .desc, .note { margin: 0; line-height: 1.5; }
 .note { font-size: 15px; color: var(--ink-soft); }

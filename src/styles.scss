@@ -22,19 +22,42 @@ html {
 }
 
 :root {
-  --wood-dark: #3b2418;
-  --wood: #5c3a24;
-  --wood-light: #7a4e30;
-  --wood-lacquer: #8a5a34;
-  --tan: #e8d3ab;
-  --tan-light: #f5ead2;
-  --cream: #fbf3e3;
-  --brass: #c9974a;
-  --brass-bright: #e3b96a;
-  --brass-dark: #96702f;
-  --text-dark: #2c1c12;
-  --text-muted: #6b5340;
-  --shell-hoop: #d9c49a;
+  // Drum kit theme colours. These are the default (Walnut & Brass); the
+  // PreferencesService replaces them with the chosen theme (settings/themes.ts).
+  --t-dark: #2a1a12;
+  --t-mid: #3a2418;
+  --t-acc: #c9973f;
+  --t-acc-lt: #e0b45a;
+  --t-acc-dk: #a8761f;
+  --t-on-acc: #2a1a12;
+  --t-card: #fffaf0;
+  --t-stripe-a: #f5ead2;
+  --t-stripe-b: #fbf3e3;
+  --t-text: #2a1a12;
+  --t-soft: #5a3d24;
+  --t-on-dk: #f5ecd9;
+  --t-on-dk-sub: #e5d2a6;
+  --t-tint: #fff1cf;
+  --t-line: #e2cf9f;
+  --t-link: #8a5f14;
+
+  // Older names, kept so existing styles follow the theme.
+  --wood-dark: var(--t-dark);
+  --wood: var(--t-mid);
+  --wood-light: color-mix(in srgb, var(--t-mid) 75%, var(--t-acc));
+  --wood-lacquer: color-mix(in srgb, var(--t-mid) 60%, var(--t-acc));
+  --tan: var(--t-on-dk-sub);
+  --tan-light: var(--t-stripe-a);
+  --cream: var(--t-stripe-b);
+  --brass: var(--t-acc);
+  --brass-bright: var(--t-acc-lt);
+  --brass-dark: var(--t-acc-dk);
+  --text-dark: var(--t-text);
+  --text-muted: var(--t-soft);
+  --shell-hoop: var(--t-line);
+
+  /** Text size from Settings (0.9–1.3); scales the whole page like browser zoom. */
+  --font-scale: 1;
 
   --font-display: 'Arial Narrow', 'Helvetica Neue', Arial, sans-serif;
   --font-body: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
@@ -124,14 +147,14 @@ button {
 // Wood-and-brass controls shared by the metronome card, blocks, chains and
 // the chain editor.
 :root {
-  --ink: #2a1a12;
-  --paper: #fffaf0;
-  --gold: #e0b45a;
-  --gold-deep: #c9973f;
-  --line: #e2cf9f;
-  --chip: #f1e2bd;
-  --ink-muted: #6b4a2a;
-  --ink-soft: #5a3d24;
+  --ink: var(--t-text);
+  --paper: var(--t-card);
+  --gold: var(--t-acc-lt);
+  --gold-deep: var(--t-acc);
+  --line: var(--t-line);
+  --chip: color-mix(in srgb, var(--t-line) 55%, var(--t-card));
+  --ink-muted: var(--t-soft);
+  --ink-soft: var(--t-soft);
   --danger: #9b2c1f;
   --font-heading: Oswald, Impact, 'Arial Narrow', sans-serif;
 }
@@ -206,7 +229,7 @@ button {
 
 .kit-round { width: 44px; padding: 0; border-radius: 50%; }
 .kit-pill { padding: 0 16px; border-radius: 999px; }
-.kit-ink { padding: 0 18px; border-radius: 12px; background: var(--ink); color: #f5ecd9; }
+.kit-ink { padding: 0 18px; border-radius: 12px; background: var(--ink); color: var(--t-on-dk); }
 .kit-gold { padding: 0 18px; border-radius: 12px; background: linear-gradient(var(--gold), var(--gold-deep)); font-weight: 700; }
 .kit-icon { width: 40px; padding: 0; border: none; border-radius: 10px; }
 .kit-round:not(:disabled):hover, .kit-pill:not(:disabled):hover, .kit-icon:not(:disabled):hover { background: rgba(224, 180, 90, 0.18); }
@@ -226,18 +249,35 @@ button {
   color: var(--ink);
   cursor: pointer;
 
-  .track { position: relative; width: 46px; height: 26px; border-radius: 13px; background: #d8c28f; transition: background 0.15s ease; }
+  .track { position: relative; width: 46px; height: 26px; border-radius: 13px; background: var(--t-line); transition: background 0.15s ease; }
   .track::after { content: ''; position: absolute; left: 3px; top: 3px; width: 20px; height: 20px; border-radius: 50%; background: var(--ink); transition: left 0.15s ease; }
-  &[aria-pressed='true'] .track { background: var(--gold-deep); }
-  &[aria-pressed='true'] .track::after { left: 23px; }
+  &[aria-pressed='true'] .track, &[aria-checked='true'] .track { background: var(--gold-deep); }
+  &[aria-pressed='true'] .track::after, &[aria-checked='true'] .track::after { left: 23px; }
   &:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; border-radius: 13px; }
+}
+
+// One option of a group (theme size, count-in, language); `.on` marks the chosen one.
+.kit-seg {
+  min-height: 36px;
+  padding: 0 14px;
+  border-radius: 999px;
+  border: 2px solid var(--t-acc);
+  background: var(--t-card);
+  color: var(--t-text);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+
+  &.on { background: var(--t-acc); border-color: var(--t-dark); color: var(--t-on-acc); font-weight: 700; }
+  &:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
 }
 
 .kit-progress {
   flex: 1 1 auto;
   height: 8px;
   border-radius: 4px;
-  background: #e5d2a6;
+  background: var(--t-on-dk-sub);
   overflow: hidden;
 
   > span { display: block; height: 100%; background: linear-gradient(90deg, var(--gold-deep), var(--gold)); transition: width 0.15s linear; }
@@ -297,8 +337,8 @@ button {
   background: transparent;
   cursor: pointer;
 
-  &::-webkit-slider-runnable-track { height: 8px; border-radius: 4px; background: linear-gradient(90deg, var(--gold-deep), var(--gold)) 0 / var(--pct) 100% no-repeat, #e5d2a6; }
-  &::-moz-range-track { height: 8px; border-radius: 4px; background: #e5d2a6; }
+  &::-webkit-slider-runnable-track { height: 8px; border-radius: 4px; background: linear-gradient(90deg, var(--gold-deep), var(--gold)) 0 / var(--pct) 100% no-repeat, var(--t-on-dk-sub); }
+  &::-moz-range-track { height: 8px; border-radius: 4px; background: var(--t-on-dk-sub); }
   &::-moz-range-progress { height: 8px; border-radius: 4px; background: linear-gradient(90deg, var(--gold-deep), var(--gold)); }
   &::-webkit-slider-thumb { appearance: none; width: 32px; height: 32px; margin-top: -12px; border-radius: 50%; background: var(--ink); border: 5px solid var(--gold); }
   &::-moz-range-thumb { width: 22px; height: 22px; border-radius: 50%; background: var(--ink); border: 5px solid var(--gold); }
@@ -339,8 +379,8 @@ button {
   svg { fill: none; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
 }
 .tag-format, .count { background: var(--chip); color: var(--ink-soft); font-weight: 700; svg { stroke: var(--ink-soft); } }
-.tag-everyone { border: 1.5px solid #8a5f14; color: var(--ink-soft); font-weight: 500; padding: 2.5px 12px; }
-.tag-teacher { background: var(--ink); color: #f5ecd9; font-weight: 700; svg { stroke: var(--gold); } }
+.tag-everyone { border: 1.5px solid var(--t-link); color: var(--ink-soft); font-weight: 500; padding: 2.5px 12px; }
+.tag-teacher { background: var(--ink); color: var(--t-on-dk); font-weight: 700; svg { stroke: var(--gold); } }
 
 // Pill buttons used on the lesson pages.
 .outline-btn, .primary-btn {
@@ -361,7 +401,7 @@ button {
 .outline-btn { border: 2px solid var(--gold-deep); background: var(--paper); &:hover { background: var(--chip); } }
 .outline-btn.dark { border-color: var(--ink); background: transparent; }
 .outline-btn.small { padding: 0 16px; }
-.primary-btn { min-height: 48px; border: 0; background: var(--gold-deep); box-shadow: 0 2px 0 #a8761f; font-size: 16px; &:hover { background: var(--gold); } }
+.primary-btn { min-height: 48px; border: 0; background: var(--gold-deep); box-shadow: 0 2px 0 var(--t-acc-dk); font-size: 16px; &:hover { background: var(--gold); } }
 
 // List pages: Lessons, Books (also the Teacher area Books tab).
 .library-page {
@@ -420,7 +460,7 @@ button {
   text-decoration: none;
   font-weight: 700;
   font-size: 16px;
-  box-shadow: 0 2px 0 #a8761f;
+  box-shadow: 0 2px 0 var(--t-acc-dk);
   &:hover { background: var(--gold); color: var(--ink); }
   &:focus-visible { outline: 3px solid var(--gold); outline-offset: 3px; }
   svg { fill: none; stroke: var(--ink); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
@@ -430,4 +470,66 @@ button {
 @media (max-width: 720px) {
   // The footer is dark like the bar, so its extra bottom room blends in.
   body:has(app-metronome-bar) .site-footer { padding-bottom: 100px; }
+}
+
+// ----- Settings: text size and accessibility -----
+body { zoom: var(--font-scale); }
+
+html.reduce-motion *,
+html.reduce-motion *::before,
+html.reduce-motion *::after {
+  animation-duration: 0.01ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.01ms !important;
+  scroll-behavior: auto !important;
+}
+
+// Colours for high contrast are swapped by the PreferencesService; borders get thicker here.
+html.high-contrast :focus-visible { outline-width: 3px !important; }
+
+// ----- Account menu (app-account-menu): phone-only parts and the full-screen layout -----
+// Kept here because the component stylesheet would go over its size budget;
+// `.account` makes these win over the component's own (scoped) rules.
+app-account-menu .account .mobile-only, app-account-menu .account .menu-topbar { display: none; }
+
+app-account-menu .account .quick { padding: 6px 18px; }
+app-account-menu .account .quick-row {
+  display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 12px 0;
+  font-weight: 500; border-bottom: 1px solid var(--t-line);
+  &:last-child { border-bottom: 0; }
+}
+
+// Phones: the menu fills the screen, with the options in cards.
+@media (max-width: 720px) {
+  app-account-menu .account .account-menu {
+    position: fixed; inset: 0; width: auto; top: 0; border: 0; border-radius: 0; overflow-y: auto;
+    background: repeating-linear-gradient(90deg, var(--t-stripe-a) 0 3px, var(--t-stripe-b) 3px 6px);
+  }
+  app-account-menu .account .menu-topbar {
+    display: flex; align-items: center; justify-content: space-between; padding: 10px 16px;
+    background: linear-gradient(var(--t-mid), var(--t-dark)); border-bottom: 4px solid var(--t-acc);
+  }
+  app-account-menu .account .menu-close {
+    width: 48px; height: 48px; display: grid; place-items: center; cursor: pointer;
+    border: 2px solid var(--t-acc); border-radius: 50%; background: transparent;
+    svg { fill: none; stroke: var(--t-on-dk); stroke-width: 2.4; stroke-linecap: round; }
+  }
+  app-account-menu .account .menu-body { padding: 20px 16px 28px; display: flex; flex-direction: column; gap: 16px; }
+  app-account-menu .account .who { border: 2px solid var(--t-acc); border-radius: 20px; padding: 16px; }
+  app-account-menu .account .menu-card {
+    background: var(--t-card); border: 2px solid var(--t-acc); border-radius: 20px;
+    box-shadow: 0 8px 24px rgba(42, 26, 18, 0.1);
+  }
+  app-account-menu .account .prefs-card { padding: 18px; gap: 12px; }
+  app-account-menu .account .mobile-only { display: block; }
+  app-account-menu .account .size { min-height: 48px; }
+  // Eight swatches always in one row, however narrow the phone.
+  app-account-menu .account .swatches { display: grid; grid-template-columns: repeat(8, 1fr); gap: 0; }
+  app-account-menu .account .swatch { width: auto; height: auto; aspect-ratio: 1; }
+  app-account-menu .account .menu-actions { margin: 0; padding: 0; border: 0; gap: 16px; }
+  app-account-menu .account .all-settings {
+    min-height: 56px; padding: 0 18px; background: var(--t-card);
+    border: 2px solid var(--t-acc); border-radius: 20px;
+  }
+  app-account-menu .account .sign-out-btn { min-height: 52px; margin: 0; font-size: 16px; }
 }

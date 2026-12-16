@@ -5,7 +5,7 @@
   display: flex; flex-direction: column; gap: 6px; padding: 20px; text-align: left;
   border: 2px solid var(--gold-deep); border-radius: 22px; background: var(--paper); color: var(--ink);
   box-shadow: 0 8px 24px rgba(42, 26, 18, 0.1); font: inherit; cursor: pointer;
-  &.on { border-color: var(--ink); background: #fff1cf; }
+  &.on { border-color: var(--ink); background: var(--t-tint); }
   &:focus-visible { outline: 3px solid var(--gold); outline-offset: 3px; }
 }
 .tile-top { display: flex; align-items: center; justify-content: space-between; }
@@ -28,7 +28,7 @@
 }
 .level.on { border-color: var(--ink); background: var(--gold-deep); font-weight: 700; }
 .level .n { font-size: 13px; font-weight: 500; color: var(--ink-soft); }
-.home-toggle { border-color: var(--ink); font-weight: 700; &.on { background: var(--ink); color: #f5ecd9; } }
+.home-toggle { border-color: var(--ink); font-weight: 700; &.on { background: var(--ink); color: var(--t-on-dk); } }
 
 .library-page .group { margin-top: 16px; }
 .library-page h2.total { margin-bottom: 14px; font-size: 26px; }
@@ -40,14 +40,14 @@
 }
 .row-main { flex: 1 1 320px; min-width: 0; display: flex; flex-direction: column; gap: 4px; }
 .row-meta { display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 700; color: var(--ink-soft); }
-.dots { letter-spacing: 2px; color: #8a5f14; }
+.dots { letter-spacing: 2px; color: var(--t-link); }
 h3 { margin: 0; font-family: var(--font-heading); font-weight: 600; font-size: 21px; line-height: 1.2; }
 .desc { margin: 0; font-size: 15px; line-height: 1.45; color: var(--ink-soft); }
-.tip { margin: 4px 0 0; padding: 8px 12px; border-radius: 12px; background: #fff1cf; font-size: 14px; line-height: 1.45; }
+.tip { margin: 4px 0 0; padding: 8px 12px; border-radius: 12px; background: var(--t-tint); font-size: 14px; line-height: 1.45; }
 .row-tags { display: flex; flex-wrap: wrap; gap: 8px; flex: 0 1 330px; }
 .tag-home {
   display: inline-flex; align-items: center; gap: 6px; padding: 2.5px 12px; border-radius: 999px;
-  background: #fff1cf; border: 1.5px solid var(--gold-deep); color: var(--ink-soft); font-size: 13px; font-weight: 700;
+  background: var(--t-tint); border: 1.5px solid var(--gold-deep); color: var(--ink-soft); font-size: 13px; font-weight: 700;
   svg { fill: none; stroke: var(--ink-soft); stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
 }
 .row .open-btn { flex: none; min-height: 44px; }

@@ -10,7 +10,7 @@
 .small-btn {
   min-height: 36px; padding: 0 14px; border-radius: 999px; border: 2px solid var(--ink); background: transparent;
   font-size: 14px; font-weight: 700;
-  &.dark { background: var(--ink); color: #f5ecd9; }
+  &.dark { background: var(--ink); color: var(--t-on-dk); }
   &:disabled { opacity: 0.45; cursor: default; }
 }
 .gold-btn {
@@ -28,8 +28,8 @@
 
 .student {
   width: 100%; text-align: left; display: flex; flex-direction: column; gap: 8px; padding: 12px; border-radius: 14px;
-  border: 1.5px solid #e2cf9f; background: #fff;
-  &.on { border: 2px solid var(--gold-deep); background: #fff1cf; }
+  border: 1.5px solid var(--t-line); background: #fff;
+  &.on { border: 2px solid var(--gold-deep); background: var(--t-tint); }
 }
 .student-row { display: flex; align-items: center; gap: 10px; }
 .student-text { display: flex; flex-direction: column; }
@@ -40,7 +40,7 @@
   &.big { width: 60px; height: 60px; font-size: 28px; }
 }
 .bar {
-  display: block; height: 8px; border-radius: 4px; background: #e2cf9f; overflow: hidden;
+  display: block; height: 8px; border-radius: 4px; background: var(--t-line); overflow: hidden;
   span { display: block; height: 100%; background: var(--gold-deep); }
   &.small { height: 6px; border-radius: 3px; }
 }

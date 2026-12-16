@@ -13,7 +13,7 @@
   background: #fff;
   border: 1.5px solid var(--line);
 
-  &.playing { background: #fff1cf; border: 2px solid var(--gold-deep); }
+  &.playing { background: var(--t-tint); border: 2px solid var(--gold-deep); }
 }
 
 .chain-row { display: flex; align-items: center; gap: 12px; }
@@ -29,11 +29,11 @@
 
 .chain-steps, .now-playing { margin: 0; padding-left: 56px; }
 .chain-steps { font-size: 13px; line-height: 1.5; color: var(--ink-soft); }
-.chain-steps .arrow { white-space: pre-wrap; color: #8a5f14; }
+.chain-steps .arrow { white-space: pre-wrap; color: var(--t-link); }
 .chain-steps .current { color: var(--ink); font-weight: 700; }
 
 .now-playing { display: flex; flex-direction: column; gap: 4px; }
-.status { font-size: 12px; letter-spacing: 1.5px; font-weight: 700; color: #8a5f14; text-transform: uppercase; }
+.status { font-size: 12px; letter-spacing: 1.5px; font-weight: 700; color: var(--t-link); text-transform: uppercase; }
 .progress-row { display: flex; align-items: center; gap: 10px; }
 .bar-label { font-size: 13px; font-weight: 700; color: var(--ink-soft); white-space: nowrap; }
 .player-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
@@ -43,7 +43,7 @@
 .stroke.danger { stroke: var(--danger); }
 
 // Drag handle: phones only, where it replaces the up/down arrows.
-.drag-handle { display: none; flex: none; width: 36px; height: 44px; padding: 0; border: 0; background: transparent; align-items: center; justify-content: center; cursor: grab; touch-action: none; svg { fill: #8a5f14; } }
+.drag-handle { display: none; flex: none; width: 36px; height: 44px; padding: 0; border: 0; background: transparent; align-items: center; justify-content: center; cursor: grab; touch-action: none; svg { fill: var(--t-link); } }
 .cdk-drag-preview { box-shadow: 0 8px 24px rgba(42, 26, 18, 0.25); }
 .cdk-drag-placeholder { opacity: 0.35; }
 .cdk-drag-animating, .cdk-drop-list-dragging .cdk-drag:not(.cdk-drag-placeholder) { transition: transform 0.2s ease; }

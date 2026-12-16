@@ -20,7 +20,7 @@
   box-sizing: border-box;
   border-radius: 8px;
   border: 2px solid var(--gold-deep);
-  box-shadow: 4px 4px 0 #a8761f;
+  box-shadow: 4px 4px 0 var(--t-acc-dk);
   object-fit: cover;
   object-position: top;
   background: #fff;
@@ -36,7 +36,7 @@
 .book-body { min-width: 0; flex: 1; align-self: stretch; display: flex; flex-direction: column; gap: 10px; }
 .card-tags { display: flex; flex-wrap: wrap; gap: 8px; }
 .tag-sample, .tag-full { padding: 4px 12px; border-radius: 999px; font-size: 13px; font-weight: 700; }
-.tag-sample { padding: 2.5px 12px; background: #fff1cf; border: 1.5px solid var(--gold-deep); color: var(--ink-soft); }
+.tag-sample { padding: 2.5px 12px; background: var(--t-tint); border: 1.5px solid var(--gold-deep); color: var(--ink-soft); }
 .tag-full { background: var(--ink); color: var(--gold); }
 button.open-btn { border: 0; font-family: inherit; cursor: pointer; }
 h3 { margin: 0; font-family: var(--font-heading); font-weight: 600; font-size: 26px; line-height: 1.2; }

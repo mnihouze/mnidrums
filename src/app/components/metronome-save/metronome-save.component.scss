@@ -5,7 +5,7 @@ hr { width: 100%; margin: 0; border: 0; border-top: 1px solid var(--line); }
 .save { display: flex; flex-direction: column; gap: 10px; color: var(--ink); }
 
 .loaded { margin: 0; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; font-size: 13px; color: var(--ink-soft); b { color: var(--ink); } }
-.changed { padding: 2px 10px; border-radius: 999px; background: #fff1cf; border: 1px solid var(--gold-deep); font-size: 12px; font-weight: 700; }
+.changed { padding: 2px 10px; border-radius: 999px; background: var(--t-tint); border: 1px solid var(--gold-deep); font-size: 12px; font-weight: 700; }
 
 .save-row { display: flex; gap: 8px; flex-wrap: wrap; margin: 0; }
 .save-row .kit-input { flex: 1 1 160px; }

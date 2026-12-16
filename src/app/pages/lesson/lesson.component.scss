@@ -25,7 +25,7 @@ h2 { margin: 0; font-family: var(--font-heading); font-weight: 600; font-size: 2
 .how-to h2 { margin-bottom: 14px; }
 ol { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 14px; }
 li { display: flex; gap: 12px; align-items: flex-start; font-size: 16px; line-height: 1.5; }
-.step-number { flex: none; width: 28px; height: 28px; border-radius: 50%; background: var(--ink); color: #f5ecd9; font-weight: 700; font-size: 14px; display: inline-flex; align-items: center; justify-content: center; margin-top: -2px; }
+.step-number { flex: none; width: 28px; height: 28px; border-radius: 50%; background: var(--ink); color: var(--t-on-dk); font-weight: 700; font-size: 14px; display: inline-flex; align-items: center; justify-content: center; margin-top: -2px; }
 .suggested { margin-top: 18px; padding-top: 16px; border-top: 2px solid var(--line); display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; font-size: 15px; color: var(--ink-soft); b { color: var(--ink); } }
 
 .book h2 { margin: 10px 0 14px; }

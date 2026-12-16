@@ -2,6 +2,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { NoopAnimationsModule } from '@angular/platform-browser/animations';
 import { MetronomeComponent, normalizeAccents, normalizeBars, tempoName } from './metronome.component';
 import { FakeAudioContext, stubAudioContext } from '../../../testing/fake-audio-context';
+import { PreferencesService } from '../../settings/preferences.service';
 
 describe('MetronomeComponent', () => {
   let fixture: ComponentFixture<MetronomeComponent>;
@@ -316,6 +317,57 @@ describe('MetronomeComponent', () => {
       now += 1000;
       component.tapTempo();
       expect(component.bpm).toBe(60);
+    });
+  });
+
+  describe('settings from the Settings page', () => {
+    let prefs: PreferencesService;
+
+    beforeEach(() => {
+      vi.useFakeTimers();
+      prefs = TestBed.inject(PreferencesService);
+    });
+
+    afterEach(() => localStorage.clear());
+
+    it('plays the chosen click sound', () => {
+      prefs.set('clickSound', 'cowbell');
+      component.start();
+      const [a, b] = FakeAudioContext.instances[0].oscillators;
+      expect([a.type, a.frequency.value, b.frequency.value]).toEqual(['square', 587, 845]);
+    });
+
+    it('stays silent at volume 0', () => {
+      prefs.set('volume', 0);
+      component.start();
+      vi.advanceTimersByTime(1000);
+      expect(FakeAudioContext.instances[0].oscillators.length).toBe(0);
+    });
+
+    it('counts in before the first bar, without counting it as a bar', () => {
+      prefs.set('countIn', 1);
+      component.bpm = 120; // a beat every 0.5 s
+      component.start();
+      vi.advanceTimersByTime(1900); // the 4 count-in beats
+      expect(component.currentBar).toBe(0);
+      vi.advanceTimersByTime(300);
+      expect(component.currentBar).toBe(1);
+    });
+
+    it('skips the count-in when asked (a chain moving to its next block)', () => {
+      prefs.set('countIn', 2);
+      component.start(false);
+      vi.advanceTimersByTime(200);
+      expect(component.currentBar).toBe(1);
+    });
+
+    it('does not light the beat dots when flashing is off', () => {
+      prefs.set('flash', false);
+      component.start();
+      vi.advanceTimersByTime(200);
+      fixture.detectChanges();
+      expect(component.showBeat).toBe(false);
+      expect(fixture.nativeElement.querySelector('.active')).toBeNull();
     });
   });
 

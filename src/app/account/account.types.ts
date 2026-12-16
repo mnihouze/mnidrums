@@ -12,6 +12,7 @@ export interface UserDoc {
   chains?: unknown;
   lastSettings?: unknown;
   language?: unknown;
+  preferences?: unknown;
   updatedAt?: number;
 }
 

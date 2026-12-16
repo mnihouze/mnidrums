@@ -1,7 +1,7 @@
 // "How it works", at the end of the line under the title.
 .help-link {
   display: inline-flex; align-items: center; gap: 6px; min-height: 32px; padding: 0 2px; border: 0; background: transparent;
-  color: #8a5f14; font: 700 14px Roboto, system-ui, sans-serif; text-decoration: underline; cursor: pointer; vertical-align: middle;
+  color: var(--t-link); font: 700 14px Roboto, system-ui, sans-serif; text-decoration: underline; cursor: pointer; vertical-align: middle;
   svg { fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; .dot { fill: currentColor; } }
   &:hover { color: var(--ink); }
   &:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; border-radius: 4px; }
@@ -21,16 +21,16 @@
   flex-direction: column;
   gap: 8px;
 
-  .kit-progress { height: 4px; background: #5a3b26; }
+  .kit-progress { height: 4px; background: var(--t-soft); }
   .kit-progress > span { background: var(--gold); }
 }
 
 .player-bar-row { display: flex; align-items: center; gap: 10px; }
 .player-bar-text { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
 .player-bar-status { font-size: 12px; letter-spacing: 1.2px; font-weight: 700; color: var(--gold); text-transform: uppercase; }
-.player-bar-name { font-size: 16px; font-weight: 500; color: #f5ecd9; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.player-bar-name { font-size: 16px; font-weight: 500; color: var(--t-on-dk); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
-.player-bar .kit-round { border-color: var(--gold-deep); svg { fill: #f5ecd9; } }
+.player-bar .kit-round { border-color: var(--gold-deep); svg { fill: var(--t-on-dk); } }
 .player-bar .main-btn { width: 48px; min-height: 48px; background: var(--gold); border-color: var(--ink); svg { fill: var(--ink); } }
 
 @media (max-width: 720px) {

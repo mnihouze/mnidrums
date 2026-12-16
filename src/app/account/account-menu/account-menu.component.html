@@ -6,7 +6,7 @@
       <button
         type="button"
         class="avatar-btn"
-        aria-haspopup="true"
+        aria-haspopup="dialog"
         [attr.aria-expanded]="accountMenuOpen"
         [attr.aria-label]="t.account.menu(user.name || user.email)"
         [title]="user.name || user.email"
@@ -19,10 +19,103 @@
         }
       </button>
       @if (accountMenuOpen) {
-        <div class="account-menu">
-          <p class="account-name">{{ user.name }}</p>
-          <p class="account-email">{{ user.email }}</p>
-          <button type="button" class="sign-out-btn" (click)="signOut()">{{ t.account.signOut }}</button>
+        @let prefs = preferences.prefs();
+        @let st = t.settings;
+        <div class="account-menu" role="dialog" [attr.aria-label]="t.account.menu(user.name || user.email)">
+          <div class="menu-topbar">
+            <svg class="menu-logo" width="48" height="43" viewBox="44 36 152 136" aria-hidden="true">
+              <circle cx="120" cy="104" r="60" fill="#3a2318" stroke="#c9973f" stroke-width="4"/>
+              <circle cx="120" cy="104" r="48" fill="#f5ecd9"/>
+              <g stroke-linecap="round">
+                <line x1="58" y1="52" x2="186" y2="150" stroke="#2a1a12" stroke-width="13"/>
+                <line x1="182" y1="52" x2="54" y2="150" stroke="#2a1a12" stroke-width="13"/>
+                <line x1="58" y1="52" x2="186" y2="150" stroke="#c9973f" stroke-width="7"/>
+                <line x1="182" y1="52" x2="54" y2="150" stroke="#e0b45a" stroke-width="7"/>
+              </g>
+            </svg>
+            <button type="button" class="menu-close" [attr.aria-label]="st.closeMenu" (click)="close()">
+              <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+            </button>
+          </div>
+
+          <div class="menu-body">
+            <div class="who">
+              <span class="who-avatar" aria-hidden="true">
+                @if (user.photoUrl) {
+                  <img [src]="user.photoUrl" alt="" referrerpolicy="no-referrer" width="54" height="54" />
+                } @else {
+                  {{ initial(user.name || user.email) }}
+                }
+              </span>
+              <div class="who-text">
+                <span class="account-name">{{ user.name }}</span>
+                <span class="account-email">{{ user.email }}</span>
+                @if (account.isTeacher()) {
+                  <span class="teacher-badge">
+                    <svg width="12" height="12" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>
+                    {{ t.account.teacher }}
+                  </span>
+                }
+              </div>
+            </div>
+
+            <div class="menu-card prefs-card">
+              <div class="pref">
+                <div class="pref-head">
+                  <span class="pref-label" id="menu-theme-label">{{ st.theme }}</span>
+                  <span class="pref-value">{{ preferences.theme().name }}</span>
+                </div>
+                <div class="swatches" role="radiogroup" aria-labelledby="menu-theme-label">
+                  @for (theme of themes; track theme.id) {
+                    <button type="button" role="radio" class="swatch" [class.on]="prefs.theme === theme.id"
+                      [attr.aria-checked]="prefs.theme === theme.id" [attr.aria-label]="theme.name" [title]="theme.name"
+                      (click)="preferences.set('theme', theme.id)">
+                      <app-kit-icon [theme]="theme" view="head" />
+                    </button>
+                  }
+                </div>
+              </div>
+
+              <div class="pref">
+                <div class="pref-head">
+                  <span class="pref-label" id="menu-size-label">{{ st.fontSize }}</span>
+                  <span class="pref-value">{{ st.fontSizes[prefs.fontSize] }}</span>
+                </div>
+                <div class="sizes" role="radiogroup" aria-labelledby="menu-size-label">
+                  @for (size of fontSizes; track size.id; let i = $index) {
+                    <button type="button" role="radio" class="kit-seg size" [class.on]="prefs.fontSize === size.id"
+                      [attr.aria-checked]="prefs.fontSize === size.id" [attr.aria-label]="st.fontSizes[size.id]"
+                      [style.font-size.px]="13 + i * 3" (click)="preferences.set('fontSize', size.id)">A</button>
+                  }
+                </div>
+                <p class="preview mobile-only">{{ st.previewShort }}</p>
+              </div>
+            </div>
+
+            <div class="menu-card quick mobile-only">
+              @for (q of quickSwitches; track q) {
+                @let label = q === 'flash' ? st.flash : q === 'keepAwake' ? st.keepAwakeShort : st.reduceMotion;
+                @let on = prefs[q];
+                <div class="quick-row">
+                  <span>{{ label }}</span>
+                  <button type="button" role="switch" class="kit-switch" [attr.aria-checked]="on"
+                    [attr.aria-label]="label" (click)="preferences.toggle(q)"><span class="track"></span></button>
+                </div>
+              }
+            </div>
+
+            <div class="menu-actions">
+              <a class="all-settings" routerLink="/settings" (click)="close()">
+                <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>
+                <span>{{ st.allSettings }}</span>
+                <svg class="chevron" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
+              </a>
+              <button type="button" class="sign-out-btn" (click)="signOut()">
+                <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="M16 17l5-5-5-5"/><path d="M21 12H9"/></svg>
+                {{ t.account.signOut }}
+              </button>
+            </div>
+          </div>
         </div>
       }
     } @else {

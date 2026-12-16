@@ -3,6 +3,7 @@ import { Component, EventEmitter, HostListener, OnDestroy, Output, ChangeDetecti
 import { FormsModule } from '@angular/forms';
 import { MetronomeSettings } from '../../models/metronome-settings';
 import { I18nService } from '../../i18n/i18n.service';
+import { ClickSound, PreferencesService } from '../../settings/preferences.service';
 
 export type MetronomeStopReason = 'user' | 'completed';
 
@@ -28,6 +29,8 @@ export class MetronomeComponent implements OnDestroy {
   @Output() stopped = new EventEmitter<MetronomeStopReason>();
 
   protected readonly i18n = inject(I18nService);
+  /** Click sound, volume, count-in, beat flash and screen wake lock come from Settings. */
+  protected readonly preferences = inject(PreferencesService);
 
   // --- Tempo ---
   bpm = 100;
@@ -87,6 +90,10 @@ export class MetronomeComponent implements OnDestroy {
   private endTimeoutId: number | null = null;
   /** Increments every start, so beat flashes from a previous run are ignored. */
   private runId = 0;
+  /** Count-in clicks still to schedule before the first bar. */
+  private countInLeft = 0;
+  /** Keeps the screen on while playing, when asked for in Settings. */
+  private wakeLock: { release(): Promise<void> } | null = null;
 
   // ----- Playback control -----
 
@@ -94,7 +101,11 @@ export class MetronomeComponent implements OnDestroy {
     this.isPlaying ? this.stop() : this.start();
   }
 
-  start(): void {
+  /**
+   * Starts playing. With `countIn` (the default), the bars of count-in set
+   * in Settings click first; a chain moving to its next block skips them.
+   */
+  start(countIn = true): void {
     if (this.isPlaying) return;
     if (!this.audioCtx) {
       this.audioCtx = new (window.AudioContext || (window as any).webkitAudioContext)();
@@ -113,7 +124,9 @@ export class MetronomeComponent implements OnDestroy {
     this.scheduledBars = 0;
     this.currentBar = 0;
     this.barProgress = 0;
+    this.countInLeft = countIn ? this.preferences.prefs().countIn * this.beatsPerBar : 0;
     this.nextNoteTime = this.audioCtx.currentTime + 0.05;
+    this.keepScreenOn();
     this.scheduler();
   }
 
@@ -134,6 +147,8 @@ export class MetronomeComponent implements OnDestroy {
       this.endTimeoutId = null;
     }
     this.barProgress = 0;
+    this.countInLeft = 0;
+    this.releaseScreen();
     if (wasPlaying) {
       this.stopped.emit(reason);
     }
@@ -149,6 +164,15 @@ export class MetronomeComponent implements OnDestroy {
   private scheduler = (): void => {
     if (!this.audioCtx) return;
     while (this.endTimeoutId === null && this.nextNoteTime < this.audioCtx.currentTime + this.scheduleAheadTime) {
+      if (this.countInLeft > 0) {
+        // Count-in: one click per beat, the first of each bar stronger; no bar counting.
+        const total = this.preferences.prefs().countIn * this.beatsPerBar;
+        const beat = (total - this.countInLeft) % this.beatsPerBar;
+        this.playClick(beat === 0 ? 'accent' : 'beat', this.nextNoteTime);
+        this.nextNoteTime += 60 / this.bpm;
+        this.countInLeft--;
+        continue;
+      }
       const startsBar = this.schedulingBeat === 0 && this.schedulingSub === 0;
       if (startsBar) {
         if (this.barsTarget !== null && this.scheduledBars >= this.barsTarget) {
@@ -190,32 +214,68 @@ export class MetronomeComponent implements OnDestroy {
     const isDownbeat = sub === 0;
     const isAccent = isDownbeat && this.isAccented(beat);
 
-    const osc = this.audioCtx.createOscillator();
-    const gain = this.audioCtx.createGain();
-
-    let freq = 700;
-    let vol = 0.3;
-
-    if (isAccent) {
-      freq = 1600;
-      vol = 0.9;
-    } else if (isDownbeat) {
-      freq = 1100;
-      vol = 0.6;
-    }
-
-    osc.frequency.value = freq;
-    gain.gain.setValueAtTime(vol, time);
-    gain.gain.exponentialRampToValueAtTime(0.001, time + 0.04);
-
-    osc.connect(gain);
-    gain.connect(this.audioCtx.destination);
-    osc.start(time);
-    osc.stop(time + 0.05);
+    this.playClick(isAccent ? 'accent' : isDownbeat ? 'beat' : 'sub', time);
 
     const delayMs = Math.max(0, (time - this.audioCtx.currentTime) * 1000);
     const runId = this.runId;
     window.setTimeout(() => this.flashBeat(beat, sub, runId), delayMs);
+  }
+
+  /**
+   * One click in the sound chosen in Settings: `accent` for stressed beats,
+   * `beat` for the other beats, `sub` for subdivisions.
+   */
+  private playClick(level: 'accent' | 'beat' | 'sub', time: number): void {
+    const ctx = this.audioCtx;
+    if (!ctx) return;
+    const { clickSound, volume } = this.preferences.prefs();
+    const loud = { accent: 0.9, beat: 0.6, sub: 0.3 }[level] * (volume / 100);
+    if (loud <= 0) return;
+    const voice = CLICK_VOICES[clickSound];
+    const out = ctx.createGain();
+    out.gain.setValueAtTime(loud, time);
+    out.gain.exponentialRampToValueAtTime(0.001, time + voice.decay);
+    out.connect(ctx.destination);
+    let input: AudioNode = out;
+    if (voice.band) {
+      const filter = ctx.createBiquadFilter();
+      filter.type = 'bandpass';
+      filter.frequency.value = voice.band;
+      filter.Q.value = 1.2;
+      filter.connect(out);
+      input = filter;
+    }
+    for (const freq of voice.freqs[level]) {
+      const osc = ctx.createOscillator();
+      osc.type = voice.wave;
+      osc.frequency.value = freq;
+      osc.connect(input);
+      osc.start(time);
+      osc.stop(time + voice.decay + 0.01);
+    }
+  }
+
+  /** Asks the device not to dim the screen while playing (Settings → Keep the screen on). */
+  private keepScreenOn(): void {
+    const wakeLock = (navigator as Navigator & { wakeLock?: { request(type: 'screen'): Promise<{ release(): Promise<void> }> } }).wakeLock;
+    if (!this.preferences.prefs().keepAwake || !wakeLock || this.wakeLock) return;
+    wakeLock.request('screen').then(
+      (lock) => {
+        if (this.isPlaying) this.wakeLock = lock;
+        else void lock.release();
+      },
+      () => undefined, // Not allowed (e.g. battery saver): the screen may dim.
+    );
+  }
+
+  private releaseScreen(): void {
+    void this.wakeLock?.release().catch(() => undefined);
+    this.wakeLock = null;
+  }
+
+  /** Whether the beat dots light up: while playing, unless turned off in Settings. */
+  get showBeat(): boolean {
+    return this.isPlaying && this.preferences.prefs().flash;
   }
 
   private flashBeat(beat: number, sub: number, runId: number): void {
@@ -229,6 +289,7 @@ export class MetronomeComponent implements OnDestroy {
         this.barProgress = Math.min(100, (beatsDone / (this.barsTarget * this.beatsPerBar)) * 100);
       }
     }
+    if (!this.preferences.prefs().flash) return;
     this.pulse = true;
     window.setTimeout(() => (this.pulse = false), 90);
   }
@@ -350,6 +411,21 @@ export class MetronomeComponent implements OnDestroy {
     this.audioCtx?.close();
   }
 }
+
+/** How each click sound is made: oscillator wave and pitches per level, length, optional band-pass. */
+const CLICK_VOICES: Record<ClickSound, {
+  wave: OscillatorType;
+  decay: number;
+  band?: number;
+  freqs: Record<'accent' | 'beat' | 'sub', number[]>;
+}> = {
+  // The original click.
+  wood: { wave: 'sine', decay: 0.04, freqs: { accent: [1600], beat: [1100], sub: [700] } },
+  rim: { wave: 'square', decay: 0.025, band: 2500, freqs: { accent: [1900, 2650], beat: [1500, 2100], sub: [1200, 1700] } },
+  // Two detuned square waves through a band-pass, like a drum machine cowbell.
+  cowbell: { wave: 'square', decay: 0.12, band: 1000, freqs: { accent: [587, 845], beat: [540, 800], sub: [470, 700] } },
+  beep: { wave: 'triangle', decay: 0.09, freqs: { accent: [1760], beat: [1320], sub: [880] } },
+};
 
 /** Tempo markings by their lowest BPM, fastest first. */
 const TEMPO_NAMES: readonly [number, string][] = [

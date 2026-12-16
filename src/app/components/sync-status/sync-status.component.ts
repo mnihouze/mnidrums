@@ -29,7 +29,7 @@ import { I18nService } from '../../i18n/i18n.service';
       margin: 0;
       padding: 8px 14px;
       border-radius: 999px;
-      background: #fff3d6;
+      background: var(--t-tint);
       border: 1px solid var(--gold-deep);
       font-size: 13px;
       line-height: 1.4;

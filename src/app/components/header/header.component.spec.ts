@@ -6,6 +6,7 @@ import { SITE_NAME } from '../../site-config';
 import { I18nService, LANGUAGE_STORAGE_KEY } from '../../i18n/i18n.service';
 import { FIREBASE_CLIENT_LOADER } from '../../account/account.service';
 import { FakeFirebaseClient, TEST_USER, provideFakeFirebase } from '../../../testing/fake-firebase-client';
+import { PreferencesService } from '../../settings/preferences.service';
 
 @Component({ template: '' })
 class DummyPageComponent {}
@@ -187,6 +188,40 @@ describe('HeaderComponent account', () => {
 
     expect(avatar()).toBeNull();
     expect(signInButton()).not.toBeNull();
+  });
+
+  it('picks the drum kit theme and font size from the account menu, and links to all settings', async () => {
+    await create();
+    client.teachers.add(TEST_USER.email);
+    signInButton()!.click();
+    for (let i = 0; i < 3; i++) await settle();
+    avatar()!.click();
+    fixture.detectChanges();
+
+    expect(el.querySelector('.teacher-badge')?.textContent?.trim()).toBe('Professor');
+    const swatches = [...el.querySelectorAll<HTMLButtonElement>('.swatch')];
+    expect(swatches.length).toBe(8);
+    expect(el.querySelector('.pref-value')?.textContent).toBe('Walnut & Brass');
+
+    swatches[2].click();
+    fixture.detectChanges();
+    expect(TestBed.inject(PreferencesService).prefs().theme).toBe('blue');
+    expect(el.querySelector('.pref-value')?.textContent).toBe('Deep Blue Sunburst');
+    expect(swatches[2].getAttribute('aria-checked')).toBe('true');
+
+    const sizes = [...el.querySelectorAll<HTMLButtonElement>('.size')];
+    expect(sizes.map((b) => b.getAttribute('aria-label'))).toEqual(['Pequena', 'Média', 'Grande', 'Muito grande']);
+    sizes[3].click();
+    fixture.detectChanges();
+    expect(TestBed.inject(PreferencesService).prefs().fontSize).toBe('xl');
+
+    const allSettings = el.querySelector<HTMLAnchorElement>('a.all-settings')!;
+    expect(allSettings.getAttribute('href')).toBe('/settings');
+    expect(allSettings.textContent).toContain('Todas as configurações');
+    allSettings.click();
+    fixture.detectChanges();
+    expect(el.querySelector('.account-menu')).toBeNull();
+    document.documentElement.removeAttribute('style');
   });
 
   it('closes the account menu on a click outside it', async () => {

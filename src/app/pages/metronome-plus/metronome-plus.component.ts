@@ -227,10 +227,11 @@ export class MetronomePlusComponent implements OnInit, OnDestroy {
         return;
       }
     }
-    this.playStep(next);
+    // Moving on inside a running chain: no count-in between blocks.
+    this.playStep(next, false);
   }
 
-  private playStep(index: number): void {
+  private playStep(index: number, countIn = true): void {
     const block = this.sequence[index];
     if (!block) {
       this.stopChain();
@@ -241,7 +242,7 @@ export class MetronomePlusComponent implements OnInit, OnDestroy {
     this.loadedBlockId = block.id;
     this.haltMetronome();
     this.metronome.applySettings(block.settings);
-    this.metronome.start();
+    this.metronome.start(countIn);
   }
 
   /** Stops the metronome without it counting as the user stopping the chain. */

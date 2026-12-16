@@ -1,0 +1,156 @@
+@let t = i18n.t();
+@let st = t.settings;
+@let prefs = preferences.prefs();
+@let theme = preferences.theme();
+@let user = account.user();
+<section class="kit-page">
+  <div class="kit-page-head">
+    <div>
+      <h1>{{ st.title }}</h1>
+      <p>{{ user ? st.subtitle : st.subtitleLocal }}</p>
+    </div>
+  </div>
+
+  <section class="kit-card theme-card" aria-labelledby="theme-title">
+    <div class="card-head">
+      <h2 id="theme-title">{{ st.theme }}</h2>
+      <span class="current">{{ theme.name }} · {{ theme.sub[i18n.lang()] }}</span>
+    </div>
+    <p class="kit-hint">{{ st.themeHint }}</p>
+    <div class="themes" role="radiogroup" aria-labelledby="theme-title">
+      @for (x of themes; track x.id) {
+        <button type="button" role="radio" class="theme" [class.on]="prefs.theme === x.id"
+          [attr.aria-checked]="prefs.theme === x.id" [style.background]="x.cream" [style.color]="x.text"
+          (click)="preferences.set('theme', x.id)">
+          <span class="kit">
+            <app-kit-icon class="top" [theme]="x" view="top" />
+            <app-kit-icon class="front" [theme]="x" view="front" />
+          </span>
+          <span class="name">{{ x.name }}</span>
+          <span class="dots" aria-hidden="true">
+            <span [style.background]="x.shell"></span><span [style.background]="x.hw"></span>
+            <span [style.background]="x.acc"></span><span [style.background]="x.dark"></span>
+          </span>
+        </button>
+      }
+    </div>
+
+    <div class="row first">
+      <div class="row-text">
+        <span class="row-title" id="size-title">{{ st.fontSize }}</span>
+        <span class="row-hint">{{ st.fontSizeHint }}</span>
+      </div>
+      <div class="options" role="radiogroup" aria-labelledby="size-title">
+        @for (size of fontSizes; track size.id) {
+          <button type="button" role="radio" class="kit-seg size" [class.on]="prefs.fontSize === size.id"
+            [attr.aria-checked]="prefs.fontSize === size.id" (click)="preferences.set('fontSize', size.id)">
+            {{ st.fontSizes[size.id] }}
+          </button>
+        }
+      </div>
+    </div>
+    <p class="preview">{{ st.preview }}</p>
+  </section>
+
+  <div class="columns">
+    <section class="kit-card" aria-labelledby="metronome-title">
+      <h2 id="metronome-title">{{ st.metronome }}</h2>
+      <div class="row">
+        <label class="row-text" for="click-sound">
+          <span class="row-title">{{ st.clickSound }}</span>
+          <span class="row-hint">{{ st.clickSoundHint }}</span>
+        </label>
+        <select id="click-sound" class="kit-input sound" [value]="prefs.clickSound" (change)="setSound($any($event.target).value)">
+          @for (sound of sounds; track sound) {
+            <option [value]="sound" [selected]="prefs.clickSound === sound">{{ st.sounds[sound] }}</option>
+          }
+        </select>
+      </div>
+      <div class="row">
+        <label class="row-text" for="click-volume">
+          <span class="row-title">{{ st.volume }}</span>
+          <span class="row-hint">{{ st.volumeHint }}</span>
+        </label>
+        <div class="volume">
+          <input id="click-volume" type="range" min="0" max="100" step="5" [value]="prefs.volume"
+            (input)="setVolume($any($event.target).value)" />
+          <span class="volume-value">{{ prefs.volume }}%</span>
+        </div>
+      </div>
+      <div class="row">
+        <div class="row-text">
+          <span class="row-title" id="count-title">{{ st.countIn }}</span>
+          <span class="row-hint">{{ st.countInHint }}</span>
+        </div>
+        <div class="options" role="radiogroup" aria-labelledby="count-title">
+          @for (n of countIns; track n) {
+            <button type="button" role="radio" class="kit-seg" [class.on]="prefs.countIn === n"
+              [attr.aria-checked]="prefs.countIn === n" (click)="preferences.set('countIn', n)">{{ st.countIns[n] }}</button>
+          }
+        </div>
+      </div>
+      @for (key of metronomeSwitches; track key) {
+        @let text = switchText(key);
+        <div class="row">
+          <div class="row-text">
+            <span class="row-title">{{ text.label }}</span>
+            <span class="row-hint">{{ text.hint }}</span>
+          </div>
+          <button type="button" role="switch" class="kit-switch" [attr.aria-checked]="prefs[key]" [attr.aria-label]="text.label"
+            (click)="preferences.toggle(key)"><span class="track"></span></button>
+        </div>
+      }
+    </section>
+
+    <div class="side">
+      <section class="kit-card" aria-labelledby="a11y-title">
+        <h2 id="a11y-title">{{ st.accessibility }}</h2>
+        @for (key of accessibilitySwitches; track key) {
+        @let text = switchText(key);
+        <div class="row">
+          <div class="row-text">
+            <span class="row-title">{{ text.label }}</span>
+            <span class="row-hint">{{ text.hint }}</span>
+          </div>
+          <button type="button" role="switch" class="kit-switch" [attr.aria-checked]="prefs[key]" [attr.aria-label]="text.label"
+            (click)="preferences.toggle(key)"><span class="track"></span></button>
+        </div>
+      }
+      </section>
+
+      <section class="kit-card" aria-labelledby="account-title">
+        <h2 id="account-title">{{ st.account }}</h2>
+        <div class="row">
+          <div class="row-text">
+            <span class="row-title" id="language-title">{{ st.language }}</span>
+            <span class="row-hint">{{ st.languageHint }}</span>
+          </div>
+          <div class="options" role="radiogroup" aria-labelledby="language-title">
+            @for (language of languages; track language.code) {
+              <button type="button" role="radio" class="kit-seg" [class.on]="i18n.lang() === language.code"
+                [attr.aria-checked]="i18n.lang() === language.code" [attr.aria-label]="language.name"
+                (click)="i18n.setLanguage(language.code)">{{ language.short }}</button>
+            }
+          </div>
+        </div>
+        @if (account.enabled) {
+          <div class="row">
+            @if (user) {
+              <div class="row-text">
+                <span class="row-title">{{ user.name }}</span>
+                <span class="row-hint">{{ user.email }}@if (account.isTeacher()) { · {{ t.account.teacher }}}</span>
+              </div>
+              <button type="button" class="kit-pill" (click)="account.signOut()">{{ t.account.signOut }}</button>
+            } @else {
+              <span class="row-hint">{{ t.account.signInToKeep }}</span>
+              <button type="button" class="kit-pill" [disabled]="account.status() === 'loading'" (click)="account.signIn()">
+                {{ t.account.signIn }}
+              </button>
+            }
+          </div>
+        }
+      </section>
+    </div>
+  </div>
+</section>
+

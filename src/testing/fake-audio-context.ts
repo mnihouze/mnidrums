@@ -24,16 +24,20 @@ export class FakeAudioContext {
     return Promise.resolve();
   });
   close = vi.fn(() => Promise.resolve());
-  oscillators: { frequency: { value: number } }[] = [];
+  oscillators: { type: string; frequency: { value: number } }[] = [];
 
   constructor() {
     FakeAudioContext.instances.push(this);
   }
 
   createOscillator() {
-    const osc = { frequency: { value: 0 }, connect: vi.fn(), start: vi.fn(), stop: vi.fn() };
+    const osc = { type: 'sine', frequency: { value: 0 }, connect: vi.fn(), start: vi.fn(), stop: vi.fn() };
     this.oscillators.push(osc);
     return osc;
+  }
+
+  createBiquadFilter() {
+    return { type: 'lowpass', frequency: { value: 0 }, Q: { value: 1 }, connect: vi.fn() };
   }
 
   createGain() {

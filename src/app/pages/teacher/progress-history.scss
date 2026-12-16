@@ -1,10 +1,10 @@
 // "Lesson history" of Student progress.
-.lesson { display: flex; flex-direction: column; gap: 8px; padding: 14px 16px; border-radius: 16px; background: #fff; border: 1.5px solid #e2cf9f; }
+.lesson { display: flex; flex-direction: column; gap: 8px; padding: 14px 16px; border-radius: 16px; background: #fff; border: 1.5px solid var(--t-line); }
 .lesson-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 10px; }
 .lesson-date { font-family: var(--font-heading); font-weight: 600; font-size: 20px; }
 .lesson-item {
   display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 6px 14px; padding: 10px 0;
-  border-top: 1px solid #e2cf9f; align-items: start;
+  border-top: 1px solid var(--t-line); align-items: start;
 }
 .item-text { display: flex; flex-direction: column; gap: 3px; min-width: 0; .sub { font-size: 14px; line-height: 1.4; } }
 .item-name { font-weight: 500; font-size: 16px; }
@@ -13,8 +13,8 @@
 .delta { font-size: 12px; font-weight: 700; color: #2f6b3a; &.down { color: #9b2c1f; } }
 .status {
   padding: 4px 12px; border-radius: 999px; font-size: 12px; font-weight: 700;
-  background: #fff1cf; color: var(--ink-soft); border: 1.5px solid var(--gold-deep);
-  &.done { background: var(--ink); color: #f5ecd9; border-color: var(--ink); }
+  background: var(--t-tint); color: var(--ink-soft); border: 1.5px solid var(--gold-deep);
+  &.done { background: var(--ink); color: var(--t-on-dk); border-color: var(--ink); }
 }
 
 

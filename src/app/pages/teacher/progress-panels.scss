@@ -2,8 +2,8 @@
 .achievements { display: flex; flex-direction: column; gap: 8px; }
 .achievement {
   width: 100%; text-align: left; display: flex; align-items: center; gap: 12px; padding: 10px 14px; border-radius: 14px;
-  border: 1.5px solid #e2cf9f; background: #fff; font-size: 15px;
-  &.on { border: 2px solid var(--gold-deep); background: #fff1cf; }
+  border: 1.5px solid var(--t-line); background: #fff; font-size: 15px;
+  &.on { border: 2px solid var(--gold-deep); background: var(--t-tint); }
 }
 .box {
   flex: none; width: 24px; height: 24px; box-sizing: border-box; border-radius: 7px; border: 2px solid var(--ink); background: #fff;
@@ -21,14 +21,14 @@
 .add-box .small-btn { align-self: flex-start; }
 .bpm-row { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 10px; }
 .status-toggle {
-  height: 36px; padding: 0 16px; border-radius: 999px; border: 2px solid var(--ink); background: #fff1cf;
+  height: 36px; padding: 0 16px; border-radius: 999px; border: 2px solid var(--ink); background: var(--t-tint);
   font-size: 14px; font-weight: 700;
-  &.on { background: var(--ink); color: #f5ecd9; }
+  &.on { background: var(--ink); color: var(--t-on-dk); }
 }
 .draft { display: flex; flex-direction: column; gap: 6px; }
 .draft-item {
   display: flex; align-items: center; gap: 10px; padding: 8px 12px; border-radius: 12px;
-  background: #fff; border: 1.5px solid #e2cf9f; font-size: 14px;
+  background: #fff; border: 1.5px solid var(--t-line); font-size: 14px;
 }
 .draft-text { flex: 1; min-width: 0; }
 .remove {
